@@ -17,7 +17,7 @@ jobs:
         run: |
           set -e
           mkdir -p resources portal nav overview macro
-          curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/L7IlqtD63K' -o resources/index.html
+          curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/jtF823VgOM' -o resources/index.html
           curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/U72FyHddfk' -o portal/index.html
           curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/ENJVLZcWI9' -o nav/index.html
           curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/Pn3SuaVA4P' -o overview/index.html
@@ -32,5 +32,5 @@ jobs:
             echo 'No changes to commit'
             exit 0
           fi
-          git commit -m 'Add all XS resources and download center'
+          git commit -m 'Refresh official site source archive'
           git push
