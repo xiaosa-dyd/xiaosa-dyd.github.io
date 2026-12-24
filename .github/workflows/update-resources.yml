@@ -1,4 +1,4 @@
-name: Update XS site resources
+name: Patch XS source archive link
 
 on:
   push:
@@ -9,28 +9,30 @@ permissions:
   contents: write
 
 jobs:
-  update:
+  patch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download updated pages
+      - name: Patch resource page
         run: |
-          set -e
-          mkdir -p resources portal nav overview macro
-          curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/jtF823VgOM' -o resources/index.html
-          curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/U72FyHddfk' -o portal/index.html
-          curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/ENJVLZcWI9' -o nav/index.html
-          curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/Pn3SuaVA4P' -o overview/index.html
-          curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/OK2VRSpuYL' -o index.html
-          curl -4 -L --fail --connect-timeout 10 --max-time 30 --retry 2 'https://aka.doubaocdn.com/s/29zprswYAQ' -o macro/index.html
-      - name: Commit updated pages
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('resources/index.html')
+          s = p.read_text(encoding='utf-8')
+          old = "{cat:'source',ico:'WEB',name:'XS官网源码-2026.12.24 ZIP',badge:'官网',desc:'当前长期官网的完整静态源码，含首页、产品页、导航和总览。',size:'0.26 MB',platform:'HTML / CSS / JavaScript',url:'https://aka.doubaocdn.com/s/jbpj449owy',file:'XS官网源码-2026.12.24.zip',sha:'AA927FAD330B61AA8A79F939BAA8A7CCB9458CECBC69B8F9C6E6ADC694B77A03'},"
+          new = "{cat:'source',ico:'WEB',name:'XS官网源码-2026.12.24 ZIP',badge:'官网',desc:'当前长期官网的完整静态源码，含首页、产品页、导航、总览和全部资源下载中心。',size:'0.26 MB',platform:'HTML / CSS / JavaScript',url:'https://aka.doubaocdn.com/s/jtF823VgOM',file:'XS官网源码-2026.12.24.zip',sha:'6CFC971B5D4DEBBF7CC459785BE8CC47D0E5EED2C9EB896F1388A4805291C992'},"
+          if old not in s:
+              raise SystemExit('target line not found')
+          p.write_text(s.replace(old, new, 1), encoding='utf-8')
+          PY
+      - name: Commit patch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add resources/index.html portal/index.html nav/index.html overview/index.html index.html macro/index.html
+          git add resources/index.html
           if git diff --cached --quiet; then
             echo 'No changes to commit'
             exit 0
           fi
-          git commit -m 'Refresh official site source archive'
+          git commit -m 'Update official site source archive link'
           git push
