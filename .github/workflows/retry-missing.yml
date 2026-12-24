@@ -1,0 +1,46 @@
+name: Retry missing XS assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/retry-missing.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {url: 'https://aka.doubaocdn.com/s/U6XC9uyB9z', name: 'XS-Launcher-Community-4.9.14-Setup.exe'}
+          - {url: 'https://aka.doubaocdn.com/s/kT60dnIjnL', name: 'XSMC-History-4.9.2-4.9.5.zip'}
+          - {url: 'https://aka.doubaocdn.com/s/xBvfz6e2aP', name: 'XS-AllInOne-2026.12.22-Setup.exe'}
+          - {url: 'https://aka.doubaocdn.com/s/soOaHAtDGb', name: 'XS-MacroMouse-v1.6-Pack.zip'}
+          - {url: 'https://aka.doubaocdn.com/s/V2ncvUdnDL', name: 'XSMC-4.9.14-Community-with-VCRedist.zip'}
+          - {url: 'https://aka.doubaocdn.com/s/Vb8p2QxrOf', name: 'XS-Website-Source-2026.12.24.zip'}
+          - {url: 'https://aka.doubaocdn.com/s/ETpXSdGXqW', name: 'XS-Screenshots-2026.12.24.zip'}
+          - {url: 'https://aka.doubaocdn.com/s/iIZgHMlZJm', name: 'XSMC-4.9.14-Win7-with-VCRedist.zip'}
+    steps:
+      - name: Fetch and upload ${{ matrix.name }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          U: ${{ matrix.url }}
+          N: ${{ matrix.name }}
+        run: |
+          mkdir -p dist
+          for i in 1 2 3 4 5 6; do
+            echo "attempt $i for $N"
+            code=$(curl -sSL -o "dist/$N" -w '%{http_code}' --connect-timeout 30 --max-time 1500 "$U" || echo fail)
+            echo "http=$code size=$(stat -c %s "dist/$N" 2>/dev/null || echo 0)"
+            if [ "$code" = "200" ] || [ "$code" = "206" ]; then
+              break
+            fi
+            rm -f "dist/$N"
+            sleep 25
+          done
+          ls -l dist || true
+          gh release upload v1.0 "dist/$N" --clobber -R xiaosa-dyd/xiaosa-dyd.github.io && echo "UP $N" || echo "UPFAIL $N"
