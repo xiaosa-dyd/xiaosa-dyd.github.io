@@ -71,7 +71,7 @@ h1 span{color:var(--green)}
     <div class="logo"><span>XS</span></div>
     <h1>XS <span>全产品导航</span></h1>
   </div>
-  <p class="tag">XS 产品 2026 · 所有独立产品、工具和资源都列在这里</p>
+  <p class="tag">XS 产品 2026 · 所有独立产品都列在这里</p>
   <a class="indexlink" href="../portal/index.html" target="_blank" rel="noopener"><span>XS 首页 · 一页进全部产品（推荐先从这里进）</span><b>打开首页 →</b></a>
   <p class="note">点产品名称进入各自官网，不再把下载、介绍和不同产品混在同一个页面里。</p>
 
@@ -106,17 +106,17 @@ h1 span{color:var(--green)}
       <span class="main"><span class="name">离线下载 · 全套整包<span class="badge">220 MB · 一次下完</span></span><span class="desc">社区版 4.9.14、Win7 兼容版 32/64 位、新年版 2027.6、带运行库 ZIP、选服器、短链工具、网页备份、源码一次打成一包；断网也能装好启动器，不用再回网页一个个下。游戏本体首次安装仍需联网，启动器里会自动挑快节点。</span></span>
       <span class="go">直接下载 →</span>
     </a>
-    <a class="row" href="../index.html?community=1">
+    <a class="row" href="../community/index.html">
       <span class="n">05</span>
       <span class="main"><span class="name">XS 玩家社区<span class="badge">宣传片 · 评论 · 小萨</span></span><span class="desc">50 秒宣传片、注册昵称后留言打分、小萨陪聊、崩溃报告投稿；换设备用同一个昵称，启动器里的社区页与这里共用一套账号。</span></span>
       <span class="go">进入社区 →</span>
     </a>
-    <a class="row" href="https://4mexkuyzx6x6d.doubao.link/app/app_17j3ekg3918">
+    <a class="row" href="../resources/index.html">
       <span class="n">06</span>
       <span class="main"><span class="name">XS 服务终端<span class="badge">原制裁盒子 · 1.21.0</span></span><span class="desc">版本、模组、服务器与制裁台管理，也支持在本机开 Paper 服务器。</span></span>
       <span class="go">进入官网 →</span>
     </a>
-    <a class="row" href="https://4mexkuyzx6x6d.doubao.link/app/app_17j346xkj7p">
+    <a class="row" href="../resources/index.html">
       <span class="n">07</span>
       <span class="main"><span class="name">XS 选服器<span class="badge">1.0.0 · EXE</span></span><span class="desc">服务器库、批量导入、并发测速与一键写入客户端，选服务器更直观。</span></span>
       <span class="go">进入官网 →</span>
@@ -131,25 +131,10 @@ h1 span{color:var(--green)}
       <span class="main"><span class="name">XS 短链<span class="badge">EXE + 网页控制台</span></span><span class="desc">缩短链接、生成二维码、查看点击统计；桌面窗口与网页控制台配套使用。</span></span>
       <span class="go">进入官网 →</span>
     </a>
-    <a class="row" href="../resources/index.html#deleter">
-      <span class="n">10</span>
-      <span class="main"><span class="name">XS 删除专用<span class="badge">v1.0</span></span><span class="desc">扫描 C / D 盘、一键删除、一键粉碎；删除前先确认列表，避开游戏文件。</span></span>
-      <span class="go">查看下载 →</span>
-    </a>
-    <a class="row" href="../resources/index.html#clicker">
-      <span class="n">11</span>
-      <span class="main"><span class="name">XS 连点器<span class="badge">0–100 CPS</span></span><span class="desc">左右键独立连点、热键启停、自定义壁纸，图形界面即开即用。</span></span>
-      <span class="go">查看下载 →</span>
-    </a>
-    <a class="row" href="../resources/index.html#mobbattle">
-      <span class="n">12</span>
-      <span class="main"><span class="name">Mob Battle<span class="badge">26.3 · Fabric</span></span><span class="desc">Minecraft Mob Battle 模组，下载后放入对应版本的 mods 文件夹。</span></span>
-      <span class="go">查看下载 →</span>
-    </a>
     <a class="row" href="../resources/index.html">
-      <span class="n">13</span>
-      <span class="main"><span class="name">XS 全部资源<span class="badge">24 个文件</span></span><span class="desc">安装包、便携版、Win7、工具、模组、源码、历史版本、截图和宣传片，一页下全。</span></span>
-      <span class="go">进入下载中心 →</span>
+      <span class="n">10</span>
+      <span class="main"><span class="name">三角洲行动工具盒<span class="badge">v1.0 · 每日四大模块</span></span><span class="desc">每天开局前要看的四件事：六张图密码门数字、卡战备与部门兑换的假账差价、现成装备搭配（带改枪码）、适合倒卖的子弹与每格预期收益。数字全部可改、存在本机，一键切新日期，还能整段复制当日战报发群；在线版手机直接开，Windows 单文件 exe 47 MB 免安装。</span></span>
+      <span class="go">打开工具盒 →</span>
     </a>
   </nav>
 </div>
@@ -207,5 +192,29 @@ h1 span{color:var(--green)}
 })();
 </script>
 
+<script>
+/* 隐藏平台注入的「豆包 AI 生成」角标（在 #ccm-html-header-ssr 的 shadow root 里） */
+(function(){
+  function kill(host){
+    try{
+      var sr = host.shadowRoot;
+      if(!sr || sr.getAttribute('data-wm-off')==='1') return;
+      var st = document.createElement('style');
+      st.textContent = '.ccm-header-watermark{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}';
+      sr.appendChild(st);
+      sr.setAttribute('data-wm-off','1');
+    }catch(e){}
+  }
+  function scan(){
+    var hosts = document.querySelectorAll('#ccm-html-header-ssr,[data-miaoda-overlay]');
+    for(var i=0;i<hosts.length;i++) kill(hosts[i]);
+  }
+  scan();
+  document.addEventListener('DOMContentLoaded', scan);
+  window.addEventListener('load', scan);
+  try{ new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  var n=0, t=setInterval(function(){ scan(); if(++n>60) clearInterval(t); }, 500);
+})();
+</script>
 </body>
 </html>
