@@ -41,13 +41,17 @@ jobs:
 
       - name: Download assets
         run: |
-          set -e
           mkdir -p dist
           while read -r url name; do
-            [ -z "$url" ] && continue
+            if [ -z "$url" ]; then
+              continue
+            fi
             echo "==> $name"
-            curl -4 -L --fail --connect-timeout 20 --max-time 1800 --retry 5 "$url" -o "dist/$name"
-            ls -l "dist/$name"
+            if curl -4 -L --fail --connect-timeout 20 --max-time 1800 --retry 5 --retry-delay 5 "$url" -o "dist/$name"; then
+              ls -l "dist/$name"
+            else
+              echo "FAILED: $name"
+            fi
           done <<'LIST'
           https://aka.doubaocdn.com/s/07h9xzBGiC XSMC-4.9.14-Community-Win7-x86.exe
           https://aka.doubaocdn.com/s/4PDdpCAp0R XS-FullPack-2026.12.18.zip
@@ -79,6 +83,7 @@ jobs:
           https://aka.doubaocdn.com/s/Vb8p2QxrOf XS-Website-Source-2026.12.24.zip
           https://aka.doubaocdn.com/s/ZfyBBxp0l4 XS-ShortLink.exe
           LIST
+          ls -l dist | head -50
 
       - name: Publish release
         env:
