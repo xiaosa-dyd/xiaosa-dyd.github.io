@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XS 控制终端 · 报错复核台</title>
+<style>
+:root{--bg:#070c0a;--card:#0f1714;--card2:#131f1a;--line:#22362e;--text:#e6f1eb;--muted:#8fa8a0;--accent:#57d9a3;--gold:#ffd479;--warn:#ff9c8a;--blue:#7cc4ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#0f2a22,transparent),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Noto Sans SC",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#2f8f6d,#17473a);display:grid;place-items:center;font-weight:800;letter-spacing:.5px;color:#eafff6;font-size:13px;flex:none}
+h1{font-size:19px;margin:0}
+.sub{font-size:11px;color:var(--muted)}
+.live{margin-left:auto;font-size:10px;letter-spacing:.16em;color:var(--accent);border:1px solid #2b4a3f;padding:4px 8px;border-radius:999px;white-space:nowrap}
+@media(max-width:520px){.live{display:none}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.stat b{display:block;font-size:18px;line-height:1.2}
+.stat span{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab,.btn{cursor:pointer;border:1px solid var(--line);background:#101a16;color:var(--text);border-radius:9px;padding:7px 12px;font-size:12px;font-family:inherit}
+.tab.on{border-color:#2f8f6d;background:#143126;color:#b9ffe1}
+.btn.primary{background:linear-gradient(150deg,#2f9d74,#1c6249);border-color:#3fb98a;color:#eafff6;font-weight:600}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.small{padding:5px 9px;font-size:11px;border-radius:7px}
+.btn.warn{border-color:#6b3a33;color:#ffb4a6;background:#22110f}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text]{background:#0b1411;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 11px;font:inherit;font-size:12px;min-width:150px}
+.list{display:grid;gap:10px;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px}
+.card.unread{border-color:#2c5a49}
+.chd{display:flex;gap:9px;align-items:flex-start}
+.av{width:30px;height:30px;border-radius:9px;background:#1b3a2f;display:grid;place-items:center;font-size:12px;font-weight:700;color:#9fffd0;flex:none}
+.chd .t{flex:1;min-width:0}
+.chd b{font-size:13px}
+.chd .m{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid #2a4a3e;color:#9fffd0;white-space:nowrap}
+.pill.high{border-color:#7a3a33;color:#ffb4a6}
+.pill.mid{border-color:#6a5a2a;color:#ffe0a3}
+.pill.low{border-color:#2a4a3e;color:#9fffd0}
+.pill.spam{border-color:#5a2f2f;color:#ff9c8a}
+.pill.ok{border-color:#2f8f6d;color:#7ee08b}
+.body{display:none;margin-top:9px;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#b9cec5;background:#091210;border:1px solid #17281f;border-radius:9px;padding:9px 10px;white-space:pre-wrap;word-break:break-word;max-height:0;overflow:hidden;transition:max-height .2s}
+.card.open .body{display:block;max-height:340px;overflow:auto}
+.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.note{font-size:11px;color:var(--muted);margin-top:6px}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:34px 10px;border:1px dashed var(--line);border-radius:12px}
+.foot{margin-top:22px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#123328;border:1px solid #2f8f6d;color:#ccffe9;padding:9px 14px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">XS</div>
+  <div><h1>XS 控制终端</h1><div class="sub">启动器报错复核台 · 我和朋友一起审</div></div>
+  <span class="live">REVIEW DESK</span>
+</header>
+
+<div class="stats">
+  <div class="stat"><b id="stAll">0</b><span>总投稿</b></span></div>
+  <div class="stat"><b id="stWait" style="color:#ffd479">0</b><span>待复核</span></div>
+  <div class="stat"><b id="stOk" style="color:#7ee08b">0</b><span>已核实</span></div>
+  <div class="stat"><b id="stNo" style="color:#ff9c8a">0</b><span>已驳回</span></div>
+</div>
+
+<div class="toolbar">
+  <div class="tabs">
+    <button class="tab on" data-f="wait" type="button">待复核</button>
+    <button class="tab" data-f="ok" type="button">已核实</button>
+    <button class="tab" data-f="no" type="button">已驳回</button>
+    <button class="tab" data-f="all" type="button">全部</button>
+    <button class="tab" data-f="spam" type="button">判为存疑</button>
+  </div>
+  <div class="row" style="margin-left:auto">
+    <input id="who" type="text" maxlength="10" placeholder="复核人昵称">
+    <button class="btn ghost small" id="refresh" type="button">刷新</button>
+    <button class="btn primary small" id="exportZip" type="button">打包已核实</button>
+  </div>
+</div>
+<div class="list" id="list"></div>
+<div class="foot"><span>投稿来自启动器自动上报和社区手动投稿，启动器自动上报 + 社区投稿，先过滤再人工复核，核实后才打包给开发者。</span><span id="synced">正在同步投稿…</span></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var CLOUD_URL='https://ntfy.sh/xsmc-cloud-2027-9f3a';
+var CLOUD={v:1,accounts:[],slots:[],bugs:[],reviews:{}};
+var FILTER='wait',WHO_KEY='xsmc_reviewer_v1';window.XS={};
+function $(id){return document.getElementById(id)}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){e.classList.remove('on')},2400)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function when(ts){var d=new Date(Number(ts)||0);return isNaN(d)?'-':d.toLocaleString('zh-CN',{hour12:false})}
+function cmapOf(list,key){var m={};list.forEach(function(x){if(x&&x[key]!==undefined)m[x[key]]=x});return m}
+function cmerge(snap){
+  if(!snap||snap.kind!=='xsmc-cloud')return false;
+  var acc=cmapOf(CLOUD.accounts,'key'),slots=cmapOf(CLOUD.slots,'n'),bugs=cmapOf(CLOUD.bugs,'id');
+  (snap.accounts||[]).forEach(function(a){if(!a||!a.key)return;var o=acc[a.key];if(!o||(a.at||0)>=(o.at||0))acc[a.key]=a});
+  (snap.slots||[]).forEach(function(s){if(!s||!s.n)return;var o=slots[s.n];if(!o||(Number(s.at)||0)<(Number(o.at)||0))slots[s.n]=s});
+  (snap.bugs||[]).forEach(function(b){if(!b||!b.id)return;var o=bugs[b.id];if(!o||(b.at||0)>=(o.at||0))bugs[b.id]=b});
+  Object.keys(snap.reviews||{}).forEach(function(k){var r=snap.reviews[k];if(!r)return;var o=CLOUD.reviews[k];if(!o||(r.at||0)>=(o.at||0))CLOUD.reviews[k]=r});
+  CLOUD.accounts=Object.keys(acc).map(function(k){return acc[k]});
+  CLOUD.slots=Object.keys(slots).map(function(k){return slots[k]});
+  CLOUD.bugs=Object.keys(bugs).map(function(k){return bugs[k]}).sort(function(a,b){return b.at-a.at}).slice(0,40);
+  return true;
+}
+function cloudFetch(){
+  return fetch(CLOUD_URL+'/json?poll=1&since=all',{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);return r.text()
+  }).then(function(txt){
+    txt.split(/\n/).forEach(function(l){if(!l.trim())return;try{cmerge(JSON.parse(JSON.parse(l).message))}catch(e){}});
+    return CLOUD.bugs.length;
+  });
+}
+function cloudPush(){
+  CLOUD.updated=Date.now();
+  var body={kind:'xsmc-cloud',v:1,accounts:CLOUD.accounts,slots:CLOUD.slots,bugs:CLOUD.bugs,reviews:CLOUD.reviews,updated:CLOUD.updated};
+  var text=JSON.stringify(body);
+  while(text.length>3900&&CLOUD.bugs.length>1){CLOUD.bugs=CLOUD.bugs.slice(1);body.bugs=CLOUD.bugs;text=JSON.stringify(body)}
+  return fetch(CLOUD_URL,{method:'POST',body:text,headers:{'Content-Type':'text/plain;charset=UTF-8','Title':'XS review'}}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);return true
+  });
+}
+function stateOf(b){
+  var r=CLOUD.reviews[b.id];
+  if(r&&r.status==='verified')return 'ok';
+  if(r&&r.status==='invalid')return 'no';
+  if(b.ai&&b.ai.verdict==='SPAM')return 'spam';
+  return 'wait';
+}
+function countBy(){
+  var c={all:CLOUD.bugs.length,wait:0,ok:0,no:0,spam:0};
+  CLOUD.bugs.forEach(function(b){c[stateOf(b)]++});
+  return c;
+}
+window.XS.state=CLOUD;window.XS.fetch=cloudFetch;
+function render(){
+  var c=countBy();
+  $('stAll').textContent=c.all;$('stWait').textContent=c.wait;$('stOk').textContent=c.ok;$('stNo').textContent=c.no;
+  var arr=CLOUD.bugs.filter(function(b){return FILTER==='all'||stateOf(b)===FILTER});
+  var box=$('list');box.innerHTML='';
+  if(!arr.length){box.innerHTML='<div class="empty">这个分类里还没有投稿。启动器崩过会自动出现在这里。</div>';return}
+  arr.forEach(function(b){
+    var st=stateOf(b),ai=b.ai||{},lv=ai.level||'mid';
+    var card=document.createElement('article');
+    card.className='card'+(st==='wait'?' unread':'');
+    var r=CLOUD.reviews[b.id];
+    var statusText={wait:'待复核',ok:'已核实',no:'已驳回',spam:'判为可疑'}[st];
+    var pill=st==='ok'?'ok':st==='no'?'spam':(st==='spam'?'spam':'mid');
+    card.innerHTML='<div class="chd"><div class="av">'+esc((b.name||'玩')[0])+'</div><div class="t"><b>'+esc(b.name||'玩家')+' · '+esc(b.ver||'')+'</b>'
+      +'<div class="m"><span>'+esc(when(b.at))+'</span><span class="pill '+pill+'">'+statusText+'</span>'
+      +(ai.verdict?'<span class="pill '+lv+'">自动 '+(ai.verdict==='REAL'?'真实':'可疑')+' · '+esc(lv)+'</span>':'')
+      +(r&&r.by?'<span>复核：'+esc(r.by)+'</span>':'')
+      +'</div></div></div>'
+      +(ai.summary?'<div class="note">小萨初审：'+esc(ai.summary)+'</div>':'')
+      +'<div class="body">'+esc(b.text||'（无正文）')+'</div>'
+      +'<div class="acts">'
+      +'<button class="btn small ghost" data-act="toggle" type="button">展开报告</button>'
+      +'<button class="btn small primary" data-act="ok" type="button">核实为真</button>'
+      +'<button class="btn small warn" data-act="no" type="button">驳回</button>'
+      +'<button class="btn small ghost" data-act="copy" type="button">复制</button>'
+      +'</div>';
+    card.dataset.id=b.id;
+    box.appendChild(card);
+  });
+  $('synced').textContent='已同步 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+}
+function review(id,status){
+  var who=($('who').value||store(WHO_KEY)||'').trim().slice(0,10);
+  if(!who){toast('先填复核人昵称，记录才会标上是谁审的');$('who').focus();return}
+  store(WHO_KEY,who);
+  CLOUD.reviews[id]={status:status,by:who,at:Date.now()};
+  cloudPush().then(function(){toast(status==='verified'?'已核实，会进“打包”清单':'已驳回，不进开发包');render()})
+    .catch(function(){toast('写不进云端，稍后再试')});
+}
+function zipName(){var d=new Date();return 'XS-bugreports-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.zip'}
+function loadZip(cb){
+  if(typeof JSZip!=='undefined')return cb();
+  var sc=document.createElement('script');
+  sc.src='https://fastly.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+  sc.onload=function(){cb()};sc.onerror=function(){toast('打包库没加载上，先复制单条报告')};
+  document.head.appendChild(sc);
+}
+function exportZip(){
+  var ok=CLOUD.bugs.filter(function(b){return stateOf(b)==='ok'});
+  if(!ok.length){toast('还没有已核实的报告，先核实几条');return}
+  loadZip(function(){buildZip(ok)});
+}
+function buildZip(ok){
+  var zip=new JSZip(),manifest=[];
+  ok.forEach(function(b,i){
+    var name=String(i+1).padStart(2,'0')+'-'+b.id+'.txt';
+    var txt='XS MC 启动器 报错报告\n编号：'+b.id+'\n提交：'+(b.name||'玩家')+'  版本：'+(b.ver||'')+'\n时间：'+when(b.at)+'\n复核：'+((CLOUD.reviews[b.id]||{}).by||'')+'\n自动初审：'+JSON.stringify(b.ai||{})+'\n\n'+(b.text||'');
+    zip.file('reports/'+name,txt);
+    manifest.push({id:b.id,name:b.name,ver:b.ver,at:b.at,reviewedBy:(CLOUD.reviews[b.id]||{}).by,ai:b.ai,file:'reports/'+name});
+  });
+  zip.file('manifest.json',JSON.stringify({exportedAt:Date.now(),count:ok.length,items:manifest},null,2));
+  zip.file('README.txt','这里是从 XS 控制终端打包的已核实报错。\n交给开发者后按 manifest.json 逐条复现即可。\n系统只做初审，最终以人工核实为准。\n');
+  zip.generateAsync({type:'blob'}).then(function(blob){
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=zipName();
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+    toast('已打包 '+ok.length+' 条，浏览器里直接下载');
+  }).catch(function(){toast('打包失败，改复制单条')});
+}
+$('list').addEventListener('click',function(e){
+  var btn=e.target.closest('[data-act]');if(!btn)return;
+  var card=btn.closest('.card'),id=card.dataset.id,act=btn.dataset.act;
+  var bug=CLOUD.bugs.filter(function(b){return b.id===id})[0];if(!bug)return;
+  if(act==='toggle'){card.classList.toggle('open');btn.textContent=card.classList.contains('open')?'收起报告':'展开报告';return}
+  if(act==='ok'){review(id,'verified');return}
+  if(act==='no'){review(id,'invalid');return}
+  if(act==='copy'){
+    var txt='【'+id+'】'+(bug.ver||'')+'\n'+(bug.text||'');
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('已复制')}).catch(function(){toast('复制失败，展开后可手动选')})}
+    else{toast('当前浏览器不支持一键复制，展开后可手动选中')}
+  }
+});
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+    t.classList.add('on');FILTER=t.dataset.f;render();
+  });
+});
+$('who').value=store(WHO_KEY)||'';
+$('refresh').addEventListener('click',function(){
+  cloudFetch().then(function(){render();toast('已刷新 '+CLOUD.bugs.length+' 条投稿')}).catch(function(){toast('频道连不上，显示的是上次拉到的内容')});
+});
+$('exportZip').addEventListener('click',exportZip);
+render();
+var bootTries=0,bootTimer=null;
+function bootSync(){
+  cloudFetch().then(function(n){
+    render();
+    if(CLOUD.bugs.length||n){if(bootTimer){clearInterval(bootTimer);bootTimer=null;return}}
+  }).catch(function(){});
+  bootTries++;
+  if(bootTries>=12&&bootTimer){clearInterval(bootTimer);bootTimer=null;$('synced').textContent='频道暂时连不上，稍后点刷新'}
+}
+bootTimer=setInterval(bootSync,1800);
+setTimeout(bootSync,120);
+setInterval(function(){cloudFetch().then(function(){if(FILTER==='wait')render()}).catch(function(){})},5*60*1000);
+})();
+</script>
+
+</body>
+</html>

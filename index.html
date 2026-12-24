@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e0c">
+<title>XS MC 启动器 · 官方下载</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314201a'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='bold' fill='%234ade80' text-anchor='middle' font-family='sans-serif'%3EXS%3C/text%3E%3C/svg%3E">
+
+<style>
+:root{--bg:#0a0e0c;--card:#111815;--line:#1f2c25;--g:#4ade80;--t:#e9f1ec;--m:#8c9e94;--d:#5c6f64;--y:#e2c15a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+body{background:var(--bg);color:var(--t);font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;line-height:1.7;max-width:680px;margin:0 auto;padding:20px 18px 34px}
+header{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:9px;background:#14201a;border:1px solid #24382c;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--g);font-size:15px;flex:none}
+.tag{margin-left:auto;font-size:11.5px;color:var(--g);border:1px solid #2a5038;border-radius:5px;padding:2px 7px;background:#102117}
+h1{font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-.5px;margin-top:20px}
+h1 em{font-style:normal;color:var(--g)}
+.lead{font-size:13.4px;color:var(--m);margin-top:9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.card.feature{border-color:#2c5a3c;background:linear-gradient(145deg,#122019,#111815)}
+h2{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.k{font-size:10.5px;color:var(--d);border:1px solid #2a4033;border-radius:5px;padding:1px 6px;font-weight:400}
+.k.ok{color:var(--g);border-color:#2c5a3c}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:12px;background:var(--g);color:#04120a;font-size:16px;font-weight:850;border:0;width:100%;margin-top:13px;font-family:inherit;cursor:pointer;text-align:center;padding:10px}
+.btn.secondary{background:#1c3526;color:#c9f7d8;border:1px solid #315c40}
+.btn:active{opacity:.84}
+.meta{display:flex;gap:12px;font-size:11.8px;color:var(--d);margin-top:9px;flex-wrap:wrap}
+.li{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed #1e3024;font-size:12.6px}
+.li:last-child{border:0}
+.li .n{width:20px;color:var(--g);font-family:ui-monospace,monospace;flex:none}
+.li b{color:var(--t);font-weight:700}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.8px;color:var(--m);word-break:break-all;line-height:1.65;margin-top:9px}
+.note{font-size:12px;color:var(--m);margin-top:9px}
+.warn{font-size:12px;color:var(--y);margin-top:8px}
+.success{font-size:12px;color:var(--g);margin-top:8px;min-height:20px}
+.nybanner{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border:1px solid rgba(226,193,90,.38);border-radius:12px;background:linear-gradient(110deg,rgba(226,193,90,.09),rgba(17,24,21,.6));font-size:12px;color:#e9e0c8}
+.nybanner b{color:var(--y);font-weight:850;white-space:nowrap}
+.nybanner span{flex:1;color:#b9b49f;line-height:1.55}
+.nybanner em{font-style:normal;color:var(--y);white-space:nowrap;font-weight:700}
+/* 去掉平台预览层右下角的「豆包 AI 生成」浮标 */
+iframe#miaoda-html-comment{display:none!important;visibility:hidden!important;pointer-events:none!important}
+footer{margin-top:20px;padding-top:13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--d)}
+@media(max-width:420px){h1{font-size:25px}.btn{font-size:14.5px}.card{padding:14px}}
+</style>
+<style>
+#xsErrBox{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(420px,calc(100vw - 24px));background:#1d1414;border:1px solid #7a3b3b;border-radius:12px;padding:12px;color:#ffd9d9;font:12px/1.65 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;display:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#xsErrBox .t{font-weight:800;margin-bottom:4px;color:#ffb4b4}
+#xsErrBox .m{color:#e7c7c7;word-break:break-all;max-height:90px;overflow:auto;margin-bottom:8px}
+#xsErrBox button{border:1px solid #6f4242;background:#2a1b1b;color:#ffd9d9;border-radius:7px;padding:4px 9px;margin-right:6px;font:11.5px inherit;cursor:pointer}
+#xsErrBox button.p{background:#ffb4b4;color:#2a1111;border-color:#ffb4b4;font-weight:700}
+</style>
+<style>
+:root{--cx-bg:#0a0e0c;--cx-card:#111815;--cx-line:#26382e;--cx-green:#4ade80;--cx-text:#e9f1ec;--cx-muted:#8c9e94;--cx-dim:#5c6f64;--cx-gold:#e2c15a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--cx-bg);color:var(--cx-text);font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.65}
+button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.cx-wrap{max-width:1060px;margin:0 auto;padding:24px 20px 42px}
+.cx-head{display:flex;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--cx-line)}
+.cx-logo{width:42px;height:42px;display:grid;place-items:center;border:1px solid #315c40;border-radius:11px;background:#14201a;color:var(--cx-green);font-weight:900;font-size:16px}
+.cx-title{font-size:17px;font-weight:850}.cx-sub{font-size:11px;color:var(--cx-muted);margin-top:2px}
+.cx-live{margin-left:auto;color:var(--cx-green);font-size:10px;border:1px solid #315c40;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.cx-hero{padding:28px 0 18px}.cx-kicker{font-size:11px;color:var(--cx-green);letter-spacing:.16em}.cx-hero h1{font-size:clamp(25px,4vw,40px);line-height:1.25;letter-spacing:-.04em;margin-top:7px}.cx-hero h1 em{font-style:normal;color:var(--cx-green)}.cx-hero p{font-size:13px;color:var(--cx-muted);margin-top:10px;max-width:700px}
+.cx-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:start}.cx-card{background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.006));border:1px solid var(--cx-line);border-radius:14px;padding:18px;margin-top:16px}.cx-card h2{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cx-card h2 small{font-size:10px;color:var(--cx-dim);font-weight:400}.cx-card p.cx-desc{font-size:11px;color:var(--cx-muted);margin-top:4px}
+.cx-video{width:100%;display:block;aspect-ratio:16/9;background:#050806;border-radius:10px;margin-top:14px;border:1px solid #1f3025;object-fit:contain}
+.cx-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.cx-btn{border:1px solid #315c40;background:#1c3526;color:#d2f8de;border-radius:9px;min-height:42px;padding:9px 14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}.cx-btn.primary{background:var(--cx-green);color:#04120a;border-color:var(--cx-green)}.cx-btn.ghost{background:transparent;color:var(--cx-muted);border-color:var(--cx-line)}.cx-btn:disabled{opacity:.55;cursor:wait}.cx-btn:active{transform:translateY(1px)}
+.cx-note{font-size:10px!important;color:var(--cx-dim)!important;line-height:1.7;margin-top:10px}.cx-status{font-size:11px;color:var(--cx-muted);min-height:20px;margin-top:8px}.cx-status.ok{color:var(--cx-green)}.cx-status.warn{color:var(--cx-gold)}
+.cx-account{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--cx-line);border-radius:10px;background:rgba(255,255,255,.018);margin-top:14px}.cx-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;background:#1c3a2a;color:var(--cx-green);font-weight:800;flex:none}.cx-account b{font-size:12px}.cx-account span{display:block;font-size:10px;color:var(--cx-muted);word-break:break-all}.cx-account .cx-btn{margin-left:auto;min-height:30px;padding:4px 9px;font-size:10px}
+.cx-tabs{display:flex;gap:6px;margin-top:14px;border-bottom:1px solid var(--cx-line);padding-bottom:8px}.cx-tab{border:1px solid transparent;background:transparent;color:var(--cx-muted);border-radius:7px;padding:6px 12px;font-size:11px}.cx-tab.on{color:var(--cx-green);border-color:#315c40;background:#102117}
+.cx-form{display:none}.cx-form.on{display:block}#cxCommentForm{display:block}.cx-field{margin-top:11px}.cx-field label{display:block;font-size:10px;color:var(--cx-muted);margin-bottom:5px}.cx-field input,.cx-field textarea,.cx-field select{width:100%;color:var(--cx-text);background:#080f0c;border:1px solid var(--cx-line);border-radius:8px;padding:10px 11px;font-size:13px;outline:none}.cx-field textarea{min-height:94px;resize:vertical;line-height:1.65}.cx-field input:focus,.cx-field textarea:focus,.cx-field select:focus{border-color:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.08)}.cx-form .cx-btn{width:100%;margin-top:14px}.cx-form-note{font-size:10px;color:var(--cx-dim);line-height:1.7;margin-top:10px}
+.cx-comment-tools{display:flex;align-items:center;gap:8px;margin-top:14px}.cx-comment-tools select{margin-left:auto;background:#080f0c;color:var(--cx-muted);border:1px solid var(--cx-line);border-radius:6px;padding:5px 7px;font-size:10px}.cx-count{font-size:11px;color:var(--cx-muted)}.cx-refresh{min-height:30px;padding:4px 9px;font-size:10px}
+.cx-comments{display:flex;flex-direction:column;gap:9px;margin-top:12px;max-height:510px;overflow:auto;scrollbar-width:thin}.cx-comment{border:1px solid var(--cx-line);border-radius:10px;padding:12px;background:rgba(255,255,255,.014)}.cx-comment-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.cx-comment-head b{font-size:11px}.cx-comment-head .cx-ver{font-size:9px;color:var(--cx-green);border:1px solid #315c40;border-radius:4px;padding:1px 5px}.cx-comment-head time{margin-left:auto;font-size:9px;color:var(--cx-dim)}.cx-comment-text{font-size:12px;color:#cfdbd3;line-height:1.75;margin-top:6px;white-space:pre-wrap;word-break:break-word}.cx-stars{font-size:10px;color:var(--cx-gold);letter-spacing:2px;margin-top:4px}.cx-empty{text-align:center;border:1px dashed var(--cx-line);border-radius:9px;color:var(--cx-dim);font-size:11px;padding:28px 12px}
+.cx-chat{display:flex;flex-direction:column;gap:9px;height:350px;overflow:auto;margin-top:14px;padding:4px 2px;scrollbar-width:thin}.cx-msg{max-width:88%;padding:10px 12px;border-radius:11px;font-size:12px;line-height:1.75;white-space:pre-wrap;word-break:break-word}.cx-msg.user{align-self:flex-end;background:#1c3526;border:1px solid #315c40;color:#ddffE8;border-bottom-right-radius:3px}.cx-msg.bot{align-self:flex-start;background:#0c1510;border:1px solid var(--cx-line);color:#d5e2d9;border-bottom-left-radius:3px}.cx-msg.thinking{color:var(--cx-muted);font-style:italic}.cx-chat-form{display:flex;gap:8px;margin-top:10px}.cx-chat-form input{flex:1;min-width:0;background:#080f0c;border:1px solid var(--cx-line);border-radius:8px;color:var(--cx-text);padding:11px;font-size:12px;outline:none}.cx-chat-form .cx-btn{min-width:70px;padding:8px}.cx-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.cx-suggestions button{font-size:10px;color:var(--cx-muted);background:transparent;border:1px solid var(--cx-line);border-radius:999px;padding:5px 8px}
+.cx-foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--cx-line);display:flex;justify-content:space-between;gap:12px;color:var(--cx-dim);font-size:10px;flex-wrap:wrap}.cx-foot a{color:var(--cx-muted)}
+body.cx-embedded .cx-wrap{max-width:1060px}body.cx-embedded .cx-hero{padding-top:16px}body.cx-embedded .cx-hero h1{font-size:28px}
+@media(max-width:760px){.cx-grid{grid-template-columns:1fr}.cx-wrap{padding:18px 14px 32px}.cx-live{display:none}.cx-card{padding:15px}.cx-chat{height:330px}.cx-foot{font-size:9px}}
+@media(max-width:420px){.cx-hero h1{font-size:26px}.cx-actions .cx-btn{flex:1}.cx-comment-head time{margin-left:0;width:100%}.cx-comment-head{gap:5px}.cx-chat-form .cx-btn{min-width:58px;padding:7px}.cx-title{font-size:15px}}
+iframe#miaoda-html-comment{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* 主网页下载区与社区共存；启动器用 ?community=1 只显示社区 */
+#xsOriginal{max-width:680px;margin:0 auto}
+body{max-width:none}
+body.cx-embedded{padding:0;background:#0a0e0c}
+body.cx-embedded .cx-grid{grid-template-columns:1.2fr .8fr}
+body.cx-embedded .cx-wrap{max-width:1100px}
+body.cx-panel-comments .cx-grid{grid-template-columns:1fr}
+body.cx-panel-comments #cxFilmCard,body.cx-panel-comments #cxAiCard{display:none}
+@media(max-width:760px){body.cx-embedded .cx-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="xsOriginal">
+<header>
+  <div class="logo"><span>XS</span></div>
+  <div style="font-size:13px;font-weight:800"><span>XS MC 启动器</span></div>
+  <div class="tag"><span>官方下载</span></div>
+  <a href="portal/index.html" target="_blank" rel="noopener" style="margin-left:auto;font-size:12px;font-weight:700;color:#4ade80;text-decoration:none;border:1px solid rgba(74,222,128,.3);background:rgba(74,222,128,.08);padding:6px 11px;border-radius:8px;white-space:nowrap">← 回首页</a>
+</header>
+
+<a class="nybanner" href="newyear/index.html" target="_blank" rel="noopener">
+  <b>2027 新年版 · 已提前发布</b><span>现在就下载 / 20 个编号先到先得 / 手机直接评论</span><em>去看看 →</em>
+</a>
+
+<a class="nybanner" href="#cxRoot"><b>玩家社区已上线</b><span>50 秒宣传片 / 注册昵称评论 / 小萨陪聊</span><em>进入社区 →</em></a>
+<h1>XS MC 启动器 4.9.14<br><em>社区版 · 点一下掉下一摞方块</em></h1>
+<p class="lead">4.9.14 把点击动效整个换了一遍：按下按钮，几块小方块从上面掉下来、在按钮底边堆成一摞，落地压一下再消失，跟摆方块一个手感。同时把以前卡的那部分拆掉——按钮悬停和按下只改颜色，不再整块重画；顶栏标签也只重画刚变的那一个，连点十几下不会堆积。下载那边照旧是 64 线程、官方源和镜像源同时出力、自动测速挑最快节点，「快传」页和按版本配 Java 也都还在。</p>
+
+<div class="card feature">
+<h2><span>XSMC 4.9.14 社区版</span><span class="k ok">Windows 10 / 11 · 64 位</span></h2>
+<a class="btn" id="dlExe" href="https://aka.doubaocdn.com/s/g6A7wqIffj" download="XSMC-4.9.14-社区版.exe"><span>下载社区版 exe（24 MB · v4.9.14）</span></a>
+<div class="meta"><span>推荐</span><span>双击即用</span><span>已内置社区页</span></div>
+<a class="btn secondary" id="dlOffline" href="https://aka.doubaocdn.com/s/4PDdpCAp0R" download="XS全套-2026.12.18.zip"><span>离线下载 · 全套整包（220 MB，启动器 + Win7 两版 + 运行库 + 工具 + 网页备份，一次下完）</span></a>
+<div class="meta"><span>离线包</span><span>解压即用</span><span>内含 4.9.14、Win7 版与 v2027.6</span></div>
+<a class="btn secondary" id="dlNy" href="https://aka.doubaocdn.com/s/iq6Vg0fMl6" download="XSMC-2027-新年版.zip"><span>下载 2027 新年版 ZIP（24 MB，含运行库）</span></a>
+<div class="meta"><span>新年版</span><span>解压即用</span><span>带 DLL，不报缺库</span></div>
+<a class="btn secondary" id="dlFast" href="https://aka.doubaocdn.com/s/8wUEB9w1sn" download="XSMC-4.9.10-极速版.zip"><span>下载极速版 ZIP（23.6 MB，4.9.10 旧版无社区）</span></a>
+<div class="meta"><span>备用</span><span>解压一次</span><span>不含社区页</span></div>
+<div class="mono">社区版 EXE SHA-256<br>7ADD3BFFC0F7A9E9C7065EBAD4E5525B2AB2D5EFC802AA695D8538CA809C8799<br><br>旧极速版 ZIP SHA-256<br>7A41D249887908797D5715AEB6F5065647A189BF440D265E6258B3F4E69D2D30</div>
+<div class="warn">社区版在 4.9.14 原外壳上加了一页“社区”：50 秒宣传片、注册后评论、小萨陪聊都在里面。Windows 拦截时核对上面的校验值，文件没有数字签名。</div>
+<div class="success" id="ok494" aria-live="polite"></div>
+</div>
+
+<div class="card feature" id="win7">
+<h2><span>Windows 7 兼容版 4.9.14</span><span class="k ok">Win7 SP1 · 32 / 64 位</span></h2>
+<p class="lead" style="margin:0 0 12px">老机器不用再折腾了。这个版本把运行时换成了 Python 3.8——最后一个支持 Win7 的版本，不会再报缺少 api-ms-win-core-path-l1-1-0.dll，也不会跳出「不是有效的 Win32 应用程序」。功能跟 Win10 版一样：默认 64 线程（12~96 自己调）、官方源和镜像源都能下、自动测速挑最快节点、局域网快传、社区页、离线整包全套都在。</p>
+<a class="btn" id="dlWin7x64" href="https://aka.doubaocdn.com/s/loBioLE4YJ" download="XSMC-4.9.14-社区版-Win7-x64.exe"><span>Win7 · 64 位 exe（11 MB · v4.9.14）</span></a>
+<div class="meta"><span>64 位系统</span><span>双击即用</span><span>免安装</span></div>
+<a class="btn" id="dlWin7x86" href="https://aka.doubaocdn.com/s/07h9xzBGiC" download="XSMC-4.9.14-社区版-Win7-x86.exe"><span>Win7 · 32 位 exe（10 MB · v4.9.14）</span></a>
+<div class="meta"><span>32 位系统</span><span>家庭普通版常见</span><span>功能同上</span></div>
+<a class="btn secondary" id="dlWin7zip" href="https://aka.doubaocdn.com/s/iIZgHMlZJm" download="XSMC-4.9.14-Win7-带运行库.zip"><span>两版 + VC 运行库打包（58 MB，推荐先下这个）</span></a>
+<div class="meta"><span>含 vc_redist x64/x86</span><span>附使用说明</span><span>缺 DLL 就装这个</span></div>
+<div class="warn">系统要 Win7 SP1（内部版本 7601）。第一次运行前先把包里对应的 vc_redist 装一遍，「缺 api-ms-win-crt-runtime-l1-1-0.dll」这类报错就没了；文件没有数字签名，Windows 拦截时核对压缩包里的说明再放行。Win7 上 Java 官方最高到 8，能玩的游戏版本到 1.16.5；1.17 及以后要 Java 17，只能在 Win10 / Win11 上跑。</div>
+<div class="success" id="okWin7" aria-live="polite"></div>
+</div>
+
+<div class="card feature">
+<h2><span>4.9.14 这版改了什么</span><span class="k ok">本次重点</span></h2>
+<div class="li"><span class="n">01</span><span><b>点击反馈换成堆方块</b>　按下按钮，两到四块 7 像素小方块从上方落下来，在按钮底边叠成一摞，落地压扁一下再消失；整套 8 帧、约 130 毫秒，不占常驻图元。</span></div>
+<div class="li"><span class="n">02</span><span><b>点击不卡了</b>　按钮的外观只在创建时画一次，之后悬停/按下只改填充色；顶栏标签同理，只重画状态变的那一个，不再整排擦掉重绘。</span></div>
+<div class="li"><span class="n">03</span><span><b>下载快了一大截</b>　测过同一批 400 个官方文件：老引擎 0.85 MB/s，现在 3.5 MB/s 以上，整版本安装从 189 秒压到 143 秒；连接复用起来以后，小文件不再一个个重新握手。</span></div>
+<div class="li"><span class="n">04</span><span><b>默认 64 线程，能自己调</b>　设置里 12 ~ 96 随便填，小水管调 12~16 更稳，宽带大就往上加。老用户第一次开自动提到 64，之后按你填的来。</span></div>
+<div class="li"><span class="n">05</span><span><b>官方源和镜像源都能下</b>　「自动就近 / 官方优先 / 镜像优先」三选一；自动模式会先给节点测速，谁快走谁，而不是傻傻全走镜像。</span></div>
+<div class="li"><span class="n">06</span><span><b>两个源一起出力</b>　大文件切成几段，官方源和镜像源同时下不同的段，哪边快哪边多扛；8 MB 以下的小文件不切段，单流反而更快。</span></div>
+<div class="li"><span class="n">07</span><span><b>多了「快传」页</b>　同一个 WiFi 下的两台电脑，互相看得见，选文件点一下就传过去，走局域网直连，不过服务器、不花流量；传之前要输对方 4 位配对码。</span></div>
+<div class="li"><span class="n">08</span><span><b>Java 按版本自己配齐</b>　装了几个版本就查几个版本要的 Java 大版本，缺的后台自己下；设置里也有「配齐所有版本 Java」一键补。</span></div>
+</div>
+
+<div class="card">
+<h2><span>4.9.6 点击和滚动修复（保留）</span><span class="k">保留</span></h2>
+<div class="li"><span class="n">01</span><span><b>更多页不再一次建 78 行</b>　改成每页 14 个模组，上一页 / 下一页翻页；首屏约 0.5 秒出来。</span></div>
+<div class="li"><span class="n">02</span><span><b>图标不再开 78 个线程</b>　改成 3 个常驻线程排队读 jar，主线程只负责最后贴图。</span></div>
+<div class="li"><span class="n">03</span><span><b>滚动不再重裁壁纸</b>　壁纸固定在窗口上，滑动只移动内容，不再每滚一步裁一张整窗大图。</span></div>
+<div class="li"><span class="n">04</span><span><b>页面预加载</b>　首页先出来，下载 / 联机 / 设置 / 更多在后台提前建好，点标签不用等。</span></div>
+</div>
+
+<div class="card">
+<h2><span>4.9.5 启动提速仍在</span><span class="k">保留</span></h2>
+<div class="li"><span class="n">01</span><span><b>Java 检测搬出首屏</b>　首页先用缓存显示，后台再跑 java -version；路径没变就直接读缓存。</span></div>
+<div class="li"><span class="n">02</span><span><b>消息栏合并刷新</b>　首屏先画，版本清单回来只补版本行。</span></div>
+<div class="li"><span class="n">03</span><span><b>播放器延后启动</b>　窗口显示 2.6 秒后再拉 Edge。</span></div>
+</div>
+
+<div class="card">
+<h2><span>一直保留的修复</span><span class="k">正式版内容</span></h2>
+<div class="li"><span class="n">01</span><span><b>关闭不再卡死</b>　先收窗口，再清 Edge；最多等 3 秒，超时只结束根进程。</span></div>
+<div class="li"><span class="n">02</span><span><b>崩溃说人话</b>　游戏异常退出后读取新崩溃报告，指出肇事模组、内嵌宿主与冲突对象。</span></div>
+<div class="li"><span class="n">03</span><span><b>一键停用问题模组</b>　已针对 Effective 内嵌旧 Veil 与 Sodium 的冲突完成实际修复验证。</span></div>
+<div class="li"><span class="n">04</span><span><b>播放器导入修正</b>　改为包内导入，避免打包后找不到 webview 模块。</span></div>
+</div>
+
+<div class="card">
+<h2><span>怎么安装</span><span class="k">先选版本</span></h2>
+<div class="li"><span class="n">1</span><span>想要最快：下载极速版 ZIP，完整解压后双击里面的 XSMC.exe。</span></div>
+<div class="li"><span class="n">2</span><span>不想解压：下载单文件 exe，双击运行，先出现闪屏再进主窗口。</span></div>
+<div class="li"><span class="n">3</span><span>实例、账号和设置仍在 %APPDATA%\XSMC，换版本不会清空。</span></div>
+<p class="note">仍在使用 4.4 等老版本的人，需要手动下载并覆盖这一次，之后的新版更新器才可使用直链更新。</p>
+</div>
+
+<footer><span>XS MC 启动器</span><span>正式版 4.9.14 · 社区版</span></footer>
+</div>
+<div class="cx-wrap" id="cxRoot">
+<header class="cx-head"><div class="cx-logo">XS</div><div><div class="cx-title">XS MC 社区</div><div class="cx-sub">宣传片 · 评论 · 小萨助手 · 官网同步</div></div><span class="cx-live">COMMUNITY / 2027</span></header>
+<section class="cx-hero"><div class="cx-kicker">ONE PLACE FOR XS</div><h1>看完宣传片，<em>留下你的想法。</em></h1><p>注册一个昵称后，就能评论和与小萨聊天，换设备也用同一个账号。启动器里的社区与这里使用同一套功能。</p></section>
+<div class="cx-account" id="cxAccount"></div>
+<div class="cx-grid">
+<main>
+<section class="cx-card" id="cxFilmCard"><h2>XS 全产品宣传片 <small>50 秒 · 真实界面录制 · 含崩溃自修复</small></h2><p class="cx-desc">启动器、网页、服务终端、选服器等产品，一支片看全。</p><video class="cx-video" id="cxFilm" controls playsinline preload="metadata" poster="https://aka.doubaocdn.com/s/Cu5V5KGdpq" src="https://aka.doubaocdn.com/s/mYAjxY8T0V"></video><div class="cx-actions"><button class="cx-btn primary" id="cxSave" type="button">保存到手机相册</button><a class="cx-btn ghost" id="cxDownload" href="https://aka.doubaocdn.com/s/mYAjxY8T0V" download="XS全产品宣传片_2027新年版_50秒.mp4">下载 MP4 到电脑</a></div><div class="cx-status" id="cxVideoStatus">手机保存失败时，可长按视频或用系统浏览器打开。</div></section>
+<section class="cx-card" id="cxCommentsCard"><h2>玩家评论 <small>注册昵称会显示在评论上</small></h2><p class="cx-desc">公共频道同步；网络不可用时会先保存在本机。</p><form class="cx-form" id="cxCommentForm"><div class="cx-field"><label for="cxCommentVer">评论哪个版本</label><select id="cxCommentVer"><option>新年版 V1.0</option><option>4.9.14</option><option>4.9.8</option><option>4.9.7</option><option>4.9.6</option><option>4.9.5</option><option>4.9.4.2</option><option>4.9.3</option></select></div><div class="cx-field"><label for="cxCommentText">说点什么</label><textarea id="cxCommentText" maxlength="180" placeholder="新年版哪里好，哪里还可以改，直接说。"></textarea></div><div class="cx-field"><label>评分</label><div class="cx-actions" id="cxRate" style="margin-top:0"><button type="button" class="cx-btn ghost" data-star="1">1★</button><button type="button" class="cx-btn ghost" data-star="2">2★</button><button type="button" class="cx-btn ghost" data-star="3">3★</button><button type="button" class="cx-btn ghost" data-star="4">4★</button><button type="button" class="cx-btn primary" data-star="5">5★</button></div></div><button class="cx-btn primary" type="submit">发布评论</button><div class="cx-form-note">请遵守法律法规和社区礼仪，不要发布邮箱、密码、手机号等隐私信息。</div></form><div class="cx-comment-tools"><span class="cx-count" id="cxCommentCount">0 条</span><button class="cx-btn ghost cx-refresh" id="cxRefresh" type="button">刷新</button><select id="cxFilter" aria-label="筛选版本"><option value="全部">全部版本</option><option value="新年版 V1.0">新年版 V1.0</option><option value="4.9.14">4.9.14</option><option value="4.9.8">4.9.8</option><option value="4.9.7">4.9.7</option><option value="4.9.6">4.9.6</option><option value="4.9.5">4.9.5</option></select></div><div class="cx-status" id="cxCommentStatus"></div><div class="cx-comments" id="cxComments"></div></section>
+</main>
+<aside>
+<section class="cx-card" id="cxAuthCard"><h2>全站账号 <small>先注册，再评论 / 聊天</small></h2><div class="cx-tabs"><button class="cx-tab on" id="cxRegisterTab" type="button">注册</button><button class="cx-tab" id="cxLoginTab" type="button">登录</button></div><form class="cx-form on" id="cxRegisterForm"><div class="cx-field"><label for="cxRegName">注册名（评论显示这个）</label><input id="cxRegName" maxlength="12" placeholder="例如：小萨玩家" autocomplete="nickname"></div><div class="cx-field"><label for="cxRegEmail">邮箱</label><input id="cxRegEmail" type="email" maxlength="80" placeholder="you@example.com" autocomplete="email"></div><div class="cx-field"><label for="cxRegPassword">密码</label><input id="cxRegPassword" type="password" minlength="4" maxlength="80" placeholder="至少 4 位" autocomplete="new-password"></div><button class="cx-btn primary" type="submit">注册并登录</button></form><form class="cx-form" id="cxLoginForm"><div class="cx-field"><label for="cxLoginEmail">邮箱</label><input id="cxLoginEmail" type="email" maxlength="80" autocomplete="email"></div><div class="cx-field"><label for="cxLoginPassword">密码</label><input id="cxLoginPassword" type="password" maxlength="80" autocomplete="current-password"></div><button class="cx-btn primary" type="submit">登录</button></form><div class="cx-form-note">账号同步到云端，换电脑、换手机用同一个邮箱和密码都能登录；评论里只显示注册名，邮箱不公开。密码只保存加盐哈希，没有邮箱验证邮件。</div><div class="cx-status" id="cxAuthStatus"></div></section>
+<section class="cx-card" id="cxReportCard"><h2>提交启动器报告 <small>小萨先审，再进人工复核</small></h2><p class="cx-desc">启动器崩过？把自动生成的质量报告整段贴进来，小萨先判断是不是真报错，通过后进 XS 控制终端等人工核实。</p><form class="cx-form" id="cxReportForm"><div class="cx-field"><label for="cxReportVer">版本</label><input id="cxReportVer" value="4.9.14 社区版" maxlength="30"></div><div class="cx-field"><label for="cxReportText">质量报告内容</label><textarea id="cxReportText" maxlength="1200" placeholder="在启动器“质量报告”窗口点“复制报告”，粘贴到这里。"></textarea></div><button class="cx-btn primary" type="submit">让小萨审核并投稿</button><div class="cx-form-note">只贴报错和环境信息，不要带手机号、邮箱、密码。</div></form><div class="cx-status" id="cxReportStatus">需要先登录。</div></section>
+<section class="cx-card" id="cxAiCard"><h2>小萨助手 <small>陪你聊启动器和 Minecraft</small></h2><p class="cx-desc">注册后解锁。可以问安装、版本、模组、启动报错，也可以随便聊聊。</p><div class="cx-chat" id="cxChat"><div class="cx-msg bot">你好，我是小萨。注册并登录后，就可以和我聊天啦。</div></div><div class="cx-suggestions"><button type="button" data-ask="启动器打不开怎么办？">启动器打不开</button><button type="button" data-ask="新手怎么选择 Minecraft 版本？">新手选版本</button><button type="button" data-ask="模组冲突应该怎么排查？">排查模组冲突</button></div><form class="cx-chat-form" id="cxChatForm"><input id="cxChatInput" maxlength="900" placeholder="先注册，再和小萨说话…" autocomplete="off"><button class="cx-btn primary" type="submit">发送</button></form><div class="cx-status" id="cxAiStatus">在线服务慢的时候会用启动器本地知识先答，不会卡住。</div></section>
+</aside>
+</div>
+<footer class="cx-foot"><span>XS MC · 社区功能与主官网同步</span><a href="#cxFilmCard">回到宣传片 ↑</a></footer>
+</div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('community')==='1'){
+    document.body.classList.add('cx-embedded');
+    var old=document.getElementById('xsOriginal');if(old)old.style.display='none';
+  }
+  if(q.get('panel')==='comments')document.body.classList.add('cx-panel-comments');
+})();
+
+(function(){
+'use strict';
+var VIDEO='https://aka.doubaocdn.com/s/mYAjxY8T0V';
+var FILE_NAME='XS全产品宣传片_2027新年版_50秒.mp4';
+var TOPIC='https://ntfy.sh/xsmc-community-2027-public-9f3a';
+/* ===== 云端快照：账号 / 名额 / 投稿共用一条公共频道 ===== */
+var CLOUD_URL='https://ntfy.sh/xsmc-cloud-2027-9f3a';
+var CLOUD={v:1,accounts:[],slots:[],bugs:[],reviews:{},updated:0};
+function cmapOf(list,key){var m={};list.forEach(function(x){if(x&&x[key]!==undefined)m[x[key]]=x});return m}
+function cmerge(snap){
+  if(!snap||snap.kind!=='xsmc-cloud')return false;
+  var acc=cmapOf(CLOUD.accounts,'key'),slots=cmapOf(CLOUD.slots,'n'),bugs=cmapOf(CLOUD.bugs,'id');
+  (snap.accounts||[]).forEach(function(a){if(!a||!a.key)return;var o=acc[a.key];if(!o||(a.at||0)>=(o.at||0))acc[a.key]=a});
+  (snap.slots||[]).forEach(function(s){if(!s||!s.n)return;var o=slots[s.n];if(!o||(Number(s.at)||0)<(Number(o.at)||0))slots[s.n]=s});
+  (snap.bugs||[]).forEach(function(b){if(!b||!b.id)return;var o=bugs[b.id];if(!o||(b.at||0)>=(o.at||0))bugs[b.id]=b});
+  Object.keys(snap.reviews||{}).forEach(function(k){var r=snap.reviews[k];if(!r)return;var o=CLOUD.reviews[k];if(!o||(r.at||0)>=(o.at||0))CLOUD.reviews[k]=r});
+  CLOUD.accounts=Object.keys(acc).map(function(k){return acc[k]});
+  CLOUD.slots=Object.keys(slots).map(function(k){return slots[k]}).sort(function(a,b){return a.n-b.n});
+  CLOUD.bugs=Object.keys(bugs).map(function(k){return bugs[k]}).sort(function(a,b){return a.at-b.at}).slice(-40);
+  CLOUD.updated=Math.max(CLOUD.updated,Number(snap.updated)||0);
+  return true;
+}
+function cloudFetch(){
+  return fetch(CLOUD_URL+'/json?poll=1&since=all',{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);return r.text()
+  }).then(function(txt){
+    var count=0;
+    txt.split(/\n/).forEach(function(line){
+      if(!line.trim())return;
+      try{var row=JSON.parse(line);if(cmerge(JSON.parse(row.message)))count++}catch(e){}
+    });
+    return count;
+  });
+}
+function cloudPush(){
+  CLOUD.updated=Date.now();
+  var body={kind:'xsmc-cloud',v:1,accounts:CLOUD.accounts,slots:CLOUD.slots,bugs:CLOUD.bugs,reviews:CLOUD.reviews,updated:CLOUD.updated};
+  var text=JSON.stringify(body);
+  if(text.length>3900){
+    // 频道单条 4KB 上限：先丢最老的投稿，保证账号和名额不丢。
+    while(text.length>3900&&CLOUD.bugs.length>1){CLOUD.bugs.shift();body.bugs=CLOUD.bugs;text=JSON.stringify(body)}
+  }
+  return fetch(CLOUD_URL,{method:'POST',body:text,headers:{'Content-Type':'text/plain;charset=UTF-8','Title':'XS cloud snapshot'}}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);return true
+  });
+}
+function cloudSync(){
+  return cloudFetch().then(function(){
+    // 有访客就读写一次快照，防止公共频道过期后数据断档。
+    if(Date.now()-(CLOUD.updated||0)>6*3600*1000)return cloudPush();
+    return true;
+  });
+}
+
+var ACCOUNT_KEY='xsmc_community_account_v1',SESSION_KEY='xsmc_community_session_v1',LOCAL_KEY='xsmc_community_comments_v1';
+var user=null,stars=5,comments=[],chat=[],aiBusy=false;
+function $(id){return document.getElementById(id)}
+function read(key,fallback){try{var x=JSON.parse(localStorage.getItem(key)||'null');return x===null?fallback:x}catch(e){return fallback}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
+function escText(x){return String(x===undefined||x===null?'':x)}
+function say(id,text,kind){var e=$(id);if(e){e.textContent=text;e.className='cx-status'+(kind?' '+kind:'')}}
+function validUser(x){return x&&typeof x.name==='string'&&typeof x.email==='string'&&(typeof x.key==='string'||typeof x.hash==='string')}
+var savedAccount=read(ACCOUNT_KEY,null);user=validUser(savedAccount)&&read(SESSION_KEY,false)?savedAccount:null;
+function hash(text){if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}var h=2166136261;for(var i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return Promise.resolve('local-'+(h>>>0).toString(16))}
+function renderAccount(){var box=$('cxAccount');box.textContent='';if(user){var av=document.createElement('div');av.className='cx-avatar';av.textContent=user.name.slice(0,1);var info=document.createElement('div');var b=document.createElement('b');b.textContent=user.name;var s=document.createElement('span');s.textContent='已登录 · '+user.email;info.appendChild(b);info.appendChild(s);var out=document.createElement('button');out.className='cx-btn ghost';out.type='button';out.textContent='退出';out.onclick=function(){user=null;write(SESSION_KEY,false);renderAccount();say('cxAuthStatus','已退出登录，账号还在云端，可以随时登回来。')};box.appendChild(av);box.appendChild(info);box.appendChild(out);$('cxChatInput').placeholder='和小萨说点什么…'}else{var t=document.createElement('div');t.innerHTML='<b>尚未登录</b><span>注册一个昵称，评论和小萨助手 就会解锁。</span>';box.appendChild(t);$('cxChatInput').placeholder='先注册，再和小萨说话…'}}
+function switchAuth(which){var reg=which==='reg';$('cxRegisterTab').classList.toggle('on',reg);$('cxLoginTab').classList.toggle('on',!reg);$('cxRegisterForm').classList.toggle('on',reg);$('cxLoginForm').classList.toggle('on',!reg)}
+$('cxRegisterTab').onclick=function(){switchAuth('reg')};$('cxLoginTab').onclick=function(){switchAuth('login')};
+/* ===== 全站账号：注册信息存在云端快照，换设备也能登录 ===== */
+$('cxRegisterForm').onsubmit=function(e){
+  e.preventDefault();
+  var name=$('cxRegName').value.trim(),email=$('cxRegEmail').value.trim().toLowerCase(),password=$('cxRegPassword').value;
+  if(name.length<2){say('cxAuthStatus','注册名至少写 2 个字。','warn');return}
+  if(!/^\S+@\S+\.\S+$/.test(email)){say('cxAuthStatus','请填写有效邮箱。','warn');return}
+  if(password.length<4){say('cxAuthStatus','密码至少 4 位。','warn');return}
+  say('cxAuthStatus','正在检查云端账号…');
+  var salt=Math.random().toString(36).slice(2,10),mailKey='';
+  hash('xsmc-mail|'+email).then(function(k){
+    mailKey=k;return hash(salt+'|'+k+'|'+password);
+  }).then(function(p){
+    return cloudFetch().then(function(){
+      if(CLOUD.accounts.some(function(a){return a.key===mailKey}))throw new Error('MAIL');
+      if(CLOUD.accounts.some(function(a){return (a.name||'').toLowerCase()===name.toLowerCase()}))throw new Error('NAME');
+      var acc={name:name.slice(0,12),key:mailKey,pw:p,salt:salt,at:Date.now()};
+      CLOUD.accounts=CLOUD.accounts.filter(function(a){return a.key!==mailKey}).concat([acc]);
+      return cloudPush().then(function(){return acc});
+    });
+  }).then(function(acc){
+    user={name:acc.name,email:email,key:acc.key,at:acc.at};
+    write(ACCOUNT_KEY,user);write(SESSION_KEY,true);renderAccount();
+    say('cxAuthStatus','注册成功，账号已同步到云端，换设备也能登录。','ok');
+  }).catch(function(err){
+    if(err.message==='MAIL')say('cxAuthStatus','这个邮箱已经注册过了，请切到“登录”。','warn');
+    else if(err.message==='NAME')say('cxAuthStatus','这个注册名有人用了，换一个。','warn');
+    else say('cxAuthStatus','云端暂时连不上，稍后再试。（'+err.message+'）','warn');
+  });
+};
+$('cxLoginForm').onsubmit=function(e){
+  e.preventDefault();
+  var email=$('cxLoginEmail').value.trim().toLowerCase(),password=$('cxLoginPassword').value;
+  if(!email||!password){say('cxAuthStatus','邮箱和密码都要填。','warn');return}
+  say('cxAuthStatus','正在云端验证…');
+  hash('xsmc-mail|'+email).then(function(k){
+    return cloudFetch().then(function(){
+      var acc=CLOUD.accounts.filter(function(a){return a.key===k})[0];
+      if(!acc)throw new Error('NONE');
+      return hash(acc.salt+'|'+acc.key+'|'+password).then(function(p){
+        if(p!==acc.pw)throw new Error('PASS');
+        return acc;
+      });
+    });
+  }).then(function(acc){
+    user={name:acc.name,email:email,key:acc.key,at:acc.at};
+    write(ACCOUNT_KEY,user);write(SESSION_KEY,true);renderAccount();
+    say('cxAuthStatus','登录成功，昵称和评论都在云端，换设备也看得到。','ok');
+  }).catch(function(err){
+    if(err.message==='NONE')say('cxAuthStatus','云端没有这个邮箱，请先注册。','warn');
+    else if(err.message==='PASS')say('cxAuthStatus','密码不对，再试一次。','warn');
+    else say('cxAuthStatus','云端暂时连不上，稍后再试。','warn');
+  });
+};
+/* ===== 报错投稿：小萨先审，再进人工复核 ===== */
+function aiVerdict(text,ver){
+  var sys='你是 XS MC 启动器的报错审核助手。判断用户贴来的内容是不是真实的启动器报错，而不是灌水、广告或恶意投稿。'
+    +'只输出三行，格式严格如下：\nVERDICT: REAL 或 SPAM\nLEVEL: high 或 mid 或 low\nSUMMARY: 三十字以内的问题概括';
+  return fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    model:'openai',private:true,messages:[{role:'system',content:sys},{role:'user',content:'版本：'+ver+'\n内容：\n'+text.slice(0,900)}]
+  })}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
+    var t=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content||'';
+    var v=/VERDICT:\s*REAL/i.test(t)?'REAL':'SPAM';
+    var lv=(t.match(/LEVEL:\s*(high|mid|low)/i)||[,'mid'])[1].toLowerCase();
+    var sm=(t.match(/SUMMARY:\s*(.+)/)||[,'未给出概括'])[1].slice(0,40);
+    return {verdict:v,level:lv,summary:sm,raw:t.slice(0,200)};
+  });
+}
+$('cxReportForm').onsubmit=function(e){
+  e.preventDefault();
+  if(!user){say('cxReportStatus','请先注册并登录，再投稿。','warn');return}
+  var text=$('cxReportText').value.trim(),ver=$('cxReportVer').value.trim()||'4.9.14';
+  if(text.length<30){say('cxReportStatus','报告太短了，把启动器的“质量报告”整段贴进来。','warn');return}
+  if(/\d{11}|@\S+\.[a-z]{2,}|密码/i.test(text)){say('cxReportStatus','报告里不要带手机号、邮箱或密码，删掉再提交。','warn');return}
+  say('cxReportStatus','小萨正在审核…');
+  aiVerdict(text,ver).then(function(v){
+    if(v.verdict!=='REAL'){say('cxReportStatus','小萨判断这不是启动器报错（'+v.summary+'），没有投稿。真崩过就把完整报告再贴一次。','warn');return}
+    var id='bug-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+    var bug={id:id,name:user.name,ver:ver,text:text.slice(0,1200),at:Date.now(),ai:{verdict:v.verdict,level:v.level,summary:v.summary}};
+    CLOUD.bugs=CLOUD.bugs.concat([bug]).slice(-40);
+    say('cxReportStatus','已投稿，编号 '+id+'，等控制终端人工复核。','ok');
+    $('cxReportText').value='';
+    return cloudPush();
+  }).catch(function(){say('cxReportStatus','审核服务连不上，稍后再试，或直接把报告发给小萨。','warn')});
+};
+(function tick(){cloudSync().catch(function(){});setTimeout(tick,15*60*1000)})();
+(cloudSync().catch(function(){})).then(function(){});
+function localComments(){var a=read(LOCAL_KEY,[]);return Array.isArray(a)?a:[]}
+function cleanComment(x){if(!x||typeof x!=='object')return null;var name=escText(x.name).slice(0,12),text=escText(x.text).slice(0,180);if(!name||text.length<2)return null;return{id:escText(x.id||('remote-'+x.time+'-'+name)).slice(0,100),name:name,ver:escText(x.ver||'4.9.14').slice(0,30),text:text,stars:Math.max(1,Math.min(5,parseInt(x.stars,10)||5)),ts:Number(x.ts||x.time*1000||Date.now())}}
+function mergeComments(arr){var map={};comments.concat(arr).forEach(function(x){var c=cleanComment(x);if(c)map[c.id]=c});comments=Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return b.ts-a.ts}).slice(0,150);renderComments()}
+function renderComments(){var filter=$('cxFilter').value,arr=comments.filter(function(x){return filter==='全部'||x.ver===filter});$('cxCommentCount').textContent=arr.length+' 条';var box=$('cxComments');box.textContent='';if(!arr.length){var empty=document.createElement('div');empty.className='cx-empty';empty.textContent='这个版本还没有评论，来写第一条吧。';box.appendChild(empty);return}arr.slice(0,80).forEach(function(c){var el=document.createElement('article');el.className='cx-comment';var head=document.createElement('div');head.className='cx-comment-head';var av=document.createElement('div');av.className='cx-avatar';av.textContent=c.name.slice(0,1);var b=document.createElement('b');b.textContent=c.name;var v=document.createElement('span');v.className='cx-ver';v.textContent=c.ver;var time=document.createElement('time');var d=new Date(c.ts);time.textContent=isNaN(d.getTime())?'刚刚':d.toLocaleDateString()+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});head.appendChild(av);head.appendChild(b);head.appendChild(v);head.appendChild(time);var text=document.createElement('div');text.className='cx-comment-text';text.textContent=c.text;var st=document.createElement('div');st.className='cx-stars';st.textContent='★'.repeat(c.stars);el.appendChild(head);el.appendChild(text);el.appendChild(st);box.appendChild(el)})}
+function loadRemote(){fetch(TOPIC+'/json?poll=1&since=all',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(text){var arr=[];text.split(/\n/).forEach(function(line){if(!line.trim())return;try{var row=JSON.parse(line),c=JSON.parse(row.message);if(c&&c.kind==='xsmc-comment')arr.push(c)}catch(e){}});mergeComments(arr);say('cxCommentStatus','评论已同步。','ok')}).catch(function(){say('cxCommentStatus','当前无法连接公共频道，显示本机评论。','warn')})}
+$('cxFilter').onchange=renderComments;$('cxRefresh').onclick=loadRemote;
+$('cxRate').querySelectorAll('button').forEach(function(b){b.onclick=function(){stars=parseInt(b.dataset.star,10);$('cxRate').querySelectorAll('button').forEach(function(x){x.classList.toggle('primary',parseInt(x.dataset.star,10)<=stars);x.classList.toggle('ghost',parseInt(x.dataset.star,10)>stars)})}});
+$('cxCommentForm').onsubmit=function(e){e.preventDefault();if(!user){say('cxCommentStatus','请先注册并登录，再发布评论。','warn');$('cxRegName').focus();return}var text=$('cxCommentText').value.trim();if(text.length<2){say('cxCommentStatus','至少写两个字再发。','warn');return}var c={kind:'xsmc-comment',id:'c-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:user.name,ver:$('cxCommentVer').value,text:text,stars:stars,ts:Date.now()};var local=localComments();local.unshift(c);write(LOCAL_KEY,local.slice(0,150));mergeComments([c]);$('cxCommentText').value='';say('cxCommentStatus','评论已保存，正在同步…');fetch(TOPIC,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(c)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);say('cxCommentStatus','评论已发布并同步。','ok')}).catch(function(){say('cxCommentStatus','已保存在本机；公共频道暂时不可用，联网后点刷新。','warn')})};
+function addMsg(text,who){var e=document.createElement('div');e.className='cx-msg '+who;e.textContent=text;$('cxChat').appendChild(e);$('cxChat').scrollTop=$('cxChat').scrollHeight;return e}
+function localAnswer(q){
+  var t=String(q||'');
+  if(/崩溃|闪退|报错|打不开|启动失败/.test(t))return '先把启动器弹出的“质量报告”整段复制给我，我按调用栈判断是 Java、内存还是模组问题。常见三类：Java 没装或版本不对；内存给小了；模组之间冲突。报告里会写清楚，贴到下面“提交启动器报告”就行。';
+  if(/java|Java/.test(t))return '启动器要 64 位 Java 17 或 21。设置页能自动检测，没检测到就手动选 java.exe 路径；版本不对会在启动前直接报错。';
+  if(/内存|卡|掉帧/.test(t))return '设置页把内存调到 4G–8G，模组多再往上加；光影和视距别同时拉满，先降视距再试。';
+  if(/模组|mod/.test(t))return '先只留一个模组启动，能进再加第二个，二分法最快。启动器更多页有模组开关，冲突会写在质量报告里。';
+  if(/版本|整合包/.test(t))return '新手先用 1.20.1 或 1.21 的正式版，整合包挑带“Forge/Fabric 已配好”的；版本要和模组加载器一致。';
+  return '我在。启动器、版本、模组、Java、报错都能问；要是崩过，把质量报告贴到下面“提交启动器报告”，我看到调用栈能说得更准。';
+}
+function askAI(question){if(aiBusy)return;if(!user){say('cxAiStatus','请先注册并登录，再和小萨聊天。','warn');$('cxRegName').focus();return}var text=String(question||$('cxChatInput').value||'').trim();if(!text)return;$('cxChatInput').value='';addMsg(text,'user');chat.push({role:'user',content:text});chat=chat.slice(-8);var thinking=addMsg('小萨正在想…','bot thinking');aiBusy=true;say('cxAiStatus','小萨正在回复…');var messages=[{role:'system',content:'你是小萨，XS MC 启动器里的友好助手。用简体中文回答，语气温和、简洁、实用。可以帮助用户了解 XS MC 启动器、Minecraft 版本、模组、Java、启动报错和日常聊天。不要声称自己是人类，不要索要密码或隐私。'}].concat(chat);var ctl=new AbortController();var timer=setTimeout(function(){try{ctl.abort()}catch(e){}},22000);
+fetch('https://text.pollinations.ai/openai',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:messages,private:true})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){var answer=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;if(!answer)throw new Error('empty');thinking.classList.remove('thinking');thinking.textContent=answer;chat.push({role:'assistant',content:answer});chat=chat.slice(-8);say('cxAiStatus','','')}).catch(function(){thinking.classList.remove('thinking');thinking.textContent=localAnswer(text);say('cxAiStatus','在线服务暂时慢，先用本地知识回答。','warn')}).then(function(){clearTimeout(timer);aiBusy=false})}
+$('cxChatForm').onsubmit=function(e){e.preventDefault();askAI()};$('cxAiCard').querySelectorAll('[data-ask]').forEach(function(b){b.onclick=function(){askAI(b.dataset.ask)}});
+function directDownload(){var a=document.createElement('a');a.href=VIDEO;a.download=FILE_NAME;document.body.appendChild(a);a.click();a.remove()}
+function isMobile(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)}
+$('cxSave').onclick=function(){if(!isMobile()){directDownload();say('cxVideoStatus','已开始下载 MP4。','ok');return}var btn=$('cxSave');btn.disabled=true;say('cxVideoStatus','正在准备视频…');fetch(VIDEO).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).then(function(blob){var file=new File([blob],FILE_NAME,{type:'video/mp4'});if(navigator.canShare&&navigator.canShare({files:[file]})){return navigator.share({files:[file],title:'XS 2027 新年版宣传片'}).then(function(){say('cxVideoStatus','在系统面板里选择“存储视频 / 保存到相册”。','ok')})}directDownload();say('cxVideoStatus','已尝试下载；若相册没有，请长按视频或到“文件-下载”里转存。','ok')}).catch(function(){say('cxVideoStatus','内置浏览器可能不允许直接写入相册，请长按视频，或点右上角用 Safari / Chrome 打开后长按保存。','warn')}).then(function(){btn.disabled=false})};
+if(!isMobile())$('cxSave').textContent='下载 MP4';
+$('cxFilm').addEventListener('error',function(){say('cxVideoStatus','视频加载失败，请刷新或使用 MP4 下载。','warn')});
+renderAccount();mergeComments(localComments());loadRemote();
+window.LarkWebViewJavaScriptBridge=window.LarkWebViewJavaScriptBridge||new Proxy({}, {get:function(){return function(){return Promise.resolve()}}});
+})();
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XS 宏鼠标 v1.6 · 发布页</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root{
+    --bg:#0E0A0A; --bg2:#130D0D; --card:#171110; --card2:#211817;
+    --line:#2E2221; --line2:#3A2B29;
+    --fg:#F2E9E6; --sub:#9C8783; --sub2:#6E5B57;
+    --red:#E23B45; --red2:#A9232C; --redsoft:#33181A;
+    --green:#37C97B; --amber:#E8A33D;
+    --sans:"Noto Sans SC","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+    --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--fg); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased; line-height:1.6;
+    background-image:
+      radial-gradient(900px 420px at 78% -8%, rgba(226,59,69,.20), transparent 62%),
+      radial-gradient(700px 360px at 6% 4%, rgba(169,35,44,.12), transparent 60%);
+    background-repeat:no-repeat;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(14,10,10,.82); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;gap:28px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px}
+  .brand .dot{
+    width:26px;height:26px;border-radius:50%;
+    background:linear-gradient(140deg,#F0494F,#A9232C);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:900;color:#fff;letter-spacing:0;
+  }
+  .brand .ver{
+    font-family:var(--mono);font-size:11px;color:var(--red);
+    border:1px solid rgba(226,59,69,.4);border-radius:20px;
+    padding:1px 8px;background:rgba(226,59,69,.08);
+  }
+  .nav-links{display:flex;gap:22px;margin-left:auto;font-size:13.5px;color:var(--sub)}
+  .nav-links a{transition:color .2s}
+  .nav-links a:hover{color:var(--fg)}
+  .nav-cta{
+    margin-left:26px;font-size:13px;padding:8px 16px;border-radius:8px;
+    background:var(--red);color:#fff;font-weight:500;
+    transition:background .2s;
+  }
+  .nav-cta:hover{background:#F0494F}
+
+  /* ---------- hero ---------- */
+  header.hero{padding:74px 0 20px;position:relative;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:48px;align-items:center}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;color:#F0A0A4;background:rgba(226,59,69,.09);
+    border:1px solid rgba(226,59,69,.28);border-radius:20px;
+    padding:5px 12px;margin-bottom:22px;
+  }
+  .badge i{width:6px;height:6px;border-radius:50%;background:var(--red);display:block}
+  h1{font-size:56px;line-height:1.1;letter-spacing:-1px;font-weight:900}
+  h1 span{color:var(--red)}
+  .sub{font-size:16px;color:var(--sub);margin-top:14px;letter-spacing:.5px}
+  .lead{font-size:15px;color:#C9B8B4;margin-top:20px;max-width:520px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .chip{
+    font-size:12px;color:#CFC3C0;border:1px solid var(--line2);
+    background:rgba(255,255,255,.02);border-radius:6px;padding:5px 10px;
+  }
+  .cta-row{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:14px;font-weight:500;padding:12px 22px;border-radius:9px;
+    border:1px solid transparent;transition:.2s;cursor:pointer;
+  }
+  .btn-main{background:var(--red);color:#fff;box-shadow:0 8px 26px rgba(226,59,69,.24)}
+  .btn-main:hover{background:#F0494F;transform:translateY(-1px)}
+  .btn-ghost{border-color:var(--line2);color:#E4D8D5;background:rgba(255,255,255,.02)}
+  .btn-ghost:hover{border-color:var(--red);color:#fff}
+
+  /* ---------- app mock ---------- */
+  .mock{
+    border:1px solid var(--line2);border-radius:14px;overflow:hidden;
+    background:linear-gradient(180deg,#1A1312,#120D0C);
+    box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset;
+  }
+  .mock-bar{
+    display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;
+    background:#191211;border-bottom:1px solid var(--line);
+  }
+  .mock-bar i{width:9px;height:9px;border-radius:50%;background:#3A2B29;display:block}
+  .mock-bar .t{font-size:11px;color:var(--sub2);margin-left:8px;font-family:var(--mono)}
+  .mock-hd{display:flex;align-items:center;gap:10px;padding:12px 14px}
+  .mock-logo{
+    width:28px;height:28px;border-radius:50%;background:linear-gradient(140deg,#F0494F,#A9232C);
+    display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;
+  }
+  .mock-hd .nm{font-size:13px;font-weight:700}
+  .mock-hd .tg{font-size:9px;color:var(--sub2)}
+  .mock-hd .sp{margin-left:auto;display:flex;gap:5px}
+  .mini-btn{
+    font-size:9px;color:#D9CDCA;background:#251B1A;border:1px solid #332524;
+    border-radius:5px;padding:3px 7px;white-space:nowrap;
+  }
+  .mini-btn.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .mock-body{display:grid;grid-template-columns:150px 1fr;gap:0;border-top:1px solid var(--line)}
+  .mock-list{padding:10px 8px;border-right:1px solid var(--line)}
+  .mock-list .cap{font-size:8.5px;color:var(--sub2);letter-spacing:1px;margin:2px 6px 6px}
+  .mrow{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:10.5px;color:#CFC3C0;padding:5px 8px;border-radius:5px;margin-bottom:2px;
+  }
+  .mrow.on{background:var(--redsoft);color:#fff;font-weight:600}
+  .mrow.on::before{content:"";position:absolute}
+  .mrow span{color:var(--sub2);font-size:8.5px}
+  .mrow.on span{color:#E9A0A4}
+  .mock-panel{padding:14px 16px}
+  .mock-panel h4{font-size:14px;font-weight:700}
+  .mock-panel h4 b{
+    font-size:8.5px;font-weight:600;color:var(--red);background:var(--redsoft);
+    border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px;
+  }
+  .mock-panel p{font-size:10px;color:var(--sub2);margin-top:6px}
+  .field{display:flex;align-items:center;gap:12px;margin-top:9px}
+  .field label{font-size:10px;color:#B7A5A1;width:56px;flex:none}
+  .inp{
+    font-size:10px;font-family:var(--mono);color:#E7DBD8;
+    background:#1F1615;border:1px solid #332524;border-radius:5px;padding:4px 10px;min-width:58px;
+  }
+  .seg{display:flex;gap:3px}
+  .seg b{font-size:9.5px;font-weight:500;padding:3px 8px;border-radius:4px;background:#1F1615;color:var(--sub2);border:1px solid #332524}
+  .seg b.on{background:var(--red);color:#fff;border-color:var(--red)}
+  .row-btns{display:flex;gap:8px;margin-top:16px}
+  .big-btn{font-size:11px;padding:7px 18px;border-radius:6px;background:var(--red);color:#fff;font-weight:600}
+  .big-btn.gray{background:#251B1A;color:#D9CDCA;border:1px solid #332524;font-weight:500}
+  .hint{font-size:9px;color:var(--sub2);margin-top:12px}
+  .status{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--sub2);margin-top:14px;border-top:1px solid var(--line);padding-top:9px}
+  .status i{width:6px;height:6px;border-radius:50%;background:var(--green);display:block}
+  .status .r{margin-left:auto;font-family:var(--mono);color:#5E4C49}
+
+  /* ---------- stats ---------- */
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    margin:64px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    background:var(--line);
+  }
+  .stat{background:var(--bg2);padding:22px 22px}
+  .stat b{display:block;font-size:28px;font-weight:900;letter-spacing:-.5px}
+  .stat b em{font-size:13px;font-style:normal;color:var(--sub);font-weight:500;margin-left:3px}
+  .stat span{font-size:12px;color:var(--sub)}
+
+  /* ---------- section ---------- */
+  section{padding:78px 0 0}
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--red);
+    text-transform:uppercase;margin-bottom:12px;
+  }
+  h2{font-size:32px;font-weight:800;letter-spacing:-.5px}
+  .sec-lead{color:var(--sub);font-size:14.5px;margin-top:12px;max-width:640px}
+
+  /* update cards */
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+  .ucard{
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:12px;padding:24px;
+    position:relative;overflow:hidden;
+  }
+  .ucard::after{
+    content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle,rgba(226,59,69,.16),transparent 70%);
+  }
+  .ucard .no{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:1px}
+  .ucard h3{font-size:16.5px;margin:10px 0 8px;font-weight:700}
+  .ucard p{font-size:13px;color:var(--sub);line-height:1.75}
+  .ucard .code{
+    font-family:var(--mono);font-size:12px;color:#E9B9BB;background:#1D1414;
+    border-left:2px solid var(--red);padding:8px 10px;border-radius:0 6px 6px 0;margin-top:14px;
+  }
+
+  /* feature table */
+  .table-wrap{margin-top:32px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{
+    text-align:left;font-size:11.5px;letter-spacing:1px;color:var(--sub2);
+    font-weight:500;background:#120D0C;padding:12px 18px;border-bottom:1px solid var(--line);
+  }
+  tbody td{padding:13px 18px;border-bottom:1px solid #221917;vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(226,59,69,.035)}
+  tbody td:first-child{font-weight:600;white-space:nowrap}
+  .tagm{
+    display:inline-block;font-size:10px;color:var(--sub);border:1px solid var(--line2);
+    border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:1px;font-weight:400;
+  }
+  tbody td:nth-child(2){color:#BFAEAA}
+  tbody td:nth-child(3){color:var(--sub2);font-size:12.5px}
+
+  /* mods */
+  .mods{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;margin-top:34px;align-items:start}
+  .modlist{display:flex;flex-direction:column;gap:12px}
+  .mod{
+    display:flex;gap:14px;padding:18px;border:1px solid var(--line);border-radius:11px;
+    background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);
+  }
+  .mod .ico{
+    width:34px;height:34px;border-radius:8px;flex:none;
+    background:var(--redsoft);border:1px solid rgba(226,59,69,.3);
+    display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--red);font-weight:700;
+  }
+  .mod h4{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mod .v{font-family:var(--mono);font-size:10.5px;color:var(--sub2)}
+  .mod .ok{
+    font-size:10px;color:var(--green);border:1px solid rgba(55,201,123,.3);
+    background:rgba(55,201,123,.08);border-radius:4px;padding:0 6px;
+  }
+  .mod p{font-size:12.5px;color:var(--sub);margin-top:5px}
+  .aside{
+    border:1px solid var(--line);border-radius:12px;padding:22px;background:#141010;
+  }
+  .aside h4{font-size:13px;letter-spacing:1px;color:var(--sub2);font-weight:500;margin-bottom:14px}
+  .kbd{display:flex;align-items:center;gap:10px;font-size:13px;color:#D6C8C5;margin-bottom:12px}
+  .kbd kbd{
+    font-family:var(--mono);font-size:12px;background:#241A19;border:1px solid #3A2B29;
+    border-bottom-width:2px;border-radius:5px;padding:2px 8px;color:#fff;min-width:28px;text-align:center;
+  }
+  .warn{
+    margin-top:16px;font-size:12px;color:#D8B486;background:rgba(232,163,61,.07);
+    border:1px solid rgba(232,163,61,.22);border-left:2px solid var(--amber);
+    padding:11px 13px;border-radius:0 7px 7px 0;
+  }
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px;counter-reset:s}
+  .step{border:1px solid var(--line);border-radius:12px;padding:24px;background:#130E0E;position:relative}
+  .step .n{
+    font-family:var(--mono);font-size:34px;font-weight:700;color:#2E2120;line-height:1;
+    margin-bottom:12px;
+  }
+  .step h4{font-size:15px;font-weight:700;margin-bottom:8px}
+  .step p{font-size:12.5px;color:var(--sub)}
+
+  /* notes */
+  .notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}
+  .note{display:flex;gap:12px;font-size:13px;color:#BFAEAA;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .note b{color:var(--red);font-family:var(--mono);flex:none}
+
+  /* download */
+  .dl{
+    margin-top:36px;border:1px solid var(--line2);border-radius:16px;overflow:hidden;
+    background:linear-gradient(135deg,rgba(226,59,69,.09),rgba(255,255,255,.015) 55%);
+  }
+  .dl-main{padding:34px 34px 30px;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center}
+  .dl h3{font-size:22px;font-weight:800;letter-spacing:-.3px}
+  .dl .meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--sub)}
+  .dl .meta i{color:var(--red);font-style:normal}
+  .dl .act{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+  .dl-tree{
+    border-top:1px solid var(--line);background:rgba(0,0,0,.22);
+    padding:20px 34px 24px;font-family:var(--mono);font-size:12px;color:#A7938F;
+  }
+  .dl-tree div{margin:3px 0}
+  .dl-tree .dir{color:#E7DBD8}
+  .dl-tree .key{color:var(--red)}
+  .dl-btn{gap:8px;padding:14px 26px;font-size:15px;font-weight:600;letter-spacing:.3px}
+  .dl-btn:hover{box-shadow:0 10px 30px rgba(226,59,69,.32)}
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+    background:#241A19;border:1px solid var(--line2);color:#F2E9E6;
+    font-size:13px;padding:10px 20px;border-radius:9px;opacity:0;
+    transition:.28s;pointer-events:none;z-index:99;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  footer{
+    margin-top:84px;border-top:1px solid var(--line);padding:30px 0 46px;
+    font-size:12px;color:var(--sub2);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  footer .fw{font-family:var(--mono);letter-spacing:.5px}
+
+  .reveal{opacity:1}
+
+  @media (max-width:640px){
+    h1{font-size:38px}
+    h2{font-size:26px}
+    .mock-body{grid-template-columns:1fr}
+    .mock-list{display:none}
+    .mock-hd .sp{display:none}
+    .mock-panel{padding:14px}
+    .big-btn{white-space:nowrap}
+    .table-wrap{overflow-x:auto}
+    .table-wrap table{min-width:680px}
+    .dl-main{padding:24px 20px}
+    .dl-tree{padding:18px 20px 22px;font-size:11.5px}
+    .dl-tree div{white-space:nowrap;overflow-x:auto}
+    .sec-lead{font-size:13.5px}
+    .cta-row .btn{flex:1;justify-content:center}
+  }
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:34px}
+    h1{font-size:42px}
+    .cards3,.steps{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .mods{grid-template-columns:1fr}
+    .notes{grid-template-columns:1fr}
+    .dl-main{grid-template-columns:1fr}
+    .dl .act{align-items:flex-start}
+    .nav-links{display:none}
+    .mock{max-width:100%}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Nav ===== -->
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand">
+      <span class="dot">XS</span>
+      <span>XS 宏鼠标</span>
+      <span class="ver">v1.6</span>
+    </div>
+    <div class="nav-links">
+      <a href="#update">更新</a>
+      <a href="#features">功能</a>
+      <a href="#mods">模组</a>
+      <a href="#start">上手</a>
+      <a href="#download">安装包</a>
+      <a href="../nav/index.html" target="_blank" rel="noopener" style="color:#9aa5b1">全部产品 ↗</a>
+    </div>
+    <a href="#download" class="nav-cta">获取 v1.6</a>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="badge"><i></i>Release v1.6 · 2026.12</span>
+      <h1>XS <span>宏鼠标</span></h1>
+      <p class="sub">MC 键鼠模拟器 · 搭路宏引擎</p>
+      <p class="lead">
+        用系统级 SendInput 把真实的键盘、鼠标事件送进游戏，Minecraft 会当成真键盘在按。
+        12 个搭路 / 移动模块，再配上一键安装的开源模组，走一步铺一步。
+      </p>
+      <div class="chips">
+        <span class="chip">免安装 · 解压即用</span>
+        <span class="chip">NeoForge 1.21.11</span>
+        <span class="chip">无需 Python</span>
+        <span class="chip">单文件版 17.7 MB</span>
+      </div>
+      <div class="cta-row">
+        <a href="#update" class="btn btn-main">看 v1.6 更新了什么</a>
+        <a href="#download" class="btn btn-ghost">安装包内容</a>
+      </div>
+    </div>
+
+    <!-- mock -->
+    <div class="mock reveal">
+      <div class="mock-bar"><i></i><i></i><i></i><span class="t">宏鼠标.exe — v1.6</span></div>
+      <div class="mock-hd">
+        <div class="mock-logo">XS</div>
+        <div>
+          <div class="nm">XS 宏鼠标</div>
+          <div class="tg">MC 键鼠模拟器 · 搭路宏引擎</div>
+        </div>
+        <div class="sp">
+          <span class="mini-btn">⚙ 灵敏度</span>
+          <span class="mini-btn">◎ 对准</span>
+          <span class="mini-btn">▣ 模组</span>
+          <span class="mini-btn red">紧急停止 F12</span>
+        </div>
+      </div>
+      <div class="mock-body">
+        <div class="mock-list">
+          <div class="cap">功能模块</div>
+          <div class="mrow on"><span style="color:#fff">自动搭路</span><span>搭路</span></div>
+          <div class="mrow">录制 / 回放<span>键位</span></div>
+          <div class="mrow">视觉搭路<span>看点</span></div>
+          <div class="mrow">神桥 GodBridge<span>搭路</span></div>
+          <div class="mrow">Telly 跳跃桥<span>搭路</span></div>
+          <div class="mrow">忍者搭路<span>搭路</span></div>
+          <div class="mrow">斜向搭路<span>搭路</span></div>
+          <div class="mrow">Breezily<span>搭路</span></div>
+          <div class="mrow">螺旋上塔<span>搭路</span></div>
+          <div class="mrow">自动连点<span>点击</span></div>
+          <div class="mrow">自动连跳<span>移动</span></div>
+          <div class="mrow">按键连发<span>键位</span></div>
+        </div>
+        <div class="mock-panel">
+          <h4>自动搭路（自动站位）<b>搭路</b></h4>
+          <p>自动下压视角 → 潜行贴边站位（不会掉） → 后退放块，一路把桥搭出去。</p>
+          <div class="field"><label>视角下压</label><span class="inp">45 °</span></div>
+          <div class="field"><label>自动站位</label><span class="seg"><b class="on">开</b><b>关</b></span></div>
+          <div class="field"><label>后退方式</label><span class="seg"><b class="on">长按 S（顺滑）</b><b>脉冲 S（更稳）</b></span></div>
+          <div class="field"><label>脉冲间隔</label><span class="inp">220 ms</span></div>
+          <div class="row-btns"><span class="big-btn">启动 F6</span><span class="big-btn gray">停止</span><span class="big-btn gray">立即对准视角</span></div>
+          <div class="hint">宏只负责发按键和鼠标位移，站位与朝向仍需自己对。</div>
+          <div class="status"><i></i> 就绪 · 全屏校验通过 <span class="r">00:00</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- stats -->
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><b>12<em>个</em></b><span>搭路 / 移动 / 点击模块</span></div>
+      <div class="stat"><b>3<em>个</em></b><span>内置开源模组，一键装卸</span></div>
+      <div class="stat"><b>0.6<em>秒</em></b><span>运行中复查前台与全屏</span></div>
+      <div class="stat"><b>2<em>种</em></b><span>打包形态：单文件 exe，整包可直接搬走</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Update ===== -->
+<section id="update">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">What's new</div>
+      <h2>v1.6：把转头和放置修平了</h2>
+      <p class="sec-lead">这一版不动功能清单，只动手感：转视角不再"瞬移甩头"，放块不再时好时坏，Telly 补成完整的一套节奏。</p>
+    </div>
+    <div class="cards3">
+      <div class="ucard reveal">
+        <span class="no">01 / SMOOTH TURN</span>
+        <h3>平滑转头</h3>
+        <p>以前一次发 400px、间隔 1.5ms，游戏一帧只取一次位移，画面里就是瞬间转头。现在改成 36px / 8ms 一步、余弦缓入缓出，转 180° 约 300ms。</p>
+        <div class="code">36 px / 8 ms · ease-in-out · 180° ≈ 300ms</div>
+      </div>
+      <div class="ucard reveal">
+        <span class="no">02 / STEADY PLACE</span>
+        <h3>放置稳了</h3>
+        <p>两处：进程启动第一件事就申请 DPI 感知，修掉高缩放屏上抓屏坐标错位；视觉搭路改成连续两帧判空 + 30ms 复核才点，点完必须重新看到方块。</p>
+        <div class="code">DPI aware · 2-frame confirm · 30ms recheck</div>
+      </div>
+      <div class="ucard reveal">
+        <span class="no">03 / FULL TELLY</span>
+        <h3>Telly 补完整 + 接管键盘</h3>
+        <p>俯冲 → 放块 → 抬头到水平线上方 → 下一跳，新增「抬头角度」（默认 18°），不再放完就把前进速度丢掉。运行时物理按键不再送进游戏，启停键和 Esc 除外。</p>
+        <div class="code">dip → place → up 18° → loop</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Features ===== -->
+<section id="features">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Modules</div>
+      <h2>12 个模块，各管一段路</h2>
+      <p class="sec-lead">每个模块的参数都会存进同目录的配置文件，下次打开还是你调好的样子。</p>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr><th>模块</th><th>干什么</th><th>主要参数</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>自动搭路<span class="tagm">搭路</span></td><td>自动下压视角 + 潜行贴边站位 + 后退放块，一键把桥搭出去</td><td>视角下压角度、长按 / 脉冲 S、起跳</td></tr>
+          <tr><td>录制 / 回放<span class="tagm">键位</span></td><td>示范一遍，把键鼠动作连时间一起录下来，再循环重放</td><td>宏文件、循环次数、播放速度</td></tr>
+          <tr><td>视觉搭路<span class="tagm">看点</span></td><td>实时抓游戏画面，瞄准点一空就补一块，走多快都跟得上节奏</td><td>瞄准点高度、颜色容差、坠落保护</td></tr>
+          <tr><td>神桥 GodBridge<span class="tagm">搭路</span></td><td>按住右键持续放块 + 侧向平移，节奏稳</td><td>方向、起跳间隔、视角微抖</td></tr>
+          <tr><td>Telly 跳跃桥<span class="tagm">搭路</span></td><td>起跳 → 空中俯冲 → 连点右键 → 抬头保住速度 → 下一跳</td><td>空中延迟、俯冲角度、抬头角度、放块次数</td></tr>
+          <tr><td>忍者搭路<span class="tagm">搭路</span></td><td>后退键 + 右键 + 周期起跳，边退边搭</td><td>前 / 后、起跳间隔、视角下压</td></tr>
+          <tr><td>斜向搭路<span class="tagm">搭路</span></td><td>W + A/D 同时按，斜着铺平台</td><td>斜向、起跳间隔</td></tr>
+          <tr><td>Breezily<span class="tagm">搭路</span></td><td>只按侧移 + 右键 + 鼠标小幅抖动</td><td>抖动周期、抖动幅度</td></tr>
+          <tr><td>螺旋上塔<span class="tagm">搭路</span></td><td>按住右键 + 周期起跳，原地往上堆</td><td>起跳间隔、视角下压</td></tr>
+          <tr><td>自动连点<span class="tagm">点击</span></td><td>按 CPS 连续点击，间隔带随机抖动</td><td>左 / 右 / 中键、CPS、按下时长</td></tr>
+          <tr><td>自动连跳<span class="tagm">移动</span></td><td>按住 W 周期跳，可开 W-Tap 重置疾跑</td><td>起跳间隔、W-Tap</td></tr>
+          <tr><td>按键连发<span class="tagm">键位</span></td><td>把某个键按设定频率反复敲</td><td>目标键、频率</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Mods ===== -->
+<section id="mods">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Bundled mods</div>
+      <h2>内置三个开源模组</h2>
+      <p class="sec-lead">取自 Modrinth，适配 1.21.11 + NeoForge（网易版实测可用）。jar 必须放进游戏 mods 才能加载，所以程序做的是「一键装 / 卸 + 宏联动」。</p>
+    </div>
+    <div class="mods">
+      <div class="modlist">
+        <div class="mod reveal">
+          <div class="ico">B</div>
+          <div>
+            <h4>Bridging Mod <span class="v">2.6.4</span> <span class="ok">已内置</span></h4>
+            <p>朝前看按住右键，它把方块补到脚下和侧后方（Reacharound Placement），搭路的核心。</p>
+          </div>
+        </div>
+        <div class="mod reveal">
+          <div class="ico">Y</div>
+          <div>
+            <h4>YACL <span class="v">3.8.2</span> <span class="ok">已内置</span></h4>
+            <p>Bridging Mod 的配置库，少了它游戏会报缺依赖，必须一起装。</p>
+          </div>
+        </div>
+        <div class="mod reveal">
+          <div class="ico">L</div>
+          <div>
+            <h4>LookAngle <span class="v">3.6.0</span> <span class="ok">已内置</span></h4>
+            <p>一键保存 / 回正视角，Telly 起手对角度全靠它，不用手动瞄。</p>
+          </div>
+        </div>
+      </div>
+      <div class="aside reveal">
+        <h4>建议键位</h4>
+        <div class="kbd"><kbd>G</kbd><span>Bridging Mod · Toggle Reacharound Placement</span></div>
+        <div class="kbd"><kbd>V</kbd><span>LookAngle · Open Angle Menu</span></div>
+        <div class="warn">
+          SafeWalk 3.1 没有打包：它把 NeoForge 依赖写死成 21.11.42，本机是 21.11.45，装进去会直接卡启动。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Start ===== -->
+<section id="start">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Get started</div>
+      <h2>三步上手</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="n">01</div>
+        <h4>装模组</h4>
+        <p>打开程序 → 右上「▣ 模组」→ 一键安装 / 更新。装完重启游戏，让 jar 被加载。</p>
+      </div>
+      <div class="step reveal">
+        <div class="n">02</div>
+        <h4>进世界、切全屏</h4>
+        <p>按 F11 全屏，站到方块上，准星压低看地面。窗口化或不在前台，程序会拒绝启动。</p>
+      </div>
+      <div class="step reveal">
+        <div class="n">03</div>
+        <h4>开始搭路</h4>
+        <p>点「开始搭路」或按 F6，人一路走、块一路铺。再点一次即停，F12 是随时可用的紧急停止。</p>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note reveal"><b>!</b><span>模组装完 / 卸完必须重启游戏才生效，装之前建议先备份 mods 文件夹。</span></div>
+      <div class="note reveal"><b>!</b><span>游戏用管理员身份运行时，程序也要右键「以管理员身份运行」，否则按键进不去游戏。</span></div>
+      <div class="note reveal"><b>!</b><span>走的是真实键鼠注入，杀软 / SmartScreen 可能提示；源码就在包里的 源码\red_mouse.py，可自行核对。</span></div>
+      <div class="note reveal"><b>!</b><span>竞技服和带反作弊的服务器会拦这类注入，这是服务端策略，程序绕不过；单人 / 自己开的服随便用。</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Download ===== -->
+<section id="download">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Package</div>
+      <h2>v1.6 整合包</h2>
+      <p class="sec-lead">所有东西都在一个文件夹里：主程序、单文件版、三个模组、源码、文档。exe 是自解压单文件，不再需要运行库目录，整个文件夹拷到任何电脑都能用。</p>
+    </div>
+
+    <div class="dl reveal">
+      <div class="dl-main">
+        <div>
+          <h3>XS宏鼠标 v1.6 整合包</h3>
+          <div class="meta">
+            <span><i>·</i> 42 MB</span>
+            <span><i>·</i> 12 个文件</span>
+            <span><i>·</i> Windows 10 / 11 x64</span>
+            <span><i>·</i> 2026.12.18</span>
+          </div>
+          <div class="meta" style="margin-top:10px">
+            <span>含 Bridging Mod 2.6.4 · YACL 3.8.2 · LookAngle 3.6.0</span>
+          </div>
+        </div>
+        <div class="act">
+          <a class="btn btn-main dl-btn" href="https://aka.doubaocdn.com/s/GEOjlfzY5t" download="XS宏鼠标 v1.6 整合包.zip" target="_blank" rel="noopener">
+            <span>↓</span><span>下载 v1.6 整合包</span>
+          </a>
+          <span style="font-size:11.5px;color:var(--sub2)">解压后双击 宏鼠标.exe，免安装</span>
+        </div>
+      </div>
+      <div class="dl-tree">
+        <div class="dir">XS宏鼠标 v1.6 整合包\</div>
+        <div>├─ <span class="key">宏鼠标.exe</span>　　　　主程序，自解压单文件，双击即用</div>
+        <div>├─ 单文件版（免安装）\　同一份 exe 的备份，拷到哪都能跑</div>
+        <div>├─ 模组\　　　　　　　三个 NeoForge jar，「▣ 模组」页从这里往游戏装</div>
+        <div>├─ 宏文件\　　　　　　录制回放用的 json</div>
+        <div>├─ 源码\　　　　　　　red_mouse.py + app.ico + 打包.bat</div>
+        <div>├─ 使用说明.md　　　　功能表、调参实操、常见问题</div>
+        <div>└─ 界面预览.png / 界面预览_模组.png</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap" style="padding:0 0 26px;font-size:13px;color:#8b949e">
+  <a href="../nav/index.html" target="_blank" rel="noopener" style="color:#4ade80;text-decoration:none;margin-right:16px">← 返回 XS 全产品导航</a>
+  <a href="../portal/index.html" target="_blank" rel="noopener" style="color:#4ade80;text-decoration:none">XS 首页</a>
+</div>
+<footer>
+  <span>XS 宏鼠标 · MC 键鼠模拟器 / 搭路宏引擎</span>
+  <span class="fw">v1.6 · build 2026.12.18</span>
+</footer>
+
+
+<script>
+
+</script>
+
+
+</body>
+</html>

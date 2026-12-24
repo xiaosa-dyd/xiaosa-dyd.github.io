@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e2b21">
+<script>
+(function(){
+  if(typeof window.LarkWebViewJavaScriptBridge!=='undefined')return;
+  var noop=function(){return Promise.resolve()};
+  try{
+    window.LarkWebViewJavaScriptBridge=new Proxy({postMessage:noop,call:noop,invoke:noop,callHandler:noop,sendMessage:noop},{
+      get:function(t,p){if(p==='then')return undefined;return t[p]||noop}
+    });
+  }catch(e){window.LarkWebViewJavaScriptBridge={postMessage:noop,call:noop,invoke:noop,callHandler:noop,sendMessage:noop}}
+})();
+</script>
+
+<title>XS 网站总览 · 所有官网入口</title>
+<style>
+:root{
+  --ink:#17231d; --muted:#617068; --line:#d8dfd7;
+  --green:#0e2b21; --green2:#12382b; --green3:#1c5a43;
+  --gold:#c9a227; --gold2:#e8cf86; --paper:#f4f1e5; --white:#fffef8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;border-bottom:1px solid rgba(23,35,29,.12)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand .mark{width:40px;height:40px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:17px;letter-spacing:-.06em;background:var(--white)}
+.brand b{font-size:16px;letter-spacing:.01em}
+.brand span{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;display:block;margin-top:2px}
+.top nav{display:flex;gap:18px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.top nav a{text-decoration:none;padding-bottom:3px;border-bottom:1px solid transparent}
+.top nav a:hover{color:var(--green);border-color:var(--gold)}
+.hero{margin-top:26px;background:var(--green);border-radius:22px;padding:clamp(26px,4vw,52px);position:relative;overflow:hidden;color:#f5f1df;display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(26px,5vw,64px);align-items:center;box-shadow:0 24px 70px rgba(14,43,33,.18)}
+.hero::after{content:"";position:absolute;right:-14%;top:-55%;width:520px;height:520px;border:1px solid rgba(201,162,39,.2);border-radius:50%;pointer-events:none}
+.hero::before{content:"";position:absolute;left:-120px;bottom:-160px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,39,.12),transparent 70%);pointer-events:none}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--gold2);font-weight:700;display:flex;align-items:center;gap:8px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 4px rgba(232,207,134,.14)}
+h1{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:clamp(38px,5vw,68px);line-height:1.12;letter-spacing:-.045em;margin:14px 0 0;font-weight:900;max-width:8em}
+h1 em{font-style:normal;color:var(--gold2)}
+.hero p{font-size:14px;line-height:1.9;color:rgba(245,241,223,.74);margin:16px 0 0;max-width:34em}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.meta span{font-size:11px;border:1px solid rgba(232,207,134,.26);color:#e9e3ca;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.03)}
+.cd{position:relative;z-index:1}
+.cd-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(232,207,134,.2);padding-bottom:12px}
+.cd-label b{font-size:clamp(18px,2.2vw,26px);letter-spacing:.02em}
+.cd-label span{font-size:10px;letter-spacing:.2em;color:var(--gold2)}
+.cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.4vw,16px);margin-top:clamp(14px,2.4vw,24px)}
+.unit{min-width:0}
+.unit b{display:block;font-family:"Arial Black","Arial",sans-serif;font-size:clamp(44px,7.6vw,112px);line-height:.95;letter-spacing:-.08em;color:#fff9e6;text-align:center;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 10px 34px rgba(0,0,0,.22)}
+.unit:nth-child(2) b,.unit:nth-child(4) b{color:var(--gold2)}
+.unit span{display:block;text-align:center;font-size:10px;letter-spacing:.18em;color:rgba(245,241,223,.5);margin-top:10px}
+.cd-note{margin-top:14px;font-size:11px;color:rgba(245,241,223,.52);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cd-note b{color:var(--gold2);font-weight:600}
+
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:46px 0 14px}
+.section-head h2{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:clamp(26px,3.2vw,38px);line-height:1.1;margin:0;letter-spacing:-.03em}
+.section-head p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+.count{font-size:11px;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--line);padding-bottom:6px}
+.count b{color:var(--green);font-size:16px}
+
+.table-wrap{background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:0 2px 0 rgba(23,35,29,.03)}
+table{width:100%;border-collapse:collapse;min-width:920px;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:13px 14px;text-align:left;vertical-align:middle}
+th{background:var(--green);color:#f6f2df;font-weight:700;font-size:11.5px;letter-spacing:.04em;border-bottom:0;white-space:nowrap}
+th:first-child,td:first-child{text-align:center;width:48px;color:var(--muted)}
+td.cat{white-space:nowrap;color:var(--green3);font-weight:700;font-size:12px}
+td.name{font-weight:800;white-space:nowrap}
+td.desc{color:var(--muted);line-height:1.6;min-width:220px}
+td.url{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;word-break:break-all;max-width:330px}
+td.url a{color:#155f8f;text-decoration:none}
+td.url a:hover{text-decoration:underline}
+td.state{white-space:nowrap;font-size:11px;color:#1d6d4e}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#2c9b6e;margin-right:5px;vertical-align:1px}
+tr.ny td{background:#fff8df}
+tr.ny td:first-child{color:#9a7410}
+tr.ny .name{color:#8a650c}
+tbody tr:hover td{background:#f2f7f3}
+tr.ny:hover td{background:#fff3c9}
+.table-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:11px 4px 0}
+
+.download{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:38px}
+.dl-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;min-height:190px}
+.dl-card .tag{font-size:10px;letter-spacing:.16em;color:var(--green3);font-weight:800}
+.dl-card h3{font-size:20px;margin:0;letter-spacing:-.02em}
+.dl-card p{font-size:12px;line-height:1.8;color:var(--muted);margin:0;flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--green);background:var(--green);color:#fff9e6;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;transition:.18s;font-family:inherit}
+.btn:hover{background:var(--green2);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--green);border-color:#bfcabf}
+.btn.ghost:hover{background:#edf4ee}
+.dl-card .hint{font-size:10.5px;color:#8a948c}
+.release{background:linear-gradient(160deg,#15120a,#2a2110 62%,#171208);border:1px solid rgba(201,162,39,.32);color:#f6efd9;position:relative;overflow:hidden}
+.release::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border:1px solid rgba(201,162,39,.2);border-radius:50%}
+.release .tag{color:var(--gold2)}
+.release h3{color:#fff8e3}
+.release p{color:rgba(246,239,217,.62)}
+.rel-clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 6px}
+.rel-clock div{text-align:center}
+.rel-clock b{display:block;font-family:"Arial Black",Arial,sans-serif;font-size:28px;line-height:1;color:var(--gold2);font-variant-numeric:tabular-nums}
+.rel-clock span{display:block;font-size:9px;color:rgba(246,239,217,.44);margin-top:5px;letter-spacing:.08em}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#241a04}
+.btn.gold:hover{background:#d8b43f}
+.btn.disabled{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.45);cursor:not-allowed;pointer-events:none}
+.release .hint{color:rgba(246,239,217,.42)}
+
+.footer{margin-top:44px;border-top:1px solid rgba(23,35,29,.12);padding:24px 0 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.footer a{text-decoration:none;border-bottom:1px solid #c4cec4}
+.footer a:hover{color:var(--green);border-color:var(--gold)}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:30px}
+  .hero p{max-width:none}
+  .download{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .wrap{width:calc(100% - 32px)}
+  .top{padding:16px 0}
+  .top nav{display:none}
+  .hero{margin-top:16px;border-radius:16px;padding:24px 18px}
+  h1{font-size:34px}
+  .hero p{font-size:12.5px}
+  .cd-grid{gap:8px}
+  .unit b{font-size:50px}
+  .unit span{font-size:8.5px;letter-spacing:.1em;margin-top:7px}
+  .cd-label b{font-size:18px}
+  .section-head{align-items:flex-start;flex-direction:column;gap:8px;margin-top:34px}
+  .section-head h2{font-size:28px}
+  table{min-width:0;width:100%;table-layout:fixed;font-size:12px}
+  th,td{padding:11px 8px}
+  th:nth-child(1),td:nth-child(1),th:nth-child(2),td:nth-child(2),th:nth-child(6),td:nth-child(6){display:none}
+  th:nth-child(3){width:36%}
+  th:nth-child(4){width:auto}
+  th:nth-child(5){width:84px;text-align:right}
+  td.name{white-space:normal;font-size:12.5px;line-height:1.45}
+  td.desc{font-size:10.5px;min-width:0;line-height:1.55}
+  td.url{max-width:84px;font-size:10px;text-align:right;white-space:nowrap}
+  .dl-card{padding:18px}
+  .rel-clock b{font-size:24px}
+  .footer{padding-bottom:28px}
+}
+@media(max-width:380px){
+  .unit b{font-size:42px}
+}
+</style>
+<style>iframe#miaoda-html-comment{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../nav/index.html">
+      <span class="mark">XS</span>
+      <span><b>XS 网站总览</b><span>SITE INDEX / 2027</span></span>
+    </a>
+    <nav>
+      <a href="#sites">网站清单</a>
+      <a href="#download">下载</a>
+      <a href="../newyear/index.html">新年版专题</a>
+      <a href="../nav/index.html">产品导航</a>
+    </nav>
+  </header>
+
+  <section class="hero" aria-label="XS 网站总览与过年倒计时">
+    <div>
+      <div class="eyebrow"><i></i><span>ALL XS SITES · ONE TABLE</span></div>
+      <h1>所有网站，<br><em>一张表。</em></h1>
+      <p>把 XS 的官网、下载页、工具页集中在一张普通表格里。新年版排在第一行，其他入口按用途排好，手机直接看，不用横向拖。</p>
+      <div class="meta"><span>8 个已发布入口</span><span>4.9.12 当前正式版</span><span>新年版 12.20 发布</span></div>
+    </div>
+
+    <div class="cd" aria-label="过年倒计时">
+      <div class="cd-label"><b>过年倒计时</b><span>NEW YEAR · 2027</span></div>
+      <div class="cd-grid" aria-live="off">
+        <div class="unit"><b id="cdDays">--</b><span>天 / DAYS</span></div>
+        <div class="unit"><b id="cdHours">--</b><span>时 / HRS</span></div>
+        <div class="unit"><b id="cdMins">--</b><span>分 / MIN</span></div>
+        <div class="unit"><b id="cdSecs">--</b><span>秒 / SEC</span></div>
+      </div>
+      <div class="cd-note"><span>目标：<b>2027.01.01 00:00</b>（北京时间）</span><span id="cdState">正在计算</span></div>
+    </div>
+  </section>
+
+  <div class="section-head" id="sites">
+    <div>
+      <h2>网站清单</h2>
+      <p>普通表格，一行一个网站；地址可直接点开。</p>
+    </div>
+    <div class="count">共 <b id="siteCount">8</b> 个入口</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>分类</th><th>网站名称</th><th>用途 / 简介</th><th>v.gd 短链</th><th>状态</th></tr>
+      </thead>
+      <tbody id="siteRows"></tbody>
+    </table>
+  </div>
+  <div class="table-foot"><span>短链全部由 v.gd 生成，点击后跳转到原官网；新年版名额与评论目前保存在浏览器本机。</span><span>手机端自动收起为三列，不用横向拖动。</span></div>
+
+  <div class="download" id="download">
+    <div class="dl-card">
+      <div class="tag">TABLE / CSV</div>
+      <h3>下载网站清单</h3>
+      <p>把这张表导出成 CSV，包含分类、名称、用途、v.gd 短链、原地址和状态，Excel 可直接打开。</p>
+      <button class="btn ghost" id="csvBtn" type="button">下载 CSV ↓</button>
+      <div class="hint">文件名：XS网站总览.csv</div>
+    </div>
+
+    <div class="dl-card release">
+      <div class="tag">NEW YEAR / 12.20</div>
+      <h3>新年版 V1.0</h3>
+      <p>12 月 20 日 00:00 准时开放首发下载入口。页面会自己解锁，不用手动刷新。</p>
+      <div class="rel-clock" aria-live="off">
+        <div><b id="relDays">--</b><span>天</span></div>
+        <div><b id="relHours">--</b><span>时</span></div>
+        <div><b id="relMins">--</b><span>分</span></div>
+        <div><b id="relSecs">--</b><span>秒</span></div>
+      </div>
+      <a class="btn gold disabled" id="nyDownload" href="#" aria-disabled="true">12.20 00:00 解锁</a>
+      <div class="hint" id="relHint">解锁后进入新年版专题页选择版本。</div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>XS MC · 方一睿 · 原创不可盗用</div>
+    <div><a href="../index.html">启动器下载</a> · <a href="../nav/index.html">全产品导航</a> · <a href="#sites">回到表格</a></div>
+  </footer>
+</div>
+
+<script>
+var SITES=[
+  {cat:'首页',name:'XS 首页 · 所有入口',desc:'一站进全部产品：启动器、新年版、社区、控制终端、工具',url:'../portal/index.html',short:'../portal/index.html',state:'已发布'},
+  {cat:'新年版',name:'XS MC 新年版 V1.0',desc:'已提前发布：现在可下载；20 个编号、跨年弹窗、评论、烟花彩蛋',url:'../newyear/index.html',short:'../newyear/index.html',state:'已发布',ny:true},
+  {cat:'官网主页',name:'XS MC 启动器 · 官方下载',desc:'主下载入口、版本选择、新年版金色横幅',url:'../index.html',short:'../index.html',state:'已发布'},
+  {cat:'导航',name:'XS 全产品导航',desc:'集中列出启动器、服务终端、选服器、短链等全部产品',url:'../nav/index.html',short:'../nav/index.html',state:'已发布'},
+  {cat:'导航',name:'XS 控制终端',desc:'报错投稿复核台：筛选、核实、一键打包',url:'../terminal/index.html',short:'../terminal/index.html',state:'已发布'},
+    {cat:'下载',name:'XSMC 4.9.12 单文件版',desc:'免解压单文件 exe 下载页',url:'../single/index.html',short:'../single/index.html',state:'已发布'},
+  {cat:'工具',name:'XS 短链 1.0',desc:'短链生成、二维码、点击统计，含桌面版下载',url:'../links/index.html',short:'../links/index.html',state:'已发布'},
+  {cat:'工具',name:'XS 服务终端（原制裁盒子）',desc:'版本、模组、服务器与制裁台管理',url:'https://4mexkuyzx6x6d.doubao.link/app/app_17j3ekg3918',short:'https://v.gd/blNiy8',state:'已发布'},
+  {cat:'工具',name:'XS 选服器',desc:'服务器库、批量导入、并发测速、一键写入客户端',url:'https://4mexkuyzx6x6d.doubao.link/app/app_17j346xkj7p',short:'https://v.gd/FCxHWP',state:'已发布'},
+  {cat:'总览',name:'XS 网站总览',desc:'所有官网入口排成一张普通表格，带大型过年倒计时和下载入口',url:'index.html',short:'index.html',state:'已发布'}
+];
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function shortUrl(u){return u.replace(/^https?:\/\//,'')}
+
+(function buildTable(){
+  var rows=SITES.map(function(s,i){
+    var cls=s.ny?' class="ny"':'';
+    return '<tr'+cls+'><td>'+(i+1)+'</td><td class="cat">'+esc(s.cat)+'</td><td class="name">'+esc(s.name)+'</td><td class="desc">'+esc(s.desc)+'</td><td class="url"><a href="'+esc(s.short)+'" target="_blank" rel="noopener" title="'+esc(s.short)+' → '+esc(s.url)+'">'+esc(s.short.replace(/^https?:\/\//,''))+'</a></td><td class="state"><i class="dot"></i>'+esc(s.state)+'</td></tr>';
+  }).join('');
+  document.getElementById('siteRows').innerHTML=rows;
+  document.getElementById('siteCount').textContent=SITES.length;
+})();
+
+(function csvDownload(){
+  var btn=document.getElementById('csvBtn');
+  btn.addEventListener('click',function(){
+    var head=['序号','分类','网站名称','用途','v.gd短链','原地址','状态'];
+    var lines=[head].concat(SITES.map(function(s,i){return [i+1,s.cat,s.name,s.desc,s.short,s.url,s.state]}));
+    var csv='\ufeff'+lines.map(function(r){
+      return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',');
+    }).join('\r\n');
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='XS网站总览.csv';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
+  });
+})();
+
+function pad(n){return String(Math.max(0,n)).padStart(2,'0')}
+function split(ms){
+  ms=Math.max(0,ms);
+  var total=Math.floor(ms/1000);
+  return {d:Math.floor(total/86400),h:Math.floor(total%86400/3600),m:Math.floor(total%3600/60),s:total%60};
+}
+var NY_TARGET=new Date('2026-12-31T16:00:00Z');
+var RELEASE_TARGET=new Date('2026-12-19T16:00:00Z');
+
+function tick(){
+  var now=Date.now();
+  var ny=split(NY_TARGET-now);
+  document.getElementById('cdDays').textContent=pad(ny.d);
+  document.getElementById('cdHours').textContent=pad(ny.h);
+  document.getElementById('cdMins').textContent=pad(ny.m);
+  document.getElementById('cdSecs').textContent=pad(ny.s);
+  document.getElementById('cdState').textContent=(NY_TARGET-now)>0?'距离 2027 元旦':'2027 已到';
+
+  var rel=split(RELEASE_TARGET-now);
+  document.getElementById('relDays').textContent=pad(rel.d);
+  document.getElementById('relHours').textContent=pad(rel.h);
+  document.getElementById('relMins').textContent=pad(rel.m);
+  document.getElementById('relSecs').textContent=pad(rel.s);
+
+  var btn=document.getElementById('nyDownload');
+  if(now>=RELEASE_TARGET.getTime()){
+    if(btn.classList.contains('disabled')){
+      btn.classList.remove('disabled');
+      btn.setAttribute('aria-disabled','false');
+      btn.href='../newyear/index.html';
+      btn.textContent='下载新年版 V1.0 →';
+      document.getElementById('relHint').textContent='已解锁：进入新年版专题页选择版本。';
+    }
+  }
+}
+tick();setInterval(tick,1000);
+</script>
+
+</body>
+</html>

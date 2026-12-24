@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1016">
+<script>
+(function(){
+  if(typeof window.LarkWebViewJavaScriptBridge!=='undefined')return;
+  var noop=function(){return Promise.resolve()};
+  try{
+    window.LarkWebViewJavaScriptBridge=new Proxy({postMessage:noop,call:noop,invoke:noop,callHandler:noop,sendMessage:noop},{
+      get:function(t,p){if(p==='then')return undefined;return t[p]||noop}
+    });
+  }catch(e){window.LarkWebViewJavaScriptBridge={postMessage:noop,call:noop,invoke:noop,callHandler:noop,sendMessage:noop}}
+})();
+</script>
+
+<title>XS 产品导航 · 全部产品</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310161f'/%3E%3Ctext x='32' y='43' font-size='31' font-weight='bold' fill='%234ade80' text-anchor='middle' font-family='sans-serif'%3EXS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#0b1016;--panel:#171d28;--line:#28313f;--text:#e6ebf2;--muted:#8b97a8;--dim:#5d6b7d;--green:#4ade80}
+*{box-sizing:border-box;margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;padding:48px 6vw}
+.grid-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(74,222,128,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(74,222,128,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 70% 55% at 50% 35%,#000 10%,transparent 82%)}
+.wrap{width:min(900px,100%);margin:0 auto}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.logo{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#10161f;border:1px solid var(--line);color:var(--green);font-size:18px;font-weight:900;flex:none}
+h1{font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1.25}
+h1 span{color:var(--green)}
+.tag{font-size:13px;color:var(--muted);margin:0 0 28px}
+.note{font-size:12px;color:var(--dim);margin:-18px 0 24px}
+.nybanner{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:16px 18px;border:1px solid rgba(244,199,106,.42);border-radius:14px;background:linear-gradient(110deg,rgba(244,199,106,.1),rgba(23,29,40,.72) 58%);transition:border-color .15s,transform .15s}
+.nybanner:hover{border-color:rgba(244,199,106,.72);transform:translateY(-1px)}
+.nybanner .nyk{font-size:10px;letter-spacing:.12em;color:#f4c76a;border:1px solid rgba(244,199,106,.34);background:rgba(244,199,106,.07);border-radius:4px;padding:3px 7px;flex:none;font-weight:700}
+.nybanner .nymain{min-width:0;display:flex;flex-direction:column;gap:4px}
+.nybanner .nyname{font-size:15px;font-weight:800;color:#f5efe2}
+.nybanner .nyname b{font-size:10px;color:#f4c76a;border:1px solid rgba(244,199,106,.28);border-radius:4px;padding:1px 5px;margin-left:6px;font-weight:500}
+.nybanner .nydesc{font-size:12px;color:var(--muted);line-height:1.6}
+.nybanner .nygo{margin-left:auto;color:#f4c76a;font-size:12.5px;font-weight:700;white-space:nowrap;flex:none}
+.indexlink{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 20px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--muted);background:rgba(23,29,40,.45)}
+.indexlink:hover{border-color:#3d6650;color:var(--text)}
+.indexlink b{color:var(--green);font-size:12.5px;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:19px 20px;transition:border-color .15s,background .15s,transform .15s}
+.row:hover{border-color:#3d6650;background:#1b2930;transform:translateY(-1px)}
+.row .n{width:26px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
+.row .main{min-width:0;display:flex;flex-direction:column;gap:5px}
+.row .name{font-size:16px;font-weight:750;white-space:nowrap}
+.row .desc{font-size:12.5px;color:var(--muted);line-height:1.65}
+.row .badge{font-size:10.5px;color:var(--green);border:1px solid #2c5a3c;background:#102117;border-radius:5px;padding:1px 6px;margin-left:8px;font-weight:500;white-space:nowrap}
+.row .go{margin-left:auto;color:var(--green);font-size:13px;font-weight:700;flex:none}
+.row:hover .go{text-decoration:underline}
+@media(max-width:620px){body{padding:30px 18px}.row{gap:10px 12px;padding:16px}.row .n{display:none}.row .desc{white-space:normal}.row .go{margin-left:auto}.row .name{white-space:normal}.logo{width:44px;height:44px}.note{margin-top:-12px}.nybanner{gap:10px;flex-wrap:wrap;padding:14px}.nybanner .nymain{flex:1 1 100%;order:2}.nybanner .nygo{order:3;margin-left:0}.nybanner .nyk{order:1}}
+</style>
+<style>iframe#miaoda-html-comment{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
+<style>
+#xsErrBox{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(420px,calc(100vw - 24px));background:#1d1414;border:1px solid #7a3b3b;border-radius:12px;padding:12px;color:#ffd9d9;font:12px/1.65 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;display:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#xsErrBox .t{font-weight:800;margin-bottom:4px;color:#ffb4b4}
+#xsErrBox .m{color:#e7c7c7;word-break:break-all;max-height:90px;overflow:auto;margin-bottom:8px}
+#xsErrBox button{border:1px solid #6f4242;background:#2a1b1b;color:#ffd9d9;border-radius:7px;padding:4px 9px;margin-right:6px;font:11.5px inherit;cursor:pointer}
+#xsErrBox button.p{background:#ffb4b4;color:#2a1111;border-color:#ffb4b4;font-weight:700}
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="head">
+    <div class="logo"><span>XS</span></div>
+    <h1>XS <span>全产品导航</span></h1>
+  </div>
+  <p class="tag">XS 产品 2026 · 所有独立产品都列在这里</p>
+  <a class="indexlink" href="../portal/index.html" target="_blank" rel="noopener"><span>XS 首页 · 一页进全部产品（推荐先从这里进）</span><b>打开首页 →</b></a>
+  <p class="note">点产品名称进入各自官网，不再把下载、介绍和不同产品混在同一个页面里。</p>
+
+  <a class="nybanner" href="../newyear/index.html" target="_blank" rel="noopener">
+    <span class="nyk">NEW YEAR 2027</span>
+    <span class="nymain"><span class="nyname">XS MC 新年版 v2027.6<b>已提前发布 · 可下载</b></span><span class="nydesc">和社区版同一条线：点按钮掉方块、下载 64 线程双源、同 WiFi 快传；跨年 23:59:59 弹窗、像素烟花、20 个编号先到先得。</span></span>
+    <span class="nygo">打开专题 →</span>
+  </a>
+
+  <a class="indexlink" href="../overview/index.html" target="_blank" rel="noopener">
+    <span>XS 网站总览 · 所有官网入口排成一张普通表格，带大型过年倒计时</span><b>打开总表 →</b>
+  </a>
+
+  <nav class="list" aria-label="XS 全部产品">
+    <a class="row" href="../index.html">
+      <span class="n">01</span>
+      <span class="main"><span class="name">XS MC 启动器<span class="badge">4.9.14 · 社区版</span></span><span class="desc">游戏与模组管理、崩溃诊断、智能下载加速；4.9.14 把点击换成一摞方块落下、顺带把卡顿拆掉；下载默认 64 线程（设置里 12~96 自己调）、官方源和镜像源都能下、自动测速挑最快节点、大文件双源分段；新增「快传」页，同 WiFi 两台电脑直接传文件；Java 按版本自动配齐。前置模组自动补、首页方块风景、社区内嵌、崩溃自修复都保留。</span></span>
+      <span class="go">进入官网 →</span>
+    </a>
+    <a class="row" href="https://aka.doubaocdn.com/s/iIZgHMlZJm" download="XSMC-4.9.14-Win7-带运行库.zip">
+      <span class="n">02</span>
+      <span class="main"><span class="name">XS MC 启动器 · Win7 兼容版<span class="badge">Windows 7 SP1 · 32/64 位</span></span><span class="desc">把运行时换成 Python 3.8 重编的版本，Win7 专业版 / 家庭普通版都能直接双击：不再报缺 api-ms-win-core-path-l1-1-0.dll、也不会说「不是有效的 Win32 应用程序」。64 位 exe、32 位 exe、VC 运行库和使用说明打在一个包里；功能与 Win10 版一致，Java 自动配置改成了按系统位数取包，Win7 上能玩到 1.16.5。</span></span>
+      <span class="go">直接下载 →</span>
+    </a>
+    <a class="row" href="../macro/index.html">
+      <span class="n">03</span>
+      <span class="main"><span class="name">XS 宏鼠标<span class="badge">v1.6 · MC 键鼠模拟</span></span><span class="desc">MC 键鼠模拟器 + 搭路宏引擎：用系统级 SendInput 把真实的键盘、鼠标事件送进游戏，客户端会当成真键盘在按；12 个搭路与移动模块，配一键安装的开源模组，走一步铺一步。免安装、解压即用，不用装 Python；v1.6 整合包 42 MB、12 个文件，主程序是自解压单文件，整个文件夹拷到哪都能跑。</span></span>
+      <span class="go">进入产品页 →</span>
+    </a>
+    <a class="row" href="https://aka.doubaocdn.com/s/4PDdpCAp0R" download="XS全套-2026.12.18.zip">
+      <span class="n">04</span>
+      <span class="main"><span class="name">离线下载 · 全套整包<span class="badge">220 MB · 一次下完</span></span><span class="desc">社区版 4.9.14、Win7 兼容版 32/64 位、新年版 2027.6、带运行库 ZIP、选服器、短链工具、网页备份、源码一次打成一包；断网也能装好启动器，不用再回网页一个个下。游戏本体首次安装仍需联网，启动器里会自动挑快节点。</span></span>
+      <span class="go">直接下载 →</span>
+    </a>
+    <a class="row" href="../index.html?community=1">
+      <span class="n">05</span>
+      <span class="main"><span class="name">XS 玩家社区<span class="badge">宣传片 · 评论 · 小萨</span></span><span class="desc">50 秒宣传片、注册昵称后留言打分、小萨陪聊、崩溃报告投稿；换设备用同一个昵称，启动器里的社区页与这里共用一套账号。</span></span>
+      <span class="go">进入社区 →</span>
+    </a>
+    <a class="row" href="https://4mexkuyzx6x6d.doubao.link/app/app_17j3ekg3918">
+      <span class="n">06</span>
+      <span class="main"><span class="name">XS 服务终端<span class="badge">原制裁盒子 · 1.21.0</span></span><span class="desc">版本、模组、服务器与制裁台管理，也支持在本机开 Paper 服务器。</span></span>
+      <span class="go">进入官网 →</span>
+    </a>
+    <a class="row" href="https://4mexkuyzx6x6d.doubao.link/app/app_17j346xkj7p">
+      <span class="n">07</span>
+      <span class="main"><span class="name">XS 选服器<span class="badge">1.0.0 · EXE</span></span><span class="desc">服务器库、批量导入、并发测速与一键写入客户端，选服务器更直观。</span></span>
+      <span class="go">进入官网 →</span>
+    </a>
+    <a class="row" href="../terminal/index.html">
+      <span class="n">08</span>
+      <span class="main"><span class="name">XS 控制终端<span class="badge">复核台</span></span><span class="desc">查看启动器投稿的报错、按待复核/已核实筛选、核实后一键打包发开发者。</span></span>
+      <span class="go">进入终端 →</span>
+    </a>
+    <a class="row" href="../links/index.html">
+      <span class="n">09</span>
+      <span class="main"><span class="name">XS 短链<span class="badge">EXE + 网页控制台</span></span><span class="desc">缩短链接、生成二维码、查看点击统计；桌面窗口与网页控制台配套使用。</span></span>
+      <span class="go">进入官网 →</span>
+    </a>
+  </nav>
+</div>
+<script>
+(function(){
+  function hideMark(){
+    var ifr=document.getElementById('miaoda-html-comment');
+    if(ifr){ifr.style.setProperty('display','none','important');ifr.style.setProperty('visibility','hidden','important');ifr.style.setProperty('pointer-events','none','important');}
+  }
+  hideMark();
+  document.addEventListener('DOMContentLoaded',hideMark);
+  window.addEventListener('load',hideMark);
+  setTimeout(hideMark,600);setTimeout(hideMark,1800);
+  try{new MutationObserver(hideMark).observe(document.body,{childList:true,subtree:false})}catch(e){}
+})();
+</script>
+<script>
+(function(){
+  var box=null,last='';
+  function ensure(){
+    if(box) return box;
+    box=document.createElement('div');box.id='xsErrBox';
+    box.innerHTML='<div class="t">页面出了点问题</div><div class="m"></div><button class="p" type="button">复制错误信息</button><button type="button" data-act="reload">刷新页面</button><button type="button" data-act="close">关闭</button>';
+    document.body.appendChild(box);
+    box.querySelector('.p').addEventListener('click',function(){
+      var b=box.querySelector('.p');
+      function done(){b.textContent='已复制';setTimeout(function(){b.textContent='复制错误信息'},1600);}
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(last).then(done,fallback)}else{fallback()}
+      }catch(e){fallback()}
+      function fallback(){var ta=document.createElement('textarea');ta.value=last;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){b.textContent='复制失败'}ta.remove();}
+    });
+    box.querySelector('[data-act="reload"]').addEventListener('click',function(){location.reload()});
+    box.querySelector('[data-act="close"]').addEventListener('click',function(){box.style.display='none'});
+    return box;
+  }
+  function show(msg){
+    msg=String(msg||'未知错误').slice(0,600);
+    last='时间: '+new Date().toLocaleString()+'\n页面: '+location.href+'\n错误: '+msg;
+    try{var a=JSON.parse(localStorage.getItem('xsmc_errs')||'[]');a.unshift(last);localStorage.setItem('xsmc_errs',JSON.stringify(a.slice(0,20)))}catch(e){}
+    var b=ensure();b.querySelector('.m').textContent=msg;b.style.display='block';
+  }
+  window.addEventListener('error',function(e){
+    if(!e||!e.message)return;
+    show(e.message+(e.filename?' @ '+e.filename+':'+e.lineno:''));
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    var r=e&&e.reason;show('Promise: '+((r&&r.message)||String(r||'未知')));
+  });
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      try{var b=document.getElementById('xsErrBox');if(b&&b.style.display==='block')return;var t=(document.body&&document.body.innerText)||'';if(/参数错误|parameter\s*error/i.test(t))show('页面显示：参数错误');}catch(e){}
+    },1200);
+  });
+})();
+</script>
+
+
+</body>
+</html>

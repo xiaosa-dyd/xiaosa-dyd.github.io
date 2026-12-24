@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XSMC 4.9.14 单文件版下载</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0e0c;color:#e9f1ec;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;max-width:640px;margin:0 auto;padding:22px 18px;line-height:1.7}
+h1{font-size:26px;font-weight:900;margin-bottom:8px}
+.lead{color:#8c9e94;font-size:13px;margin-bottom:14px}
+.card{background:#111815;border:1px solid #2c5a3c;border-radius:14px;padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:12px;background:#4ade80;color:#04120a;font-size:16px;font-weight:850;width:100%;margin-top:12px;text-decoration:none}
+.meta{font-size:12px;color:#5c6f64;margin-top:9px}
+.mono{font-family:Consolas,monospace;font-size:10.8px;color:#8c9e94;word-break:break-all;margin-top:10px}
+.warn{font-size:12px;color:#e2c15a;margin-top:10px}
+.back{display:inline-block;margin-top:16px;color:#4ade80;font-size:13px;text-decoration:none}
+.success{font-size:12px;color:#4ade80;margin-top:8px;min-height:20px}
+.nybox{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:11px 13px;border:1px solid rgba(226,193,90,.38);border-radius:11px;background:linear-gradient(110deg,rgba(226,193,90,.09),rgba(17,24,21,.62));text-decoration:none;font-size:12px;color:#e9e0c8;flex-wrap:wrap}
+.nybox b{color:#e2c15a;white-space:nowrap}
+.nybox span{flex:1;color:#b9b49f;min-width:160px;line-height:1.55}
+.nybox em{font-style:normal;color:#e2c15a;white-space:nowrap;font-weight:700}
+</style>
+<style>iframe#miaoda-html-comment{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
+<style>
+#xsErrBox{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(420px,calc(100vw - 24px));background:#1d1414;border:1px solid #7a3b3b;border-radius:12px;padding:12px;color:#ffd9d9;font:12px/1.65 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;display:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#xsErrBox .t{font-weight:800;margin-bottom:4px;color:#ffb4b4}
+#xsErrBox .m{color:#e7c7c7;word-break:break-all;max-height:90px;overflow:auto;margin-bottom:8px}
+#xsErrBox button{border:1px solid #6f4242;background:#2a1b1b;color:#ffd9d9;border-radius:7px;padding:4px 9px;margin-right:6px;font:11.5px inherit;cursor:pointer}
+#xsErrBox button.p{background:#ffb4b4;color:#2a1111;border-color:#ffb4b4;font-weight:700}
+</style>
+</head>
+<body>
+<h1>XSMC 4.9.14 单文件版</h1>
+<p class="lead">不想解压、只想双击一个 exe 就用这个。启动约 3.5 秒，双击后先出现闪屏再进主窗口；首页有转圈预加载；模组前置会自己查、自己补，缺了也不拦启动。</p>
+<a class="nybox" href="../newyear/index.html" target="_blank" rel="noopener"><b>2027 新年版 V1.0</b><span>跨年彩蛋 / 首批 20 个名额 / 手机评论</span><em>去看看 →</em></a>
+<div class="card">
+<a class="btn" id="dlExe" href="https://aka.doubaocdn.com/s/g6A7wqIffj" download="XSMC-4.9.14-社区版.exe">下载社区版 exe（24 MB，v4.9.14）</a>
+<a class="btn" style="background:#2a2f2b;color:#dfe8e2;font-weight:700" href="https://aka.doubaocdn.com/s/2dQ4o47Zlc" download="XSMC-4.9.14-社区版-带运行库.zip">缺 DLL 就用这个完整包（含运行库，推荐）</a>
+<div class="meta">Windows 10 / 11 · 64 位 · 无需安装 Python</div>
+<div style="height:14px"></div>
+<a class="btn" style="background:#2b3a2f;color:#dff5e6;font-weight:800" href="https://aka.doubaocdn.com/s/loBioLE4YJ" download="XSMC-4.9.14-社区版-Win7-x64.exe">Windows 7 · 64 位版（11 MB，v4.9.14）</a>
+<a class="btn" style="background:#2b3a2f;color:#dff5e6;font-weight:800" href="https://aka.doubaocdn.com/s/07h9xzBGiC" download="XSMC-4.9.14-社区版-Win7-x86.exe">Windows 7 · 32 位版（10 MB，v4.9.14）</a>
+<a class="btn" style="background:#242a26;color:#cfe0d6" href="https://aka.doubaocdn.com/s/iIZgHMlZJm" download="XSMC-4.9.14-Win7-带运行库.zip">Win7 两版 + VC 运行库打包（58 MB，推荐先下这个）</a>
+<div class="meta">Windows 7 SP1 · 32 / 64 位 · 内置 Python 3.8 运行时 · 免安装</div>
+<div class="warn">Win7 版把运行时换成了 Python 3.8，不再依赖 Win8 以上才有的系统接口，所以老机器也能直接双击；Java 在 Win7 上最高到 8，能玩的版本到 1.16.5。32 位版不支持拖文件进窗口，用「选择文件」按钮即可。</div>
+<div class="mono">SHA-256<br>C813FA2F0E142CF0CD32979FF779B563E71422FC9532C66D4EDDCF9844D06E2C</div>
+<div class="warn">Windows 拦截时核对上面的校验值；文件没有数字签名。</div>
+<div class="success" id="ok"></div>
+</div>
+<a class="back" href="../index.html">← 返回极速版下载</a>
+
+<script>
+(function(){var a=document.getElementById('dlExe');var o=document.getElementById('ok');if(a){a.addEventListener('click',function(){o.textContent='开始下载：完成后直接双击 XSMC-4.9.14.exe。';});}})();
+</script>
+<script>
+(function(){
+  function hideMark(){
+    var ifr=document.getElementById('miaoda-html-comment');
+    if(ifr){ifr.style.setProperty('display','none','important');ifr.style.setProperty('visibility','hidden','important');ifr.style.setProperty('pointer-events','none','important');}
+  }
+  hideMark();
+  document.addEventListener('DOMContentLoaded',hideMark);
+  window.addEventListener('load',hideMark);
+  setTimeout(hideMark,600);setTimeout(hideMark,1800);
+  try{new MutationObserver(hideMark).observe(document.body,{childList:true,subtree:false})}catch(e){}
+})();
+</script>
+<script>
+(function(){
+  var box=null,last='';
+  function ensure(){
+    if(box) return box;
+    box=document.createElement('div');box.id='xsErrBox';
+    box.innerHTML='<div class="t">页面出了点问题</div><div class="m"></div><button class="p" type="button">复制错误信息</button><button type="button" data-act="reload">刷新页面</button><button type="button" data-act="close">关闭</button>';
+    document.body.appendChild(box);
+    box.querySelector('.p').addEventListener('click',function(){
+      var b=box.querySelector('.p');
+      function done(){b.textContent='已复制';setTimeout(function(){b.textContent='复制错误信息'},1600);}
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(last).then(done,fallback)}else{fallback()}
+      }catch(e){fallback()}
+      function fallback(){var ta=document.createElement('textarea');ta.value=last;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){b.textContent='复制失败'}ta.remove();}
+    });
+    box.querySelector('[data-act="reload"]').addEventListener('click',function(){location.reload()});
+    box.querySelector('[data-act="close"]').addEventListener('click',function(){box.style.display='none'});
+    return box;
+  }
+  function show(msg){
+    msg=String(msg||'未知错误').slice(0,600);
+    last='时间: '+new Date().toLocaleString()+'\n页面: '+location.href+'\n错误: '+msg;
+    try{var a=JSON.parse(localStorage.getItem('xsmc_errs')||'[]');a.unshift(last);localStorage.setItem('xsmc_errs',JSON.stringify(a.slice(0,20)))}catch(e){}
+    var b=ensure();b.querySelector('.m').textContent=msg;b.style.display='block';
+  }
+  window.addEventListener('error',function(e){
+    if(!e||!e.message)return;
+    show(e.message+(e.filename?' @ '+e.filename+':'+e.lineno:''));
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    var r=e&&e.reason;show('Promise: '+((r&&r.message)||String(r||'未知')));
+  });
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      try{var b=document.getElementById('xsErrBox');if(b&&b.style.display==='block')return;var t=(document.body&&document.body.innerText)||'';if(/参数错误|parameter\s*error/i.test(t))show('页面显示：参数错误');}catch(e){}
+    },1200);
+  });
+})();
+</script>
+
+
+</body>
+</html>
