@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b0f">
+<title>XS 全部资源 · 下载中心</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310161f'/%3E%3Ctext x='32' y='43' font-size='31' font-weight='bold' fill='%234ade80' text-anchor='middle' font-family='sans-serif'%3EXS%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#070b0f;--bg2:#0c1218;--panel:#111923;--panel2:#141d28;
+  --line:#212c39;--line2:#2c3949;--text:#e8eef5;--muted:#8d9aab;--dim:#5f6d7f;
+  --green:#4ade80;--green2:#2bb862;--gold:#f4c76a;--red:#f07b7b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);min-height:100vh;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.6;
+  background-image:
+    radial-gradient(900px 520px at 12% -8%,rgba(74,222,128,.10),transparent 62%),
+    radial-gradient(700px 420px at 92% 4%,rgba(244,199,106,.06),transparent 60%);
+}
+.wrap{width:min(1180px,100%);margin:0 auto;padding:0 6vw}
+header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgba(7,11,15,.82);border-bottom:1px solid rgba(33,44,57,.9)}
+.nav{display:flex;align-items:center;gap:12px;height:60px}
+.logo{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#122018,#0b1116);border:1px solid #263424;color:var(--green);
+  font-weight:900;font-size:13px;letter-spacing:.02em;flex:none}
+.brand{font-size:14px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.brand span{color:var(--dim);font-weight:500;font-size:12px;margin-left:7px;letter-spacing:.06em}
+.navlinks{margin-left:auto;display:flex;gap:18px;font-size:13px;color:var(--muted);white-space:nowrap}
+.navlinks a:hover{color:var(--text)}
+.top-btn{margin-left:18px;flex:none;padding:8px 14px;border-radius:9px;background:var(--green);color:#04120a;
+  font-size:13px;font-weight:800;border:1px solid rgba(0,0,0,.1)}
+.top-btn:hover{background:#5ee98e}
+@media(max-width:720px){.navlinks{display:none}.brand span{display:none}.top-btn{margin-left:auto}}
+
+.hero{padding:64px 0 34px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.18em;color:var(--green);
+  border:1px solid rgba(74,222,128,.24);background:rgba(74,222,128,.07);padding:5px 10px;border-radius:5px;font-weight:700}
+.eyebrow i{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(74,222,128,.16)}
+h1{margin:18px 0 12px;font-size:clamp(32px,4.8vw,52px);line-height:1.14;font-weight:900;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--green)}
+.lead{font-size:14px;color:var(--muted);max-width:48em;line-height:1.85}
+.meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;font-size:12px;color:var(--dim)}
+.meta span{display:flex;align-items:center;gap:6px}
+.meta i{width:4px;height:4px;border-radius:50%;background:#3f4c5d}
+
+.toolbar{position:sticky;top:60px;z-index:20;background:rgba(7,11,15,.92);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-top:26px}
+.toolbar-in{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line2);
+  border-radius:10px;padding:10px 13px;color:var(--dim)}
+.search input{width:100%;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:13px}
+.search input::placeholder{color:#5f6d7f}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filter{border:1px solid var(--line2);background:rgba(17,25,35,.75);color:var(--muted);border-radius:999px;
+  padding:7px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.filter:hover,.filter.active{border-color:#3d6650;color:var(--green);background:#102117}
+.count{font-size:12px;color:var(--dim);white-space:nowrap}
+.count b{color:var(--green)}
+
+.section{padding:30px 0 8px}
+.shead{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.shead .num{font-size:11px;letter-spacing:.16em;color:var(--dim);font-weight:700}
+.shead h2{font-size:20px;font-weight:900;letter-spacing:-.01em}
+.shead p{margin-left:auto;font-size:12px;color:var(--dim)}
+@media(max-width:640px){.shead p{display:none}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:14px;
+  border:1px solid var(--line);background:linear-gradient(170deg,rgba(20,29,40,.85),rgba(12,18,24,.9));
+  transition:border-color .15s,transform .15s,background .15s}
+.card:hover{border-color:#37475a;transform:translateY(-2px);background:linear-gradient(170deg,rgba(24,35,47,.95),rgba(13,19,26,.95))}
+.card:target{border-color:var(--green);box-shadow:0 0 0 1px rgba(74,222,128,.28)}
+.card .top{display:flex;align-items:center;gap:9px}
+.card .ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#122018,#0a1015);border:1px solid #263424;color:var(--green);
+  font-size:10px;font-weight:900;letter-spacing:.04em;flex:none}
+.card .name{font-size:14.5px;font-weight:800;line-height:1.4}
+.card .badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;border:1px solid rgba(74,222,128,.28);
+  background:rgba(74,222,128,.08);color:var(--green);letter-spacing:.02em;white-space:nowrap}
+.card .badge.gold{border-color:rgba(244,199,106,.32);background:rgba(244,199,106,.09);color:var(--gold)}
+.card .desc{font-size:12.5px;color:var(--muted);line-height:1.7;flex:1}
+.card .info{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:var(--dim)}
+.card .info b{color:#aab8c7;font-weight:600}
+.card .actions{display:flex;gap:8px;align-items:center;margin-top:2px}
+.dl{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border-radius:9px;
+  background:var(--green);color:#04120a;font-size:12.5px;font-weight:800;border:1px solid rgba(0,0,0,.1)}
+.dl:hover{background:#5ee98e}
+.copy{border:1px solid var(--line2);background:rgba(17,25,35,.75);color:var(--muted);border-radius:9px;
+  padding:9px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+.copy:hover{border-color:#3d4c5f;color:var(--text)}
+details{margin-top:2px;font-size:10.5px;color:var(--dim)}
+summary{cursor:pointer;color:#6f7f91;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"＋ ";color:var(--green)}
+details[open] summary:before{content:"－ "}
+.hash{margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;color:#8c9e94;line-height:1.6}
+.empty{display:none;padding:50px 0;text-align:center;color:var(--dim);font-size:13px}
+
+.notice{margin:34px 0 8px;border:1px solid rgba(244,199,106,.28);background:rgba(244,199,106,.06);border-radius:14px;padding:16px 18px;
+  color:#d8c58e;font-size:12.5px;line-height:1.8}
+.notice b{color:var(--gold)}
+footer{margin-top:52px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+.fgrid{display:flex;flex-wrap:wrap;gap:26px;justify-content:space-between;align-items:flex-start}
+.fcol h4{font-size:12px;color:#93a3b4;margin-bottom:9px;font-weight:700;letter-spacing:.04em}
+.fcol a{display:block;padding:3px 0;color:var(--dim)}
+.fcol a:hover{color:var(--text)}
+.copy{margin-top:20px;font-size:11.5px;color:#4d5a6a;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#142019;border:1px solid #315840;
+  color:#cfead8;padding:10px 16px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">XS</div>
+    <div class="brand">XS<span>全部资源 / 下载中心</span></div>
+    <nav class="navlinks">
+      <a href="#installers">安装包</a>
+      <a href="#launcher">启动器</a>
+      <a href="#tools">工具</a>
+      <a href="#mods">模组</a>
+      <a href="#source">源码</a>
+      <a href="#history">历史</a>
+    </nav>
+    <a class="top-btn" href="../portal/index.html" target="_blank" rel="noopener">返回 XS 首页</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow"><i></i>ALL XS FILES · ONE PLACE</div>
+    <h1>所有 XS 东西，<br><em>都在这一页。</em></h1>
+    <p class="lead">安装包、便携版、Win7 版、工具、模组、源码、历史版本、界面截图和宣传片，统一放在这里。可按分类筛选，也可以直接搜索文件名。</p>
+    <div class="meta">
+      <span><i></i><b id="totalCount">24</b> 个资源</span>
+      <span><i></i>安装包 / 便携版 / 源码</span>
+      <span><i></i>手机 / 电脑通用</span>
+      <span><i></i>长期官网直链</span>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="wrap toolbar-in">
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索：宏鼠标 / Win7 / 源码 / 安装包…" aria-label="搜索资源"></label>
+      <div class="filters" id="filters">
+        <button class="filter active" data-cat="all" type="button">全部</button>
+        <button class="filter" data-cat="installer" type="button">安装包</button>
+        <button class="filter" data-cat="launcher" type="button">启动器</button>
+        <button class="filter" data-cat="tool" type="button">工具</button>
+        <button class="filter" data-cat="mod" type="button">模组</button>
+        <button class="filter" data-cat="source" type="button">源码</button>
+        <button class="filter" data-cat="history" type="button">历史</button>
+        <button class="filter" data-cat="media" type="button">截图 / 媒体</button>
+      </div>
+      <span class="count">显示 <b id="showCount">24</b> / <span id="allCount">24</span></span>
+    </div>
+  </div>
+
+  <section class="section" id="installers">
+    <div class="shead"><span class="num">01 / INSTALLERS</span><h2>安装包</h2><p>双击 Setup.exe 安装</p></div>
+    <div class="grid" data-section="installer"></div>
+  </section>
+
+  <section class="section" id="launcher">
+    <div class="shead"><span class="num">02 / LAUNCHER</span><h2>启动器与整合包</h2><p>社区版、新年版、Win7、离线整包</p></div>
+    <div class="grid" data-section="launcher"></div>
+  </section>
+
+  <section class="section" id="tools">
+    <div class="shead"><span class="num">03 / TOOLS</span><h2>工具与模组</h2><p>删除专用、连点器、宏鼠标、Mob Battle</p></div>
+    <div class="grid" data-section="tool"></div>
+  </section>
+
+  <section class="section" id="mods">
+    <div class="shead"><span class="num">04 / MODS</span><h2>模组</h2><p>Minecraft 模组与附加资源</p></div>
+    <div class="grid" data-section="mod"></div>
+  </section>
+
+  <section class="section" id="source">
+    <div class="shead"><span class="num">05 / SOURCE</span><h2>源码与构建</h2><p>产品源码、官网源码、安装包构建工具</p></div>
+    <div class="grid" data-section="source"></div>
+  </section>
+
+  <section class="section" id="history">
+    <div class="shead"><span class="num">06 / ARCHIVE</span><h2>历史版本</h2><p>旧版启动器、宏鼠标历史整合包</p></div>
+    <div class="grid" data-section="history"></div>
+  </section>
+
+  <section class="section" id="media">
+    <div class="shead"><span class="num">07 / MEDIA</span><h2>截图与媒体</h2><p>界面截图、宏鼠标附加资源、宣传片</p></div>
+    <div class="grid" data-section="media"></div>
+  </section>
+
+  <div class="empty" id="empty">没有找到匹配的资源，换个关键词试试。</div>
+
+  <div class="notice"><b>下载说明：</b>EXE 文件没有数字签名，Windows 首次运行可能弹出 SmartScreen，点“更多信息 → 仍要运行”。下载后建议核对 SHA-256；校验值展开卡片即可查看。</div>
+
+  <footer>
+    <div class="fgrid">
+      <div class="fcol"><h4>入口</h4><a href="../portal/index.html">XS 首页</a><a href="../nav/index.html">全产品导航</a><a href="../overview/index.html">网站总览</a></div>
+      <div class="fcol"><h4>产品</h4><a href="../index.html">启动器</a><a href="../newyear/index.html">新年版</a><a href="../macro/index.html">宏鼠标</a><a href="../links/index.html">短链工具</a></div>
+      <div class="fcol"><h4>在线工具</h4><a href="https://v.gd/blNiy8" target="_blank" rel="noopener">服务终端</a><a href="https://v.gd/FCxHWP" target="_blank" rel="noopener">选服器</a><a href="../terminal/index.html">控制终端</a></div>
+      <div class="fcol"><h4>其他</h4><a href="https://aka.doubaocdn.com/s/mYAjxY8T0V" target="_blank" rel="noopener">50 秒宣传片</a><a href="https://github.com/xiaosa-dyd/xiaosa-dyd.github.io" target="_blank" rel="noopener">官网 GitHub 仓库</a></div>
+    </div>
+    <div class="copy">XS 全部资源 · 下载中心 / 2026.12.24</div>
+  </footer>
+</main>
+<div class="toast" id="toast">链接已复制</div>
+
+<script>
+var FILES=[
+  {cat:'installer',ico:'SET',name:'XS启动器-社区版-4.9.14-Setup.exe',badge:'4.9.14',desc:'社区版安装包，安装后可直接使用；自带运行库和社区页。',size:'56.65 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/U6XC9uyB9z',file:'XS启动器-社区版-4.9.14-Setup.exe',sha:'5BD9CBFD59AAA85C694C7C939CF5820B3D9B1CEF0085A3DFA353ABD2E93553FA'},
+  {cat:'installer',ico:'SET',name:'XS启动器-2027新年版-2027.6-Setup.exe',badge:'2027.6',desc:'2027 新年版安装包，红金界面、跨年弹窗、像素烟花和 20 个编号。',size:'12.99 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/GhfSqcvslv',file:'XS启动器-2027新年版-2027.6-Setup.exe',sha:'50D2043DD69676F9E87D41F0785CEA1CEF10AEE19A0552326F9FE72E49945359'},
+  {cat:'installer',ico:'SET',name:'XS宏鼠标-v1.6-Setup.exe',badge:'v1.6',desc:'宏鼠标安装包，包含主程序、模组、源码和说明。',size:'42.03 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/tzqDioihZ5',file:'XS宏鼠标-v1.6-Setup.exe',sha:'3DF1E5F5973D17A6E5CDED14AAC46B50F1B8DA539E7F378884606B724420AEE6'},
+  {cat:'installer',ico:'ALL',name:'XS全家桶-2026.12.22-Setup.exe',badge:'全家桶',desc:'启动器、新年版、Win7 版、宏鼠标、工具和网页备份一次安装。',size:'107.53 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/xBvfz6e2aP',file:'XS全家桶-2026.12.22-Setup.exe',sha:'30148770698F435A106F6409FCB85795CECF9FB6BF711F1275DE22D947EED439'},
+
+  {cat:'launcher',ico:'MC',name:'XSMC 4.9.14 社区版 EXE',badge:'推荐',desc:'单文件社区版，双击即用；含社区页、崩溃自修复和 64 线程下载。',size:'24 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/g6A7wqIffj',file:'XSMC-4.9.14-社区版.exe',sha:'7ADD3BFFC0F7A9E9C7065EBAD4E5525B2AB2D5EFC802AA695D8538CA809C8799'},
+  {cat:'launcher',ico:'W7',name:'XSMC 4.9.14 Win7 64 位 EXE',badge:'Win7',desc:'Python 3.8 运行时重编版，Win7 专业版 / 家庭普通版可双击。',size:'11.25 MB',platform:'Windows 7 SP1 · 64 位',url:'https://aka.doubaocdn.com/s/loBioLE4YJ',file:'XSMC-4.9.14-社区版-Win7-x64.exe',sha:'F232A56C8B8777A6B4D59ACD87692F8C70C7A751F34D4F3CC1A8F31B3F74057E'},
+  {cat:'launcher',ico:'W7',name:'XSMC 4.9.14 Win7 32 位 EXE',badge:'Win7',desc:'32 位 Win7 兼容版，家庭普通版常见；拖文件不支持时用选择文件按钮。',size:'10.12 MB',platform:'Windows 7 SP1 · 32 位',url:'https://aka.doubaocdn.com/s/07h9xzBGiC',file:'XSMC-4.9.14-社区版-Win7-x86.exe',sha:'3C5DBDD40A74875B4AEF6943F4E8FB6161983A96096BB2B834FCF12C8A15DF69'},
+  {cat:'launcher',ico:'W7',name:'XSMC 4.9.14 Win7 两版 + VC 运行库 ZIP',badge:'完整',desc:'64 位、32 位 EXE、VC 运行库和使用说明打包，推荐先下这个。',size:'57.84 MB',platform:'Windows 7 SP1 · 32 / 64 位',url:'https://aka.doubaocdn.com/s/iIZgHMlZJm',file:'XSMC-4.9.14-Win7-带运行库.zip',sha:'1A69EF2A189A09E54F9D55614703A2DBFD6E7A5A1798BE2982259790079659FC'},
+  {cat:'launcher',ico:'NY',name:'2027 新年版 ZIP',badge:'v2027.6',desc:'新年版便携包，含 DLL 和说明；解压后双击即用。',size:'24 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/iq6Vg0fMl6',file:'XSMC-2027-新年版.zip',sha:''},
+  {cat:'launcher',ico:'ALL',name:'全套整合包 ZIP',badge:'离线',desc:'社区版、Win7 两版、新年版、运行库、工具和网页备份，一次下完。',size:'220 MB',platform:'Windows 7 / 10 / 11',url:'https://aka.doubaocdn.com/s/4PDdpCAp0R',file:'XS全套-2026.12.18.zip',sha:''},
+  {cat:'launcher',ico:'OLD',name:'4.9.10 极速版 ZIP',badge:'旧版',desc:'旧版极速包，不含社区页；作为备用版本保留。',size:'23.6 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/8wUEB9w1sn',file:'XSMC-4.9.10-极速版.zip',sha:'7A41D249887908797D5715AEB6F5065647A189BF440D265E6258B3F4E69D2D30'},
+  {cat:'launcher',ico:'DLL',name:'4.9.14 社区版带运行库 ZIP',badge:'完整',desc:'缺 DLL 时使用；包含社区版和所需运行库。',size:'完整包',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/2dQ4o47Zlc',file:'XSMC-4.9.14-社区版-带运行库.zip',sha:''},
+
+  {cat:'tool',id:'deleter',ico:'DEL',name:'XS删除专用 v1.0 ZIP',badge:'v1.0',desc:'C / D 盘扫描、一键删除、一键粉碎；带说明和截图。',size:'10.16 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/VTsadc0V0U',file:'XS删除专用 v1.0.zip',sha:'68B45A3874A3C804A44B11DCC2D4C74B03595FBBEE899A077E8573A9F002F169'},
+  {cat:'tool',ico:'DEL',name:'XS删除专用.exe',badge:'单文件',desc:'删除专用单文件版，双击即用；删除前请确认列表并避开游戏文件。',size:'10.08 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/C11sy3j2Tw',file:'XS删除专用.exe',sha:'0C1F7CC4A1EA879F3DCFC7E63C5AB4AB4C308E7F96C7F352C6383EACEF917CB4'},
+  {cat:'tool',id:'clicker',ico:'CLK',name:'XS连点器.exe',badge:'工具',desc:'左右键独立连点、0–100 CPS、热键启停、自定义壁纸。',size:'16.70 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/GsAfzy8Hw6',file:'连点器.exe',sha:'8450C8C3726903FDFC1C59B79BD4E1C9464E3F14187E4302FEBAB4CEDD6C7FB1'},
+  {cat:'tool',ico:'MAC',name:'XS宏鼠标 v1.6 整合包 ZIP',badge:'v1.6',desc:'主程序、单文件版、三个模组、源码、文档和界面预览。',size:'40.32 MB',platform:'Windows 10 / 11 · 64 位',url:'https://aka.doubaocdn.com/s/soOaHAtDGb',file:'XS宏鼠标 v1.6 整合包.zip',sha:'D3E0FFA643DD6B2AC69D737D60D0FF46C5BA69A52C22755F7F0DA6C9F1DCD367'},
+  {cat:'mod',id:'mobbattle',ico:'JAR',name:'Mob Battle 26.3-1.0.0 JAR',badge:'模组',desc:'Minecraft Mob Battle 模组，放入对应版本的 mods 文件夹加载。',size:'0.06 MB',platform:'Minecraft · Fabric',url:'https://aka.doubaocdn.com/s/hMMzO9kONx',file:'mob-battle-26.3-1.0.0.jar',sha:'606355AD807C2DA60C3A35722FD618FFD6D842CCD5AFE6180C60C3275C694D8F'},
+
+  {cat:'source',id:'source',ico:'SRC',name:'XS源码与构建资源-2026.12.24 ZIP',badge:'源码',desc:'启动器、新年版、删除专用、连点器、宏鼠标、Mob Battle 源码及安装包构建工具。',size:'13.04 MB',platform:'源代码 / 构建资料',url:'https://aka.doubaocdn.com/s/QaeIIidFZp',file:'XS源码与构建资源-2026.12.24.zip',sha:'58E51F22ECC1AC4E1C7E92FEEECFE85522855E2A3149E8249EDC98C5228A88D3'},
+  {cat:'source',ico:'WEB',name:'XS官网源码-2026.12.24 ZIP',badge:'官网',desc:'当前长期官网的完整静态源码，含首页、产品页、导航和总览。',size:'0.26 MB',platform:'HTML / CSS / JavaScript',url:'https://aka.doubaocdn.com/s/jbpj449owy',file:'XS官网源码-2026.12.24.zip',sha:'AA927FAD330B61AA8A79F939BAA8A7CCB9458CECBC69B8F9C6E6ADC694B77A03'},
+
+  {cat:'history',ico:'OLD',name:'XSMC历史版本-4.9.2-4.9.5 ZIP',badge:'历史',desc:'4.9.2、4.9.3、4.9.4、4.9.4.1、4.9.4.2、4.9.5 旧版 EXE 合集。',size:'123 MB',platform:'Windows · 旧版归档',url:'https://aka.doubaocdn.com/s/kT60dnIjnL',file:'XSMC历史版本-4.9.2-4.9.5.zip',sha:'FFC7E8CBFCFC79FB332C9209F5D708F0CA36FAF9447759FD73BA9CD716705313'},
+  {cat:'history',ico:'OLD',name:'XS宏鼠标历史版本-v1.4-v1.5 ZIP',badge:'历史',desc:'宏鼠标 v1.4、v1.5 整合包归档，供回溯旧版使用。',size:'79.24 MB',platform:'Windows · 旧版归档',url:'https://aka.doubaocdn.com/s/gajVQxUtyr',file:'XS宏鼠标历史版本-v1.4-v1.5.zip',sha:'21D4EF9E3361C7E05EAE7C7CCBAD62851F38F1D6AA1009370450CFD0F607AB66'},
+
+  {cat:'media',ico:'IMG',name:'XS界面截图-2026.12.24 ZIP',badge:'截图',desc:'启动器历代界面、下载页、设置页、头像和原型截图合集。',size:'3.40 MB',platform:'PNG 图片归档',url:'https://aka.doubaocdn.com/s/ETpXSdGXqW',file:'XS界面截图-2026.12.24.zip',sha:'04B942960E819D0808B25CD35BB771A607F9ED16940EEDE4D92AC9CD6A24137F'},
+  {cat:'media',ico:'MOD',name:'XS宏鼠标附加资源 ZIP',badge:'附加',desc:'第三方模组包和网上脚本方案，作为宏鼠标附加资料保留。',size:'19.64 MB',platform:'模组 / 脚本资料',url:'https://aka.doubaocdn.com/s/voOyrv518t',file:'XS宏鼠标附加资源.zip',sha:'4B021C71CC1F165074650300E9E68507ECC961EDC204A74F9F51652D99F0CE27'},
+  {cat:'media',ico:'MP4',name:'XS 全产品宣传片 MP4',badge:'50 秒',desc:'启动器、网页、服务终端、选服器等产品宣传片。',size:'视频',platform:'MP4',url:'https://aka.doubaocdn.com/s/mYAjxY8T0V',file:'XS全产品宣传片_2027新年版_50秒.mp4',sha:''}
+];
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function card(f){
+  var hash=f.sha?'<details><summary>SHA-256 校验值</summary><div class="hash">'+esc(f.sha)+'</div></details>':'';
+  return '<article class="card" id="'+esc(f.id||'')+'" data-cat="'+esc(f.cat)+'" data-name="'+esc((f.name+' '+f.desc+' '+f.platform+' '+f.file).toLowerCase())+'">'+
+    '<div class="top"><span class="ico">'+esc(f.ico)+'</span><span class="name">'+esc(f.name)+'</span><span class="badge '+(f.cat==='history'?'gold':'')+'">'+esc(f.badge)+'</span></div>'+
+    '<div class="desc">'+esc(f.desc)+'</div>'+
+    '<div class="info"><span><b>大小</b> '+esc(f.size)+'</span><span><b>平台</b> '+esc(f.platform)+'</span></div>'+
+    '<div class="actions"><a class="dl" href="'+esc(f.url)+'" download="'+esc(f.file)+'" target="_blank" rel="noopener">↓ 下载</a><button class="copy" type="button" data-url="'+esc(f.url)+'">复制链接</button></div>'+
+    hash+'</article>';
+}
+function render(){
+  var q=document.getElementById('search').value.trim().toLowerCase();
+  var active=document.querySelector('.filter.active').dataset.cat;
+  var shown=0;
+  FILES.forEach(function(f){
+    var okCat=active==='all'||f.cat===active;
+    var okQ=!q||(f.name+' '+f.desc+' '+f.platform+' '+f.file).toLowerCase().indexOf(q)>=0;
+    var sec=document.querySelector('[data-section="'+f.cat+'"]');
+    if(okCat&&okQ){sec.insertAdjacentHTML('beforeend',card(f));shown++;}
+  });
+  document.getElementById('showCount').textContent=shown;
+  document.getElementById('empty').style.display=shown?'none':'block';
+  document.querySelectorAll('.section').forEach(function(s){s.style.display=s.querySelectorAll('.card').length?'':'none';});
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+    var url=b.dataset.url;
+    function done(){showToast('链接已复制');}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,fallback);}else{fallback();}
+    function fallback(){var ta=document.createElement('textarea');ta.value=url;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){showToast('复制失败');}ta.remove();}
+  });});
+}
+function showToast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(showToast.t);showToast.t=setTimeout(function(){el.classList.remove('on')},1600);}
+document.getElementById('totalCount').textContent=FILES.length;
+document.getElementById('allCount').textContent=FILES.length;
+document.getElementById('search').addEventListener('input',function(){
+  document.querySelectorAll('[data-section]').forEach(function(s){s.innerHTML='';});
+  render();
+});
+document.getElementById('filters').addEventListener('click',function(e){
+  var b=e.target.closest('.filter');if(!b)return;
+  document.querySelectorAll('.filter').forEach(function(x){x.classList.remove('active')});
+  b.classList.add('active');
+  document.querySelectorAll('[data-section]').forEach(function(s){s.innerHTML='';});
+  render();
+});
+render();
+if(location.hash){
+  var targetId=decodeURIComponent(location.hash.slice(1));
+  setTimeout(function(){var el=document.getElementById(targetId);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}},80);
+}
+</script>
+</body>
+</html>
