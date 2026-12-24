@@ -1,4 +1,4 @@
-name: Update XS site downloads
+name: Update XS site pages
 
 on:
   push:
@@ -16,21 +16,23 @@ jobs:
       - name: Download updated pages
         run: |
           set -e
-          mkdir -p resources portal newyear community single
-          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/gUoGTESJCL' -o index.html
-          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/02jXH5cAoE' -o resources/index.html
-          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/mYRRutbsln' -o portal/index.html
-          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/7sxVJZE4xA' -o newyear/index.html
-          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/00Y8WySMPU' -o community/index.html
-          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/LWcOn5WDQu' -o single/index.html
+          mkdir -p resources portal nav overview newyear community links
+          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/PWiwv0luUn' -o index.html
+          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/Hom8aLS1DP' -o resources/index.html
+          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/BG0rVkUwRo' -o portal/index.html
+          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/9QZhfFLY1A' -o nav/index.html
+          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/HMVO268vmR' -o overview/index.html
+          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/b0b8hf2i3h' -o newyear/index.html
+          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/91idlSheB0' -o community/index.html
+          curl -4 -L --fail --connect-timeout 15 --max-time 60 --retry 3 'https://aka.doubaocdn.com/s/60hTdA4Ez8' -o links/index.html
       - name: Commit updated pages
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html resources/index.html portal/index.html newyear/index.html community/index.html single/index.html
+          git add index.html resources/index.html portal/index.html nav/index.html overview/index.html newyear/index.html community/index.html links/index.html
           if git diff --cached --quiet; then
             echo 'No changes to commit'
             exit 0
           fi
-          git commit -m 'Fix expired download links on XS site'
+          git commit -m 'Add XS tools, drop temporary links'
           git push
