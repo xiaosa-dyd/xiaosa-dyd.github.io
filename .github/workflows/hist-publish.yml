@@ -11,18 +11,15 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix:
         include:
           - {u: 'https://aka.doubaocdn.com/s/27uWPP5KQZ', n: 'XSMC-4.9.6-Portable.zip'}
-          - {u: 'https://aka.doubaocdn.com/s/MMMLGglK7g', n: 'XSMC-4.9.7-Portable.zip'}
-          - {u: 'https://aka.doubaocdn.com/s/beO7rKo8M0', n: 'XSMC-4.9.8-Portable.zip'}
           - {u: 'https://aka.doubaocdn.com/s/7VTiWhin0w', n: 'XSMC-4.9.9-Portable.zip'}
           - {u: 'https://aka.doubaocdn.com/s/RQbMb3h4s1', n: 'XSMC-4.9.6-Single.exe'}
-          - {u: 'https://aka.doubaocdn.com/s/TEQKsQHP4X', n: 'XSMC-4.9.7-Single.exe'}
           - {u: 'https://aka.doubaocdn.com/s/x6InpBV2Nw', n: 'XSMC-4.9.8-Single.exe'}
           - {u: 'https://aka.doubaocdn.com/s/npDYlVf3eM', n: 'XSMC-4.9.9-Single.exe'}
           - {u: 'https://aka.doubaocdn.com/s/vdPcZ8iOA6', n: 'XSMC-4.9.10-Single.exe'}
@@ -36,13 +33,14 @@ jobs:
           U: ${{ matrix.u }}
           N: ${{ matrix.n }}
         run: |
-          for i in $(seq 1 10); do
-            timeout 600 wget -c -q --tries=3 --timeout=30 --waitretry=5 -O "$N" "$U" || true
+          for i in $(seq 1 18); do
+            rm -f "$N"
+            timeout 900 wget -q --tries=2 --timeout=60 --waitretry=10 -O "$N" "$U" || true
             SZ=$(stat -c %s "$N" 2>/dev/null || echo 0)
-            echo "attempt $i size=$SZ"
-            if [ "$SZ" -gt 1000000 ]; then break; fi
-            sleep 5
+            echo "try $i size=$SZ"
+            if [ "$SZ" -gt 1000000 ]; then
+              if gh release upload v1.0 "$N" --clobber -R xiaosa-dyd/xiaosa-dyd.github.io; then echo "UP $N"; exit 0; fi
+            fi
+            sleep 12
           done
-          ls -l "$N"
-          gh release upload v1.0 "$N" --clobber -R xiaosa-dyd/xiaosa-dyd.github.io
-          echo "UP $N"
+          echo "FAILED $N"; exit 1
