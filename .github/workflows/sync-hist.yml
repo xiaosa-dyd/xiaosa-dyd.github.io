@@ -1,0 +1,60 @@
+name: Sync site history release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-hist.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch and unpack
+        run: |
+          for i in $(seq 1 8); do
+            if wget -q -O site.zip --timeout=40 --tries=2 'https://aka.doubaocdn.com/s/VsNwieWKyf' && [ -s site.zip ]; then echo GOT; break; fi
+            sleep 5
+          done
+          ls -l site.zip
+          unzip -o site.zip -d . > /dev/null
+          echo '--- after unpack ---'
+          ls -1
+
+      - name: Update source package entry
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path('resources/index.html')
+          s = p.read_text(encoding='utf-8')
+          new = "{cat:'source',ico:'WEB',name:'XS官网源码-2026.12.25 ZIP',badge:'官网',desc:'当前长期官网的完整静态源码，含首页、产品页、导航、总览和全部资源下载中心。',size:'0.32 MB',platform:'HTML / CSS / JavaScript',url:'https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/v1.0/XS-Website-Source-2026.12.25.zip',file:'XS官网源码-2026.12.25.zip',sha:'509CD365896D1F2D944BEA6F9F15B76518AF16C2C926FACAAAEB70A10CEC19D0'}"
+          s2 = re.sub(r"\{cat:'source',ico:'WEB'[^}]*\}", lambda m: new, s, count=1)
+          if s2 == s:
+              raise SystemExit('source entry not replaced')
+          p.write_text(s2, encoding='utf-8')
+          print('source entry ok')
+          PY
+          echo '--- history rows ---'
+          grep -c "cat:'history'" resources/index.html
+          grep -c '41 个文件' portal/index.html || true
+
+      - name: Commit and push
+        run: |
+          git config user.name 'xs-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add -A
+          git commit -m 'Add full history archive: 4.9.6-4.9.10, macro v1.4/v1.5, DeltaForce v1.0' || echo 'no changes'
+          git push
+
+      - name: Upload refreshed website source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp site.zip XS-Website-Source-2026.12.25.zip
+          gh release upload v1.0 XS-Website-Source-2026.12.25.zip --clobber -R xiaosa-dyd/xiaosa-dyd.github.io
+          echo UPLOADED
