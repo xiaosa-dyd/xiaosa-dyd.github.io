@@ -1,0 +1,68 @@
+name: Repair truncated history assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/hist-repair.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {u: 'https://aka.doubaocdn.com/s/7VTiWhin0w', n: 'XSMC-4.9.9-Portable.zip', s: '24760144'}
+          - {u: 'https://aka.doubaocdn.com/s/RQbMb3h4s1', n: 'XSMC-4.9.6-Single.exe', s: '24345077'}
+          - {u: 'https://aka.doubaocdn.com/s/x6InpBV2Nw', n: 'XSMC-4.9.8-Single.exe', s: '24354360'}
+          - {u: 'https://aka.doubaocdn.com/s/Vl7EnNXcHV', n: 'XS-MacroMouse-v1.4-Pack.zip', s: '38133813'}
+    steps:
+      - name: Redownload complete file
+        env:
+          U: ${{ matrix.u }}
+          N: ${{ matrix.n }}
+          T: ${{ matrix.s }}
+        run: |
+          rm -f "$N"
+          for i in $(seq 1 25); do
+            curl -sS -L -C - --retry 3 --retry-delay 5 --max-time 1200 -o "$N" "$U" || true
+            SZ=$(stat -c %s "$N" 2>/dev/null || echo 0)
+            echo "try $i size=$SZ target=$T"
+            if [ "$SZ" = "$T" ]; then echo COMPLETE; break; fi
+            if [ "$SZ" -gt "$T" ]; then echo "oversize, restart"; rm -f "$N"; fi
+            sleep 8
+          done
+          SZ=$(stat -c %s "$N" 2>/dev/null || echo 0)
+          test "$SZ" = "$T"
+
+      - name: Replace asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          N: ${{ matrix.n }}
+        run: |
+          gh release delete-asset v1.0 "$N" --yes -R xiaosa-dyd/xiaosa-dyd.github.io || true
+          gh release upload v1.0 "$N" --clobber -R xiaosa-dyd/xiaosa-dyd.github.io
+          echo "UP $N"
+
+  report:
+    needs: repair
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dump release asset list
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.0 --json assets -q '.assets[] | "\(.name)\t\(.size)"' -R xiaosa-dyd/xiaosa-dyd.github.io > RELEASE_ASSETS.txt
+          cat RELEASE_ASSETS.txt
+          git config user.name 'xs-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add RELEASE_ASSETS.txt
+          git commit -m 'Refresh release asset list' || echo 'no changes'
+          git push
