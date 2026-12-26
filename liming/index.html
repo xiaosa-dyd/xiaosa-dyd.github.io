@@ -193,6 +193,27 @@
   .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 11px; color: #96a0a8; }
   .keys b { color: #d8dee3; font-weight: 600; font-family: Consolas, monospace; }
 
+  .mbody .col.left {
+    max-height: calc(100vh - 150px); overflow-y: auto; scrollbar-width: thin;
+    padding-right: 8px;
+  }
+  .mbody .col.left::-webkit-scrollbar { width: 6px; }
+  .mbody .col.left::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); }
+  #startBtn { position: sticky; bottom: 0; }
+  .netin {
+    width: 100%; margin-bottom: 6px; padding: 7px 9px; font-size: 12px;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); color: #e6e9ec;
+  }
+  .netin:focus { outline: none; border-color: #e0a03c; }
+  .netrow { display: flex; gap: 6px; margin-bottom: 7px; }
+  .netbtn {
+    flex: 1; text-align: center; padding: 7px 0; font-size: 12px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03);
+  }
+  .netbtn:hover { border-color: #e0a03c; color: #f4e3c2; }
+  .netstat { font-size: 10.5px; color: #8b959e; line-height: 1.5; }
+  .netstat.on { color: #7fd6a0; }
+  .netstat.err { color: #e0705e; }
   .stash { display: flex; justify-content: space-between; font-size: 12px; color: #b9c2cb; }
   .stash span { font-family: Consolas, monospace; color: #e0a03c; }
 
@@ -450,7 +471,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel hidden" id="sidePanel">
         <div class="ptitle">阵营（拆弹模式）</div>
         <div class="sideopt">
           <div class="on" data-side="atk">进攻方</div>
@@ -458,10 +479,21 @@
         </div>
       </div>
 
+      <div class="panel" id="netPanel">
+        <div class="ptitle">在线联机</div>
+        <input id="netEmail" class="netin" placeholder="邮箱（作为你的昵称）" autocomplete="off" />
+        <input id="netRoom" class="netin" placeholder="房号 4-8 位，例如 FZ2026" autocomplete="off" />
+        <div class="netrow">
+          <div class="netbtn" id="netCreate">创建房间</div>
+          <div class="netbtn" id="netJoin">加入房间</div>
+        </div>
+        <div class="netstat" id="netStat">未联机 · 当前为单机游玩</div>
+      </div>
+
       <div class="panel">
         <div class="ptitle">仓库</div>
         <div class="stash">累计资金 <span id="stashMoney">0</span></div>
-        <div class="stash" style="margin-top:6px">战备值 <span id="stashGear">0</span></div>
+        <div class="stash" style="margin-top:6px" id="needRow">战备值 <span id="stashGear">0</span></div>
         <div class="stash" style="margin-top:6px">护甲 / 背包 <span id="stashGearName">—</span></div>
         <div class="stash" style="margin-top:6px">行动次数 <span id="stashRuns">0</span></div>
         <div class="stash" style="margin-top:6px">累计击杀 <span id="stashKills">0</span></div>
@@ -604,10 +636,12 @@
 
 <script src="three.min.js"></script>
 <div id="medpanel" class="medpanel hidden"><h3>使 用 药 品 · 1-4 选择</h3><div id="medlist"></div><div class="durab" style="margin-top:8px">按 5 或 ESC 关闭</div></div>
+<script src="mqtt.min.js"></script>
 <script src="data.js"></script>
 <script src="maps.js"></script>
 <script src="engine.js"></script>
 <script src="bots.js"></script>
+<script src="net.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

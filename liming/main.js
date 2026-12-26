@@ -18,6 +18,9 @@ const UI = {
   plBar: $('plantbar'), plFill: $('plantfill'), plLabel: $('plantlabel'),
   loading: $('loading'), xh: $('xh'), radar: $('radar'),
   inv: $('inv'), invBody: $('invBody'), lockHint: $('lockhint'), lootGrid: $('lootGrid'),
+  loot: $('loot'), lobtt: $('lootClose'),
+  shop: $('shop'), shopBody: $('shopBody'),
+  exFade: $('exFade'), exFadeSub: $('exFadeSub'),
   tut: $('tut'), tutList: $('tutList')
 };
 const xhCtx = UI.xh.getContext('2d');
@@ -382,7 +385,7 @@ function buildMapCards() {
     const d = document.createElement('div');
     d.className = 'mapcard' + (selected.map === m.id ? ' on' : '');
     d.dataset.map = m.id;
-    const lockTag = m.need ? '<div class="need" style="font-size:10px;color:' + (gearValue() >= m.need ? '#76ff9f' : '#e06a5c') + ';letter-spacing:1px">战备 $' + (m.need / 1000) + 'K</div>' : '';
+    const lockTag = (m.need && selected.mode === 'extract') ? '<div class="need" style="font-size:10px;color:' + (gearValue() >= m.need ? '#76ff9f' : '#e06a5c') + ';letter-spacing:1px">战备 $' + (m.need / 1000) + 'K</div>' : '';
     d.innerHTML = '<div class="size mono">' + m.size + '</div>' + lockTag +
       '<div class="art" style="background:' + artFor(m.id) + '"></div>' +
       '<div class="info"><h4>' + m.name + '</h4><small>' + m.sub + ' · ' + m.tag + '</small></div>';
@@ -390,6 +393,7 @@ function buildMapCards() {
       selected.map = m.id;
       buildMapCards();
       showMapDesc();
+      applyModeUI();
     };
     grid.appendChild(d);
   });
@@ -441,13 +445,79 @@ function showWeaponStat(w) {
     '<span style="color:#8b949d">' + w.desc + '</span>';
 }
 
+function setupNetUI() {
+  if (typeof Online === 'undefined') return;
+  const em = $('netEmail'), rm = $('netRoom'), st = $('netStat');
+  const join = $('netJoin'), create = $('netCreate');
+  if (!em || !st) return;
+  em.value = Online.email || '';
+
+  function paint() {
+    st.className = 'netstat' + (Online.status === 'on' ? ' on' : (Online.status === 'err' ? ' err' : ''));
+    if (Online.status === 'on') {
+      st.textContent = Online.msg + (Online.peers.size ? ' · 队友 ' + Online.peers.size + ' 人' : ' · 等待队友加入');
+      join.textContent = '退出房间';
+      create.style.opacity = '.5';
+    } else {
+      st.textContent = Online.msg || '未联机 · 当前为单机游玩';
+      join.textContent = '加入房间';
+      create.style.opacity = '';
+    }
+  }
+
+  em.oninput = function () { Online.setEmail(em.value); };
+
+  create.onclick = function () {
+    if (Online.status === 'on') return;
+    const code = ('FZ' + Math.random().toString(36).slice(2, 6)).toUpperCase();
+    rm.value = code;
+    connectRoom(code);
+  };
+
+  join.onclick = function () {
+    if (Online.status === 'on') { Online.publish('bye', {}); Online.leave(); paint(); return; }
+    const code = (rm.value || '').trim().toUpperCase();
+    if (!code) { toast('先填房号，或点「创建房间」', '#e0a03c'); return; }
+    connectRoom(code);
+  };
+
+  function connectRoom(code) {
+    if (!Online.email) Online.setEmail('player@local');
+    st.textContent = '正在连接服务器…';
+    Online.connect(code, function (ok) {
+      paint();
+      if (ok) toast('已进入房间 ' + code + ' · 把房号告诉朋友即可一起玩', '#76ff9f');
+    });
+  }
+
+  window.__paintNet = function () { paint(); };
+  setInterval(paint, 1200);
+  paint();
+}
+
+function applyModeUI() {
+  const isBomb = selected.mode === 'bomb';
+  const isExtract = selected.mode === 'extract';
+  $('sidePanel').classList.toggle('hidden', !isBomb);
+  $('needRow').style.display = isExtract ? '' : 'none';
+  const btn = $('startBtn');
+  btn.textContent = isBomb ? '开 始 对 局' : (selected.mode === 'tutorial' ? '开 始 训 练' : '开 始 行 动');
+  btn.classList.remove('disabled');
+  const meta = MAP_LIST.find(function (m) { return m.id === selected.map; });
+  if (isExtract && meta && meta.need && gearValue() < meta.need) {
+    btn.textContent = '战备不足 · 差 $' + (meta.need - gearValue()).toLocaleString();
+    btn.classList.add('disabled');
+  }
+}
+
 function buildMenu() {
   document.querySelectorAll('.modecard').forEach(function (c) {
     c.onclick = function () {
       document.querySelectorAll('.modecard').forEach(function (x) { x.classList.remove('on'); });
       c.classList.add('on');
       selected.mode = c.dataset.mode;
-      $('startBtn').textContent = selected.mode === 'tutorial' ? '开 始 训 练' : '开 始 行 动';
+      applyModeUI();
+      buildMapCards();
     };
   });
   document.querySelectorAll('.sideopt div').forEach(function (d) {
@@ -458,6 +528,9 @@ function buildMenu() {
     };
   });
   buildMapCards();
+  applyModeUI();
+  if (UI.lockHint) UI.lockHint.onclick = function () { requestLock(); };
+  setupNetUI();
   buildWeaponList();
   updateStashUI();
 
@@ -535,7 +608,7 @@ function hideAll() {
 
 function startGame() {
   const meta = MAP_LIST.find(function (m) { return m.id === selected.map; });
-  if (meta && meta.need && gearValue() < meta.need) {
+  if (selected.mode === 'extract' && meta && meta.need && gearValue() < meta.need) {
     toast('战备值不足：需要 $' + meta.need.toLocaleString() + '，当前 $' + gearValue().toLocaleString(), '#e06a5c');
     return;
   }
@@ -556,6 +629,11 @@ function startGame() {
       P.money = 0;
       spawnPlayer(sp.x, sp.z, sp.yaw, { primary: selected.primary, secondary: 'glock' });
       applyGear();
+      if (window.Online && Online.status === 'on') {
+        Online.mapId = selected.map;
+        Online.clearPeers();
+        Online.publish('join', { p: [sp.x, 1, sp.z], y: sp.yaw, hp: 100 });
+      }
       if (selected.mode === 'tutorial') Tutorial.start(mapDef);
       else Ext.start(mapDef);
     } else {
@@ -572,7 +650,7 @@ function startGame() {
     state = 'playing';
     inputEnabled = true;
     UI.loading.classList.add('hidden');
-    requestLock();
+    startLockWatch();
     if (!loopStarted) { loopStarted = true; loop(); }
   }, 60);
 }
@@ -611,6 +689,7 @@ function applyGear() {
 function backToMenu() {
   state = 'menu';
   inputEnabled = false;
+  if (window.Online && Online.status === 'on') { Online.publish('bye', {}); Online.clearPeers(); }
   if (document.pointerLockElement) document.exitPointerLock();
   Ext.stop();
   Bomb.stop();
@@ -621,6 +700,17 @@ function backToMenu() {
   UI.result.classList.add('hidden');
   UI.menu.classList.remove('hidden');
   updateStashUI();
+}
+
+let lockWatch = null;
+function startLockWatch() {
+  if (lockWatch) return;
+  lockWatch = setInterval(function () {
+    if (state !== 'playing') return;
+    const locked = !!document.pointerLockElement;
+    if (!locked && UI.lockHint) UI.lockHint.classList.remove('hidden');
+    if (locked && UI.lockHint) UI.lockHint.classList.add('hidden');
+  }, 400);
 }
 
 function openPause() {
@@ -1968,6 +2058,7 @@ function loop() {
   } else if (state === 'menu') {
     /* 大厅：缓慢环绕镜头 */
   }
+  if (window.Online) Online.tick(dt);
   renderer.render(scene, camera);
 }
 
@@ -1984,6 +2075,7 @@ window.addEventListener('beforeunload', function () { persist(); });
 function boot() {
   initEngine();
   installHooks();
+  if (typeof Online !== 'undefined') Online.init();
   buildMenu();
   /* 大厅背景：加载一张地图作为静态展示 */
   loadMap(buildMapById(selected.map));
@@ -2050,5 +2142,16 @@ window.__autoTest = function (mode, mapId) {
     if (window.__testFire) { P.trigger = true; setTimeout(function () { P.trigger = false; }, 300); }
   }, 1200);
 };
+
+if (QP && QP.get('net') === '1') {
+  setTimeout(function () {
+    try {
+      Online.setEmail('tester@fz'); Online.connect('TEST' + (100 + Math.floor(Math.random() * 800)), function (ok) {
+        console.log('[net] connect', ok, Online.status, Online.msg);
+      });
+      setTimeout(function () { console.log('[net] status', Online.status, Online.msg, 'peers', Online.peers.size); }, 6000);
+    } catch (e) { console.log('[net] err', e.message); }
+  }, 800);
+}
 
 setTimeout(boot, 30);

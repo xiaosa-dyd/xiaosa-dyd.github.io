@@ -689,6 +689,7 @@ function bindInput() {
 function requestLock() {
   if (!renderer) return;
   try {
+    renderer.domElement.focus();
     const p = renderer.domElement.requestPointerLock();
     if (p && p.catch) p.catch(function () { });
   } catch (e) { }
