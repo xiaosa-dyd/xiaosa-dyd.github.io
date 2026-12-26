@@ -200,7 +200,7 @@ tr.ny:hover td{background:#fff3c9}
       <tbody id="siteRows"></tbody>
     </table>
   </div>
-  <div class="table-foot"><span>短链全部由 v.gd 生成，点击后跳转到原官网；新年版名额与评论目前保存在浏览器本机。</span><span>手机端自动收起为三列，不用横向拖动。</span></div>
+  <div class="table-foot"><span>官方短链：v.gd/xsweb（总入口）· v.gd/xsdown（下载中心），由 v.gd 生成，点击跳转原官网；新年版名额与评论目前保存在浏览器本机。</span><span>手机端自动收起为三列，不用横向拖动。</span></div>
 
   <div class="download" id="download">
     <div class="dl-card">
@@ -234,13 +234,14 @@ tr.ny:hover td{background:#fff3c9}
 
 <script>
 var SITES=[
-  {cat:'首页',name:'XS 首页 · 所有入口',desc:'一站进全部产品：启动器、新年版、社区、控制终端、工具',url:'../portal/index.html',short:'../portal/index.html',state:'已发布'},
+  {cat:'首页',name:'XS 首页 · 所有入口',desc:'一站进全部产品：启动器、新年版、社区、控制终端、工具',url:'../portal/index.html',short:'',state:'已发布'},
   {cat:'新年版',name:'XS MC 新年版 V1.0',desc:'已提前发布：现在可下载；20 个编号、跨年弹窗、评论、烟花彩蛋',url:'../newyear/index.html',short:'../newyear/index.html',state:'已发布',ny:true},
-  {cat:'官网主页',name:'XS MC 启动器 · 官方下载',desc:'主下载入口、版本选择、新年版金色横幅',url:'../index.html',short:'../index.html',state:'已发布'},
+  {cat:'官网主页',name:'XS MC 启动器 · 官方下载',desc:'主下载入口、版本选择、新年版金色横幅',url:'../index.html',short:'https://v.gd/xsweb',state:'已发布'},
   {cat:'导航',name:'XS 全产品导航',desc:'集中列出启动器、服务终端、选服器、短链等全部产品',url:'../nav/index.html',short:'../nav/index.html',state:'已发布'},
   {cat:'导航',name:'XS 控制终端',desc:'报错投稿复核台：筛选、核实、一键打包',url:'../terminal/index.html',short:'../terminal/index.html',state:'已发布'},
     {cat:'下载',name:'XSMC 4.9.14 单文件版',desc:'免解压单文件 exe 下载页',url:'../single/index.html',short:'../single/index.html',state:'已发布'},
-  {cat:'工具',name:'XS 短链 1.0',desc:'短链生成、二维码、点击统计，含桌面版下载',url:'../links/index.html',short:'../links/index.html',state:'已发布'},
+  {cat:'下载',name:'XS 全部资源 · 下载中心',desc:'43 个文件：安装包、便携版、Win7、工具、模组、源码、历史版本',url:'https://xiaosa-dyd.github.io/resources/',short:'https://v.gd/xsdown',state:'已发布'},
+{cat:'工具',name:'XS 短链 1.0',desc:'短链生成、二维码、点击统计，含桌面版下载',url:'../links/index.html',short:'../links/index.html',state:'已发布'},
   {cat:'工具',name:'XS 服务终端（原制裁盒子）',desc:'版本、模组、服务器与制裁台管理',url:'https://xiaosa-dyd.github.io/resources/index.html',short:'',state:'已发布'},
   {cat:'工具',name:'XS 选服器',desc:'服务器库、批量导入、并发测速、一键写入客户端',url:'https://xiaosa-dyd.github.io/resources/index.html',short:'',state:'已发布'},
   {cat:'工具',name:'XS 宏鼠标 v1.6',desc:'MC 键鼠模拟与搭路宏引擎，含单文件版、模组、源码和说明',url:'../macro/index.html',short:'../macro/index.html',state:'已发布'},
