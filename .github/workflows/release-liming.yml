@@ -1,0 +1,29 @@
+name: Release liming setup 1.0.9
+on:
+  push:
+    paths: ['.github/workflows/release-liming.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download setup
+        run: |
+          rm -f setup.exe
+          for i in $(seq 1 20); do
+            if wget -q -O setup.exe --timeout=180 --tries=2 'https://aka.doubaocdn.com/s/AbIzsnoxx9' && [ -s setup.exe ]; then break; fi
+            sleep 8
+          done
+          ls -lh setup.exe
+          test -s setup.exe
+      - name: publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mv setup.exe AfterDawn-Setup-1.0.9.exe
+          gh release create v1.0.9 --title '黎明之下 v1.0.9 · 鼠标锁定修复版' \
+            --notes 'Windows 安装包（116MB）。双击安装，桌面生成快捷方式。# 修复- 网页/内嵌浏览器鼠标锁定失败的问题- 开火被 HUD 覆盖层吞掉点击的问题- 极短点击漏枪# 内容- 5 张地图（含拆弹专用图港湾仓库、2000×2000 安全区）- 4 种模式：搜打撤 / 新手训练 / 拆弹爆破 / 练习- 联机、语音、仓库、改枪、键位自定义' \
+            AfterDawn-Setup-1.0.9.exe || gh release upload v1.0.9 AfterDawn-Setup-1.0.9.exe --clobber
