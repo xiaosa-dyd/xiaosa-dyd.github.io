@@ -1,0 +1,32 @@
+name: Publish Delta toolbox app release
+on:
+  push:
+    paths:
+      - '.github/workflows/release-toolbox.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exe
+        run: |
+          set -e
+          for i in $(seq 1 10); do
+            if wget -q -O DeltaToolbox-v3.0.exe --timeout=60 --tries=2 'https://aka.doubaocdn.com/s/MkWEAN6eyJ' && [ -s DeltaToolbox-v3.0.exe ]; then echo GOT; break; fi
+            sleep 6
+          done
+          ls -l DeltaToolbox-v3.0.exe
+          python3 -c "import hashlib;print('SHA256', hashlib.sha256(open('DeltaToolbox-v3.0.exe','rb').read()).hexdigest().upper())"
+      - name: Create release and upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          REPO=xiaosa-dyd/xiaosa-dyd.github.io
+          gh release view toolbox-v3.0 -R $REPO >/dev/null 2>&1 || gh release create toolbox-v3.0 -R $REPO --title '三角洲行动工具盒 v3.0（Windows 免安装单文件）' --notes '三角洲行动工具盒 v3.0 精算版：今日密码门、套装精算、假账兑换、枪械库与改装码、特勤处制造、子弹倒卖。数据日期 2026-12-26，Win10/11 x64 免安装，双击即用。'
+          gh release upload toolbox-v3.0 DeltaToolbox-v3.0.exe --clobber -R $REPO
+          echo DONE
