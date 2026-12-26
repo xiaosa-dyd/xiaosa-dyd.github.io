@@ -1,0 +1,41 @@
+name: Sync delta toolbox site
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-delta.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sync-delta
+  cancel-in-progress: true
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and unpack toolbox
+        run: |
+          set -e
+          for i in $(seq 1 8); do
+            if wget -q -O tb.zip --timeout=40 --tries=2 'https://aka.doubaocdn.com/s/WLdw9YjXk1' && [ -s tb.zip ]; then echo GOT; break; fi
+            sleep 5
+          done
+          ls -l tb.zip
+          python3 - <<'PY'
+          import zipfile
+          z = zipfile.ZipFile('tb.zip')
+          print(len(z.namelist()), 'entries')
+          z.extractall('.')
+          PY
+          echo '--- files ---'
+          ls -l delta-toolbox
+          ls -l delta-toolbox/data
+      - name: Commit and push
+        run: |
+          git config user.name 'xs-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add -A delta-toolbox
+          git commit -m 'Deploy Delta Force toolbox v3.0 to GitHub Pages' || echo 'no changes'
+          git push
