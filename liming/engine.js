@@ -1,11 +1,11 @@
 'use strict';
 /* ============================================================
-   黎明之前 (BEFORE DAWN) —— 引擎层 v2
+   黎明之下 (BEFORE DAWN) —— 引擎层 v2
    PBR 材质 / 程序化贴图 / 实时阴影 / 高画质渲染
    玩家控制：蹲、趴、左右探头、开镜、腰射
    ============================================================ */
 
-let scene, camera, renderer, clock, sunLight, fillLight, interiorLight;
+let scene, camera, renderer, clock, sunLight, fillLight, interiorLight, indoorAmb;
 const world = { boxes: [], map: null, group: null, size: 0, water: null };
 const keys = Object.create(null);
 let pointerLocked = false;
@@ -21,7 +21,7 @@ const QP = (typeof location !== 'undefined' && location.search) ? new URLSearchP
 const LOW_Q = !!(QP && QP.get('q') === 'low');
 
 const Engine3 = {
-  settings: { sens: 1.0, volume: 0.55, fov: 80, quality: 'mid', res: '1080', shake: true }
+  settings: { sens: 1.0, volume: 0.55, fov: 80, quality: 'high', res: '1080', fsr: 'quality', shake: true }
 };
 
 /* ---------------- 玩家状态 ---------------- */
@@ -38,6 +38,7 @@ const P = {
   recoilP: 0, recoilY: 0, spreadKick: 0,
   bobT: 0, stepPhase: 0, dip: 0, dipV: 0, jumpT: 0, jumpBuffer: 0, coyote: 0.1, spacePrev: false,
   searchT: 0, searchCb: null,
+  skillCd: [0, 0, 0], sprintT: 0, adrenT: 0, meleeT: 0,
   kills: 0, shots: 0, hits: 0, headshots: 0,
   money: 0, meds: 1, carry: 0, roundKills: 0,
   shake: 0, hurtFlash: 0, invuln: 0,
@@ -56,36 +57,62 @@ function detectGPU() {
   } catch (e) { return ''; }
 }
 
+/* 画质档位：影子分辨率 / 渲染倍率上限 / 各向异性过滤 */
+const QUALITY = {
+  low: { shadow: 0, cap: 1.0, aniso: 1, label: '低' },
+  mid: { shadow: 1024, cap: 1.25, aniso: 4, label: '中' },
+  high: { shadow: 2048, cap: 1.7, aniso: 8, label: '高' },
+  ultra: { shadow: 4096, cap: 2.0, aniso: 16, label: '极高' }
+};
+
+/* 超分辨率（FSR 风格）：以低于屏幕的分辨率渲染，再由 GPU 放大 + 锐化，换帧数 */
+function fsrScale() {
+  const f = Engine3.settings.fsr || 'off';
+  return f === 'quality' ? 0.85 : (f === 'balanced' ? 0.72 : (f === 'performance' ? 0.58 : 1));
+}
+
 function setResolution(r) {
   Engine3.settings.res = r;
   applyRenderQuality(Engine3.settings.quality);
 }
 
+function setFsr(f) {
+  Engine3.settings.fsr = f;
+  applyRenderQuality(Engine3.settings.quality);
+}
+
 function applyRenderQuality(q) {
+  const cfg = QUALITY[q] || QUALITY.mid;
   Engine3.settings.quality = q;
   if (!renderer) return;
-  if (q === 'low') {
-    renderer.shadowMap.enabled = false;
-    renderer.setPixelRatio(1);
-  } else if (q === 'mid') {
-    renderer.shadowMap.enabled = true;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Engine3.settings.res === '4k' ? 2 : 1.25));
-    if (sunLight) {
-      sunLight.shadow.mapSize.set(1024, 1024);
-      if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
-    }
-  } else {
-    renderer.shadowMap.enabled = true;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Engine3.settings.res === '4k' ? 2 : 1.6));
-    if (sunLight) {
-      sunLight.shadow.mapSize.set(2048, 2048);
-      if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
-    }
+  const dpr = window.devicePixelRatio || 1;
+  const resCap = Engine3.settings.res === '4k' ? 2 : 1.25;
+  const pr = Math.min(dpr, Math.min(cfg.cap, resCap)) * fsrScale();
+  renderer.setPixelRatio(Math.max(0.5, pr));
+  renderer.shadowMap.enabled = cfg.shadow > 0;
+  renderer.shadowMap.type = cfg.shadow >= 2048 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  if (sunLight) {
+    const sm = cfg.shadow || 512;
+    sunLight.shadow.mapSize.set(sm, sm);
+    if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+    sunLight.castShadow = cfg.shadow > 0;
+  }
+  if ('toneMappingExposure' in renderer) renderer.toneMappingExposure = (q === 'ultra' || q === 'high') ? 1.0 : 0.94;
+  if (renderer.domElement) {
+    /* 低分辨率放大后用一点对比度/饱和补偿，边缘不至于糊成一片 */
+    const on = (Engine3.settings.fsr || 'off') !== 'off';
+    renderer.domElement.style.filter = on ? 'contrast(1.07) saturate(1.05)' : 'none';
   }
   renderer.setSize(window.innerWidth, window.innerHeight);
   if (scene) {
+    const aniso = Math.min(cfg.aniso, renderer.capabilities.getMaxAnisotropy());
     scene.traverse(function (o) {
-      if ((o.isMesh || o.isSprite || o.isLine) && o.material) o.material.needsUpdate = true;
+      const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : null;
+      if (mats) mats.forEach(function (m) {
+        if (!m) return;
+        if (m.map) { m.map.anisotropy = aniso; m.map.needsUpdate = true; }
+        m.needsUpdate = true;
+      });
     });
   }
 }
@@ -105,7 +132,7 @@ function initEngine() {
   holder.appendChild(renderer.domElement);
 
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.05, 1200);
+  camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.05, 4200);
   camera.rotation.order = 'YXZ';
   scene.add(camera);
 
@@ -137,6 +164,9 @@ function initEngine() {
 
   /* 环境补光，压掉纯阴影区的死黑 */
   scene.add(new THREE.AmbientLight(0xc4d2e0, 0.30));
+  /* 室内图专用补光（平时强度 0，进室内地图才点亮） */
+  indoorAmb = new THREE.AmbientLight(0xbcc9d6, 0);
+  scene.add(indoorAmb);
 
   /* 补光（无阴影） */
   fillLight = new THREE.DirectionalLight(0x9dc0e0, 0.12);
@@ -313,11 +343,15 @@ function loadMap(def) {
 
   const col = def.colors;
   scene.background = new THREE.Color(col.sky);
-  scene.fog = new THREE.Fog(col.fog, 95, col.fogFar || 240);
+  /* 室内图：雾更近、室外图按图幅放大 */
+  scene.fog = new THREE.Fog(col.fog, def.indoor ? 70 : 95, col.fogFar || 240);
   if (sunLight) sunLight.color.setHex(col.sun || 0xffeccd);
+  if (indoorAmb) indoorAmb.intensity = def.indoor ? 0.78 : 0;
+  if (sunLight) sunLight.intensity = def.indoor ? 0.16 : 0.95;
 
-  /* 天穹 */
-  const skyGeo = new THREE.SphereGeometry(700, 24, 16);
+  /* 天穹：半径随图幅放大，2000×2000 的图也不会穿帮 */
+  const skyR = Math.max(700, def.size * 1.25);
+  const skyGeo = new THREE.SphereGeometry(skyR, 24, 16);
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
@@ -344,7 +378,8 @@ function loadMap(def) {
   })();
   const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
   sunSprite.scale.set(70, 70, 1);
-  sunSprite.position.set(430, 330, 300);
+  const sunK = Math.max(1, def.size / 300);
+  sunSprite.position.set(430 * sunK, 330 * sunK, 300 * sunK);
   world.group.add(sunSprite);
 
   /* 地面（带贴图） */
@@ -371,45 +406,109 @@ function loadMap(def) {
     addCollider(def.water.x + 3, 0, 6, def.size * 2, 3);
   }
 
-  /* 静态物件 */
+  /* 静态物件：同材质合并成一个网格，1000 个方块只占十几条 drawcall */
   const useShadow = renderer.shadowMap.enabled;
-  def.blocks.forEach(function (b) {
-    let w = b.w, d = b.d;
-    const rot = b.rot || 0;
-    const swapped = Math.abs(Math.sin(rot)) > 0.7;
-    if (swapped) { const t = w; w = d; d = t; }
-
-    const geo = (b.kind === 'rock' ? GEO_ROCK.clone() : (b.round ? GEO_CYL.clone() : GEO_BOX.clone()));
-    /* 按物件实际尺寸重算 UV，贴图以 2.6m 为一格重复，避免被拉伸成一片塑料 */
-    if (!b.round && b.kind !== 'rock' && geo.attributes.uv) {
-      const uvA = geo.attributes.uv;
-      const T = 2.6;
-      const face = function (s, su, sv) {
-        for (let i = s; i < s + 4; i++) uvA.setXY(i, uvA.getX(i) * su, uvA.getY(i) * sv);
-      };
-      face(0, d / T, b.h / T);  face(4, d / T, b.h / T);
-      face(8, w / T, d / T);    face(12, w / T, d / T);
-      face(16, w / T, b.h / T); face(20, w / T, b.h / T);
-      uvA.needsUpdate = true;
-    }
-    const mesh = new THREE.Mesh(geo, getMat(b.color, b.kind));
-    mesh.scale.set(w, b.h, d);
-    mesh.position.set(b.x, b.y + b.h / 2, b.z);
-    if (rot) mesh.rotation.y = rot;
-    mesh.castShadow = useShadow && b.h > 0.4;
-    mesh.receiveShadow = useShadow;
-    world.group.add(mesh);
-
-    addCollider(b.x, b.z, w, d, b.h, b.y);
-  });
+  mergeBlocks(def, useShadow);
 
   world.buildings = def.buildings || [];
   buildInteriorLamps();
+  if (def.indoor) buildIndoorLights(def);
 
   /* 程序化道具散布：油桶 / 木箱 / 托盘 / 轮胎 / 碎石，撑起场景细节 */
   scatterProps(def);
 
   scene.add(world.group);
+}
+
+function mergeBlocks(def, useShadow) {
+  /* 静态方块按「颜色 + 材质 + 几何」分桶，每桶一个 InstancedMesh：
+     一张 2000×2000 的室内图 3000 个方块也只占十几条 drawcall，且不会因为几何合并出错 */
+  const buckets = new Map();
+  const mtx = new THREE.Matrix4();
+  const vPos = new THREE.Vector3(), vQuat = new THREE.Quaternion(), vScl = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+
+  def.blocks.forEach(function (b) {
+    let w = b.w, d = b.d;
+    const rot = b.rot || 0;
+    if (Math.abs(Math.sin(rot)) > 0.7) { const t = w; w = d; d = t; }
+    const geoType = b.round ? 'c' : (b.kind === 'rock' ? 'r' : 'b');
+    const key = b.color + '|' + (b.kind || 'wall') + '|' + geoType;
+    let g = buckets.get(key);
+    if (!g) { g = { color: b.color, kind: b.kind || 'wall', geoType: geoType, items: [] }; buckets.set(key, g); }
+    g.items.push({ x: b.x, y: b.y + b.h / 2, z: b.z, w: w, h: b.h, d: d, rot: rot });
+    addCollider(b.x, b.z, w, d, b.h, b.y);
+  });
+
+  buckets.forEach(function (g) {
+    const base = g.geoType === 'c' ? GEO_CYL : (g.geoType === 'r' ? GEO_ROCK : GEO_BOX);
+    const mat = getMat(g.color, g.kind);
+    const geo = base.clone();
+    const im = new THREE.InstancedMesh(geo, mat, g.items.length);
+    g.items.forEach(function (it, i) {
+      vPos.set(it.x, it.y, it.z);
+      vQuat.setFromAxisAngle(up, it.rot);
+      vScl.set(it.w, it.h, it.d);
+      mtx.compose(vPos, vQuat, vScl);
+      im.setMatrixAt(i, mtx);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    im.castShadow = useShadow;
+    im.receiveShadow = useShadow;
+    im.frustumCulled = false;
+    world.group.add(im);
+  });
+}
+
+/* 把一个 Group 里所有「标准材质」子网格烘焙成单网格（顶点色），drawcall 直接砍掉九成
+   用于物资箱 / 尸体盒这种实例很多的小模型 */
+let bakedMat = null;
+function bakeGroupMeshes(g) {
+  if (!bakedMat) bakedMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.18 });
+  const parts = [];
+  g.children.slice().forEach(function (o) {
+    if (o.isMesh && o.material && o.material.isMeshStandardMaterial) parts.push(o);
+  });
+  if (parts.length < 2) return g;
+  let total = 0;
+  const geos = [];
+  parts.forEach(function (p) {
+    let geo = p.geometry.clone();
+    if (geo.index) { const nd = geo.toNonIndexed(); geo.dispose(); geo = nd; }
+    p.updateMatrix();
+    geo.applyMatrix4(p.matrix);
+    const cnt = geo.attributes.position.count;
+    const col = new Float32Array(cnt * 3);
+    const c = p.material.color || new THREE.Color(0x888888);
+    for (let i = 0; i < cnt; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geos.push(geo);
+    total += cnt;
+    g.remove(p);
+  });
+  if (!geos.length) return g;
+  const posArr = new Float32Array(total * 3), nrmArr = new Float32Array(total * 3);
+  const uvArr = new Float32Array(total * 2), colArr = new Float32Array(total * 3);
+  let off = 0;
+  geos.forEach(function (geo) {
+    posArr.set(geo.attributes.position.array, off * 3);
+    nrmArr.set(geo.attributes.normal.array, off * 3);
+    if (geo.attributes.uv) uvArr.set(geo.attributes.uv.array, off * 2);
+    colArr.set(geo.attributes.color.array, off * 3);
+    off += geo.attributes.position.count;
+    geo.dispose();
+  });
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+  merged.setAttribute('normal', new THREE.BufferAttribute(nrmArr, 3));
+  merged.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+  merged.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+  merged.computeBoundingSphere();
+  const mesh = new THREE.Mesh(merged, bakedMat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  g.add(mesh);
+  return g;
 }
 
 function buildInteriorLamps() {
@@ -431,6 +530,42 @@ function buildInteriorLamps() {
       world.group.add(glow);
     }
   }
+}
+
+/* 室内大图（安全区）：顶灯阵列 + 少量真实点光，避免屋里一片死黑 */
+function buildIndoorLights(def) {
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0xfff1d4 });
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0xffe3ad, transparent: true, opacity: 0.10, depthWrite: false, side: THREE.DoubleSide });
+  const pts = [];
+  const span = def.size * 0.9;
+  const step = Math.max(200, Math.round(def.size / 6));
+  for (let x = -span / 2; x <= span / 2; x += step) {
+    for (let z = -span / 2; z <= span / 2; z += step) pts.push([x, z]);
+  }
+  /* 顶灯与地面光晕用 InstancedMesh，几十盏灯也只有 2 条 drawcall */
+  const lampGeo = new THREE.BoxGeometry(11, 0.6, 2.6);
+  const lamps = new THREE.InstancedMesh(lampGeo, lampMat, pts.length);
+  const glowGeo = new THREE.PlaneGeometry(30, 30);
+  const glows = new THREE.InstancedMesh(glowGeo, glowMat, pts.length);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qx = new THREE.Quaternion();
+  qx.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+  pts.forEach(function (p, i) {
+    m4.compose(new THREE.Vector3(p[0], 14.4, p[1]), q, new THREE.Vector3(1, 1, 1));
+    lamps.setMatrixAt(i, m4);
+    m4.compose(new THREE.Vector3(p[0], 14.0, p[1]), qx, new THREE.Vector3(1, 1, 1));
+    glows.setMatrixAt(i, m4);
+  });
+  lamps.instanceMatrix.needsUpdate = true;
+  glows.instanceMatrix.needsUpdate = true;
+  world.group.add(lamps);
+  /* 光晕叠层在集显上很吃填充率，室内只留顶灯本体 */
+  glows.visible = false;
+  const spots = [[-640, -640], [640, -640], [-640, 640], [640, 640], [0, 0], [0, -760], [0, 760]];
+  spots.forEach(function (p) {
+    const l = new THREE.PointLight(0xffe8c0, 0.85, Math.round(def.size * 0.45), 2);
+    l.position.set(p[0], 11.5, p[1]);
+    world.group.add(l);
+  });
 }
 
 function hashSeed(s) {
@@ -484,7 +619,7 @@ function scatterProps(def) {
     return m;
   }
 
-  const total = 130;
+  const total = def.size > 1500 ? 90 : (def.size > 500 ? 210 : 130);
   let placed = 0;
   for (let attempt = 0; attempt < total * 6 && placed < total; attempt++) {
     const x = (R() - 0.5) * (world.size - 12);
@@ -634,9 +769,31 @@ function moveWithCollision(pos, dx, dz, radius, headY) {
 /* ============================================================
    输入
    ============================================================ */
+/* ---------------- 战术技能（X / C / V） ---------------- */
+const SKILL_DEF = [
+  { key: 'x', label: '战术冲刺', cd: 22, desc: '4 秒内移速 +60%' },
+  { key: 'c', label: '肾上腺素', cd: 30, desc: '回血 30，6 秒内射速 +18%' },
+  { key: 'v', label: '应急修补', cd: 40, desc: '修复护甲 +45' }
+];
+
+function useSkill(i) {
+  if (!P.alive || !inputEnabled) return false;
+  const d = SKILL_DEF[i];
+  if (!d) return false;
+  if ((P.skillCd[i] || 0) > 0) { AudioSys.dry(); return false; }
+  P.skillCd[i] = d.cd;
+  if (i === 0) P.sprintT = 4;
+  if (i === 1) { P.adrenT = 6; P.hp = Math.min(100, P.hp + 30); }
+  if (i === 2) { P.armor = Math.min(P.armorMax || 100, (P.armor || 0) + 45); }
+  AudioSys.click();
+  if (hooks.onSkill) hooks.onSkill(i, d);
+  return true;
+}
+
 function bindInput() {
   window.addEventListener('keydown', function (e) {
-    const k = e.key.toLowerCase();
+    const raw = e.key.toLowerCase();
+    const k = (window.KB && KB.toLogical) ? KB.toLogical(raw) : raw;
     if ([' ', 'tab'].indexOf(k) >= 0) e.preventDefault();
     if (keys[k]) { /* 连发键不重复触发 */ }
     keys[k] = true;
@@ -648,51 +805,143 @@ function bindInput() {
     if (k === 'z' && inputEnabled) toggleProne();
     if (hooks.onKey) hooks.onKey(k, e);
   });
-  window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+  window.addEventListener('keyup', function (e) {
+    const raw = e.key.toLowerCase();
+    keys[(window.KB && KB.toLogical) ? KB.toLogical(raw) : raw] = false;
+  });
 
   const cv = renderer.domElement;
-  cv.addEventListener('mousedown', function (e) {
-    if (!pointerLocked) { requestLock(); return; }
-    if (e.button === 0) { keys['mouse0'] = true; P.trigger = true; }
+  /* 开火绑在 window 上：HUD 的手部/准星 canvas 覆盖层也不会吞掉点击 */
+  function uiHit(t) {
+    return !!(t && t.closest && t.closest('button,#inv,#meds,#loot,#keys,#pause,#shop,#wh,.obox,.medpanel'));
+  }
+  window.addEventListener('mousedown', function (e) {
+    if (uiHit(e.target)) return;
+    if (!pointerLocked && !P.freeLook) { requestLock(true); return; }
+    if (e.button === 0) {
+      keys['mouse0'] = true; P.trigger = true;
+      /* 按下立刻打一枪：极短点击（自动化/触控板）不会因为跨帧漏掉；射速节流在 tryFire 里 */
+      const d0 = curDef();
+      if (d0 && inputEnabled) {
+        if (!d0.auto) { if (!P.semiLatch) { tryFire(); P.semiLatch = true; } }
+        else tryFire();
+      }
+    }
     if (e.button === 2) { P.adsWant = 1; }
   });
   window.addEventListener('mouseup', function (e) {
     if (e.button === 0) { keys['mouse0'] = false; P.trigger = false; }
     if (e.button === 2) { P.adsWant = 0; }
   });
-  cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  cv.addEventListener('wheel', function (e) {
-    if (!pointerLocked || !inputEnabled) return;
+  window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  window.addEventListener('wheel', function (e) {
+    if (!pointerLocked && !P.freeLook) return;
+    if (!inputEnabled || uiHit(e.target)) return;
     e.preventDefault();
     if (hooks.onWheel) hooks.onWheel(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
   document.addEventListener('mousemove', function (e) {
-    if (!pointerLocked || !inputEnabled) return;
+    if (!inputEnabled) return;
+    /* 鼠标锁不上时（内嵌浏览器 / 策略拦截）退化为“指针在窗口里移动也能转身” */
+    if (!pointerLocked && !P.freeLook) return;
     const zoomFactor = 1 / (1 + (curDef() ? (curDef().zoom - 1) * P.ads : 0));
-    const s = 0.0021 * (Engine3.settings.sens || 1) * zoomFactor;
+    const s = 0.0021 * (Engine3.settings.sens || 1) * zoomFactor * (pointerLocked ? 1 : 0.85);
     P.yaw -= e.movementX * s;
     P.pitch -= e.movementY * s;
     P.pitch = clamp(P.pitch, -1.45, 1.45);
     if (P.yaw > Math.PI) P.yaw -= Math.PI * 2;
     if (P.yaw < -Math.PI) P.yaw += Math.PI * 2;
   });
-  document.addEventListener('pointerlockchange', function () {
-    pointerLocked = (document.pointerLockElement === renderer.domElement);
-    if (pointerLocked) { if (hooks.onLock) hooks.onLock(); }
-    else { P.trigger = false; if (hooks.onUnlock) hooks.onUnlock(); }
+  document.addEventListener('pointerlockchange', function (e) {
+    /* 任何元素拿到锁定都算成功（canvas / body / 外壳容器） */
+    pointerLocked = !!(document.pointerLockElement || document.mozPointerLockElement);
+    if (pointerLocked) { lockFails = 0; if (hooks.onLock) hooks.onLock(); }
+    else {
+      lastUnlockT = performance.now();
+      P.trigger = false;
+      document.body.classList.remove('locked');
+      if (hooks.onUnlock) hooks.onUnlock();
+    }
   });
-  document.addEventListener('pointerlockerror', function () {
-    if (hooks.onLockFail) hooks.onLockFail();
-  });
+  document.addEventListener('pointerlockerror', function () { noteLockFail(); });
+  /* 部分浏览器回退到 moz 事件 */
+  document.addEventListener('mozpointerlockerror', function () { noteLockFail(); });
 }
 
-function requestLock() {
+/* 一次失败只记一次：promise reject 与 error 事件经常同时来 */
+let lastFailT = 0;
+function noteLockFail(err) {
+  const now = performance.now();
+  if (now - lastFailT < 450) return;
+  lastFailT = now;
+  lockFails++;
+  /* 连续两次锁不上：当前环境（内嵌浏览器 / 策略）不允许锁定鼠标，切免锁定瞄准 */
+  if (lockFails >= 2 && !P.freeLook) {
+    P.freeLook = true;
+    document.body.classList.add('nolock');
+  }
+  if (hooks.onLockFail) hooks.onLockFail(lockFails, err);
+}
+
+let lastUnlockT = 0, lockFails = 0, lockPending = 0;
+
+function lockElement() {
+  /* 优先 canvas；canvas 被覆盖层挡住/策略限制时退回 body */
+  return renderer && renderer.domElement ? renderer.domElement : document.body;
+}
+
+function requestLock(retry) {
   if (!renderer) return;
+  if (lockPending && performance.now() - lockPending < 900) return;   /* 防止重复请求互相打断 */
+  lockPending = performance.now();
+  const el = lockElement();
+  if (!el || !el.requestPointerLock) {
+    noteLockFail();
+    return;
+  }
+  /* Chrome 退出锁定后有约 1.2 秒冷却，这段时间内请求必然失败 */
+  const wait = 1250 - (performance.now() - lastUnlockT);
+  if (wait > 0 && !retry) {
+    const el2 = el;
+    setTimeout(function () { if (!document.pointerLockElement) requestLock(true); }, Math.min(wait + 60, 1300));
+    return;
+  }
+  try { el.focus && el.focus(); } catch (e) { }
+  let p = null;
   try {
-    renderer.domElement.focus();
-    const p = renderer.domElement.requestPointerLock();
-    if (p && p.catch) p.catch(function () { });
-  } catch (e) { }
+    /* 关掉系统加速：大部分浏览器会回退，但支持时手感更线性 */
+    p = el.requestPointerLock({ unadjustedMovement: false });
+  } catch (e) {
+    try { p = el.requestPointerLock(); } catch (e2) { p = null; }
+  }
+  if (p && p.then) {
+    p.then(function () {
+      pointerLocked = true;
+      if (hooks.onLock) hooks.onLock();
+    }).catch(function (err) {
+      /* 已经被锁上就不算失败 */
+      if (document.pointerLockElement) return;
+      /* body 再试一次（某些外壳只允许顶层元素锁定） */
+      if (el !== document.body) {
+        try {
+          const p2 = document.body.requestPointerLock();
+          if (p2 && p2.catch) p2.catch(function (e2) { noteLockFail(e2); });
+          return;
+        } catch (e) { }
+      }
+      noteLockFail(err);
+    });
+  } else if (!document.pointerLockElement) {
+    /* 老浏览器没有 Promise，靠 pointerlockerror 事件兜底 */
+    setTimeout(function () {
+      if (!document.pointerLockElement) noteLockFail();
+    }, 400);
+  }
+}
+
+/* 供外部/自检使用 */
+if (typeof window !== 'undefined') {
+  window.__ptr = { lock: function () { requestLock(true); }, state: function () { return !!document.pointerLockElement; } };
 }
 
 function toggleProne() {
@@ -717,6 +966,7 @@ function spawnPlayer(x, z, yaw, loadout) {
   P.recoilP = 0; P.recoilY = 0; P.spreadKick = 0;
   P.slots = []; P.slot = 0; P.switchT = 0;
   P.shake = 0; P.hurtFlash = 0; P.invuln = 0;
+  P.skillCd = [0, 0, 0]; P.sprintT = 0; P.adrenT = 0; P.meleeT = 0;
   P.meds = 1; P.hasBomb = false; P.carry = 0;
   P.eyeNow = 1.62;
   if (loadout) {
@@ -778,19 +1028,21 @@ function finishReload() {
   const give = Math.min(need, w.reserve);
   w.ammo += give;
   w.reserve -= give;
+  if (P.infAmmo) w.reserve = Math.max(w.reserve, w.def.reserve);
 }
 
 function currentSpread() {
   const def = curDef();
   if (!def || def.cls === 'MELEE') return 0;
   const adsF = P.ads;
-  let base = lerp(def.spread, def.ads, adsF);
+  /* 子弹别再乱飞：腰射收紧，开镜几乎贴准星 */
+  let base = lerp(def.spread * 0.68, def.ads * 0.72, adsF);
   const speed = Math.sqrt(P.vel.x * P.vel.x + P.vel.z * P.vel.z);
-  base += speed * 0.26 * (1 - adsF * 0.5);
-  if (!P.grounded) base += 2.4;
-  if (P.crouch) base *= 0.78;
-  if (P.prone) base *= 0.55;
-  base += Math.abs(P.lean) * 0.7;
+  base += speed * 0.15 * (1 - adsF * 0.6);
+  if (!P.grounded) base += 1.6;
+  if (P.crouch) base *= 0.72;
+  if (P.prone) base *= 0.5;
+  base += Math.abs(P.lean) * 0.6;
   base += P.spreadKick;
   return base;
 }
@@ -811,7 +1063,7 @@ function tryFire() {
   if (def.cls === 'MELEE') { meleeAttack(); P.fireCd = 0.55; return; }
   if (w.ammo <= 0) { AudioSys.dry(); P.fireCd = 0.22; tryReload(); return; }
 
-  P.fireCd = 60 / def.rpm;
+  P.fireCd = (60 / def.rpm) / (P.adrenT > 0 ? 1.18 : 1);
   w.ammo--;
   P.shots++;
 
@@ -831,7 +1083,7 @@ function tryFire() {
       const up = new THREE.Vector3().crossVectors(right, dir).normalize();
       dir.addScaledVector(right, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r).normalize();
     }
-    const res = traceShot(origin, dir, 320);
+    const res = traceShot(origin, dir, 460);
     const end = origin.clone().addScaledVector(dir, res.dist);
     spawnTracer(muzzleWorldPos(), end, def.cls === 'SR' ? 0xaad4ff : 0xffc46a, def.cls === 'SR' ? 1.6 : 1.1);
     if (res.bot) {
@@ -840,7 +1092,7 @@ function tryFire() {
       res.bot.takeDamage(dmg, res.part, origin, true);
       spawnBlood(end);
       if (res.part === 'head' && res.bot.hp <= 0) P.headshots++;
-    } else if (res.dist < 319) {
+    } else if (res.dist < 459) {
       spawnImpact(end, res.normal);
     }
   }
@@ -849,7 +1101,8 @@ function tryFire() {
   const kick = def.recoil * (1 - P.ads * 0.4) * (P.prone ? 0.6 : (P.crouch ? 0.85 : 1));
   P.recoilP += kick * 0.55 + Math.random() * 0.12;
   P.recoilY += (Math.random() - 0.5) * kick * 0.4;
-  P.spreadKick = Math.min(P.spreadKick + kick * 0.55, 6.5);
+  P.settleT = 0.1;                      /* 刚开完枪，先别急着回正 */
+  P.spreadKick = Math.min(P.spreadKick + kick * 0.40, 4.2);
   P.shake = Math.min(P.shake + kick * 0.02, 0.16);
 
   AudioSys.shot(def);
@@ -871,6 +1124,7 @@ function meleeAttack() {
     AudioSys.hit();
   }
   AudioSys.melee();
+  P.meleeT = 0.34;
   if (hooks.onShot) hooks.onShot(MELEE);
 }
 
@@ -922,6 +1176,9 @@ function updatePlayer(dt) {
   const wSpeed = def ? def.speed : 1;
   let speed = 4.9 * wSpeed;
   if (P.sprinting) speed *= 1.45;
+  if (P.sprintT > 0) { P.sprintT -= dt; speed *= 1.6; }
+  if (P.adrenT > 0) P.adrenT -= dt;
+  for (let si = 0; si < 3; si++) if (P.skillCd[si] > 0) P.skillCd[si] = Math.max(0, P.skillCd[si] - dt);
   if (P.rigSlots >= 8 && def && def.cls !== 'MELEE') speed *= 1.03;
   if (P.stimT > 0) { P.stimT -= dt; speed *= 1.18; }
   if (P.crouch) speed *= 0.5;
@@ -979,6 +1236,14 @@ function updatePlayer(dt) {
   P.dipV += (-P.dip * 130 - P.dipV * 15) * dt;
   P.dip = clamp(P.dip + P.dipV * dt, -0.3, 0.14);
 
+  /* 键盘转身兜底：鼠标锁不上（内嵌浏览器/被策略拦截）时也能玩 */
+  if (inputEnabled && !pointerLocked) {
+    const turn = (keys['arrowright'] ? 1 : 0) - (keys['arrowleft'] ? 1 : 0);
+    const tilt = (keys['arrowup'] ? 1 : 0) - (keys['arrowdown'] ? 1 : 0);
+    if (turn) P.yaw -= turn * dt * 2.4;
+    if (tilt) P.pitch = clamp(P.pitch + tilt * dt * 1.6, -1.45, 1.45);
+  }
+
   /* 探头 */
   P.leanTarget = clamp((keys['e'] ? 1 : 0) - (keys['q'] ? 1 : 0), -1, 1);
   P.lean = lerp(P.lean, P.leanTarget * (P.prone ? 0.35 : 1), Math.min(1, dt * 10));
@@ -995,8 +1260,13 @@ function updatePlayer(dt) {
   P.eyeNow = lerp(P.eyeNow, targetEye, Math.min(1, dt * 14));
 
   P.ads = lerp(P.ads, P.adsWant ? 1 : 0, Math.min(1, dt * 12));
-  P.recoilP = lerp(P.recoilP, 0, Math.min(1, dt * 7));
-  P.recoilY = lerp(P.recoilY, 0, Math.min(1, dt * 7));
+  /* 后坐回正：刚打完的 0.1 秒先按住不动（枪口停一下），再平滑回正，避免“抽搐式”弹回 */
+  P.settleT = Math.max(0, (P.settleT || 0) - dt);
+  const rec = P.settleT > 0 ? 1.2 : 5.4;
+  P.recoilP = lerp(P.recoilP, 0, Math.min(1, dt * rec));
+  P.recoilY = lerp(P.recoilY, 0, Math.min(1, dt * (P.settleT > 0 ? 1.4 : 6.2)));
+  if (P.recoilP > 9) P.recoilP = 9;
+  if (P.recoilP < -2) P.recoilP = -2;
   P.shake = Math.max(0, P.shake - dt * 1.6);
 
   if (P.trigger && inputEnabled) {
@@ -1229,9 +1499,21 @@ function buildViewModel() {
   }
   const cls = def.cls;
   if (cls === 'MELEE') {
-    bx(0.035, 0.035, 0.42, 0.02, -0.03, -0.28, accent);
-    bx(0.05, 0.07, 0.16, 0.02, -0.03, -0.08, darker);
-    muzzleLocal.set(0.02, -0.03, -0.5);
+    /* 战术刀：刀身 + 血槽 + 刀尖斜切 + 护手 + 缠绳刀柄 + 尾锤 */
+    const steel = new THREE.MeshStandardMaterial({ color: 0x9fa8b0, roughness: 0.28, metalness: 0.86 });
+    const edge = new THREE.MeshStandardMaterial({ color: 0xd7e2ea, roughness: 0.12, metalness: 0.95 });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x14171a, roughness: 0.92, metalness: 0.05 });
+    const wrap = new THREE.MeshStandardMaterial({ color: 0x2a2f26, roughness: 0.95 });
+    bx(0.048, 0.014, 0.40, 0.015, -0.022, -0.36, steel);          /* 刀身 */
+    bx(0.012, 0.010, 0.37, 0.038, -0.020, -0.355, edge);           /* 刃口高光 */
+    bx(0.036, 0.004, 0.30, 0.015, -0.010, -0.34, edge);            /* 血槽 */
+    const tip = bx(0.048, 0.014, 0.10, 0.015, -0.020, -0.60, steel); /* 刀尖 */
+    tip.rotation.y = 0.0; tip.scale.x *= 0.55;
+    bx(0.12, 0.018, 0.035, 0.015, -0.024, -0.165, rubber);         /* 护手 */
+    bx(0.042, 0.052, 0.17, 0.015, -0.030, -0.075, rubber);         /* 刀柄 */
+    for (let i = 0; i < 4; i++) bx(0.048, 0.056, 0.012, 0.015, -0.030, -0.145 + i * 0.032, wrap);
+    bx(0.05, 0.05, 0.03, 0.015, -0.032, 0.018, steel);             /* 尾锤 */
+    muzzleLocal.set(0.015, -0.02, -0.62);
   } else if (cls === 'PISTOL') {
     bx(0.07, 0.09, 0.32, 0, 0, -0.24);
     bx(0.06, 0.16, 0.09, 0, -0.11, -0.10, darker);
@@ -1272,9 +1554,11 @@ function buildViewModel() {
     bx(0.05, 0.05, 0.17, 0, 0.082, -0.30, accent);
     muzzleLocal.set(0, 0.014, -len - 0.54);
   }
-  /* 第一人称手臂：作战服袖子 + 战术手套，让画面里有「人」 */
-  const sleeve = new THREE.MeshBasicMaterial({ color: 0x2b3226 });
-  const glove = new THREE.MeshBasicMaterial({ color: 0x15181a });
+  /* 第一人称手臂：作战服袖子 + 战术手套（带指节、腕带，受光才有立体感） */
+  const sleeve = new THREE.MeshBasicMaterial({ color: 0x1d231a });
+  const cuff = new THREE.MeshBasicMaterial({ color: 0x14180f });
+  const glove = new THREE.MeshBasicMaterial({ color: 0x101315 });
+  const gloveHi = new THREE.MeshBasicMaterial({ color: 0x1c2226 });
   function rbox(w, h, d, x, y, z, rx, m) {
     const mesh = new THREE.Mesh(GEO_BOX, m || dark);
     mesh.scale.set(w, h, d);
@@ -1284,7 +1568,7 @@ function buildViewModel() {
     return mesh;
   }
   /* 圆柱前臂：从画面下方连到两只手（避免出现断开的方板） */
-  const armGeo = new THREE.CylinderGeometry(0.5, 0.62, 1, 8, 1);
+  const armGeo = new THREE.CylinderGeometry(0.5, 0.62, 1, 10, 1);
   function limb(a, b, r, m) {
     const from = new THREE.Vector3(a[0], a[1], a[2]);
     const to = new THREE.Vector3(b[0], b[1], b[2]);
@@ -1294,20 +1578,33 @@ function buildViewModel() {
     mesh.scale.set(r * 2, len, r * 2);
     mesh.position.copy(from).addScaledVector(dir, 0.5);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-    if (!window.__NO_ARMS) vm.add(mesh);
+    /* 前臂圆柱容易在近距离糊成一根亮管子，这里只保留手套（见 rbox），手臂不画 */
     return mesh;
   }
-  /* 右手：握把 */
-  limb([0.024, -0.150, -0.160], [0.150, -0.380, 0.020], 0.036, sleeve);
-  limb([0.150, -0.380, 0.020], [0.300, -0.760, 0.330], 0.030, sleeve);
-  rbox(0.074, 0.100, 0.112, 0.020, -0.134, -0.190, 0.12, glove);
-  rbox(0.060, 0.048, 0.058, 0.006, -0.100, -0.236, 0, glove);
-  rbox(0.086, 0.026, 0.034, 0.018, -0.108, -0.176, 0, sleeve);
-  /* 左手：护木 */
-  limb([-0.014, -0.116, -0.470], [-0.175, -0.380, -0.170], 0.034, sleeve);
-  limb([-0.175, -0.380, -0.170], [-0.320, -0.740, 0.090], 0.028, sleeve);
-  rbox(0.072, 0.074, 0.122, -0.004, -0.106, -0.502, 0.10, glove);
-  rbox(0.084, 0.024, 0.032, -0.002, -0.082, -0.488, 0, sleeve);
+  if (cls === 'MELEE') {
+    /* 反握刀柄：右手握拳包住刀柄，前臂从右下伸入 */
+    limb([0.016, -0.048, -0.078], [0.135, -0.300, 0.060], 0.036, sleeve);
+    limb([0.135, -0.300, 0.060], [0.300, -0.700, 0.300], 0.030, sleeve);
+    rbox(0.078, 0.105, 0.115, 0.014, -0.052, -0.076, 0.10, glove);
+    rbox(0.084, 0.030, 0.040, 0.014, -0.020, -0.088, 0, gloveHi);   /* 指节 */
+    rbox(0.086, 0.026, 0.036, 0.014, -0.062, -0.150, 0, sleeve);    /* 腕带 */
+    rbox(0.030, 0.048, 0.070, 0.048, -0.070, -0.120, 0.25, gloveHi); /* 拇指 */
+    rbox(0.024, 0.030, 0.028, 0.070, -0.038, -0.120, 0, glove);
+  } else {
+    /* 右手：握把 */
+    limb([0.024, -0.150, -0.160], [0.150, -0.380, 0.020], 0.036, sleeve);
+    limb([0.150, -0.380, 0.020], [0.300, -0.760, 0.330], 0.030, sleeve);
+    rbox(0.074, 0.100, 0.112, 0.020, -0.134, -0.190, 0.12, glove);
+    rbox(0.060, 0.048, 0.058, 0.006, -0.100, -0.236, 0, glove);
+    rbox(0.062, 0.020, 0.100, 0.020, -0.086, -0.196, 0.12, gloveHi);  /* 指节护片 */
+    rbox(0.086, 0.026, 0.034, 0.018, -0.108, -0.176, 0, sleeve);      /* 腕带 */
+    /* 左手：护木 */
+    limb([-0.014, -0.116, -0.470], [-0.175, -0.380, -0.170], 0.034, sleeve);
+    limb([-0.175, -0.380, -0.170], [-0.320, -0.740, 0.090], 0.028, sleeve);
+    rbox(0.072, 0.074, 0.122, -0.004, -0.106, -0.502, 0.10, glove);
+    rbox(0.058, 0.020, 0.100, -0.004, -0.070, -0.502, 0.10, gloveHi);
+    rbox(0.084, 0.024, 0.032, -0.002, -0.082, -0.488, 0, sleeve);
+  }
 
   const flashMat = new THREE.MeshBasicMaterial({
     color: 0xffdd88, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
@@ -1317,8 +1614,14 @@ function buildViewModel() {
   vmFlash.rotation.y = Math.PI / 2;
   vm.add(vmFlash);
 
-  vm.scale.setScalar(0.345);
-  vm.position.set(0.15, -0.132, -0.36);
+  if (cls === 'MELEE') {
+    vm.scale.setScalar(0.40);
+    vm.position.set(0.18, -0.16, -0.34);
+  } else {
+    vm.scale.setScalar(0.30);
+    vm.position.set(0.175, -0.155, -0.44);
+  }
+  vm.rotation.y = -0.02;
   camera.add(vm);
   vmKick = 0;
   buildBodyModel();
@@ -1387,8 +1690,8 @@ function updateViewModel(dt) {
   if (!vm) return;
   const def = curDef();
   const isMelee = def && def.cls === 'MELEE';
-  const hipPos = new THREE.Vector3(0.13, -0.12, -0.38);
-  const adsPos = isMelee ? new THREE.Vector3(0.08, -0.1, -0.34) : new THREE.Vector3(0, -0.075, -0.30);
+  const hipPos = isMelee ? new THREE.Vector3(0.18, -0.16, -0.34) : new THREE.Vector3(0.175, -0.155, -0.44);
+  const adsPos = isMelee ? new THREE.Vector3(0.10, -0.11, -0.30) : new THREE.Vector3(0, -0.085, -0.34);
   const target = hipPos.clone().lerp(adsPos, P.ads);
   if (P.sprinting) target.y -= 0.07;
   if (P.prone) target.y -= 0.02;
@@ -1416,6 +1719,17 @@ function updateViewModel(dt) {
   vm.rotation.z = lerp(vm.rotation.z, P.lean * 0.1 + (P.prone ? 0.06 : 0), dt * 8);
   vm.rotation.x = lerp(vm.rotation.x, vmKick * 0.14 - reloadOff * 0.8, dt * 14);
   vm.rotation.y = lerp(vm.rotation.y, bob2 * 0.3, dt * 10);
+
+  /* 小刀挥砍：斜劈 + 前刺，不再只是「贴图不动」 */
+  if (P.meleeT > 0) {
+    P.meleeT -= dt;
+    const k = Math.max(0, Math.min(1, P.meleeT / 0.34));
+    const sw = Math.sin((1 - k) * Math.PI);
+    vm.rotation.z -= sw * 0.85;
+    vm.rotation.x -= sw * 0.45;
+    vm.position.x -= sw * 0.14;
+    vm.position.z -= sw * 0.12;
+  }
 
   if (vmFlash && vmFlash.material.opacity > 0) {
     vmFlash.material.opacity = Math.max(0, vmFlash.material.opacity - dt * 18);

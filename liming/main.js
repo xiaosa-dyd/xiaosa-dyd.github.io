@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   黎明之前 (BEFORE DAWN) —— 主逻辑
+   黎明之下 (BEFORE DAWN) —— 主逻辑
    大厅 / 搜打撤模式 / 拆弹爆破模式 / HUD / 雷达
    ============================================================ */
 
@@ -173,6 +173,18 @@ const Shop = {
           btn.textContent = selected.primary === w.id ? '已选择' : '选择';
           if (selected.primary === w.id) btn.className = 'on';
           btn.onclick = function () { selected.primary = w.id; self.render(); buildWeaponList(); };
+          row.appendChild(btn);
+          /* 已拥有的枪也能再买一把，直接进仓库（可以卖钱或换着用） */
+          const btn2 = document.createElement('button');
+          btn2.textContent = '再买 $' + Math.round(w.price * 0.8).toLocaleString();
+          btn2.style.marginLeft = '6px';
+          btn2.onclick = function () {
+            if (!spend(Math.round(w.price * 0.8))) return;
+            WH.add('weapon', w.id, true);
+            toast('已存入仓库：' + w.cn, '#76ff9f');
+            self.render();
+          };
+          row.appendChild(btn2);
         } else {
           btn.textContent = '购买';
           btn.onclick = function () {
@@ -183,8 +195,8 @@ const Shop = {
             toast('已购买 ' + w.cn, '#76ff9f');
             self.render();
           };
+          row.appendChild(btn);
         }
-        row.appendChild(btn);
         body.appendChild(row);
       });
     } else if (this.tab === 'med') {
@@ -210,6 +222,8 @@ const Shop = {
       });
     } else if (this.tab === 'armor' || this.tab === 'pack' || this.tab === 'helm' || this.tab === 'rig') {
       const key = this.tab === 'armor' ? 'armorTier' : (this.tab === 'pack' ? 'pack' : (this.tab === 'helm' ? 'helm' : 'rig'));
+      const table = { armor: ARMORS, pack: PACKS, helm: HELMETS, rig: RIGS };
+      const list = table[this.tab] || [];
       list.forEach(function (it) {
         const cur = (save[key] || 0) === it.id;
         const row = document.createElement('div');
@@ -221,11 +235,20 @@ const Shop = {
         if (cur) btn.className = 'own';
         btn.onclick = function () {
           if (cur) return;
-          if ((save[key] || 0) > it.id) { save[key] = it.id; persist(); self.render(); return; }
+          if ((save[key] || 0) > it.id) {
+            /* 换回便宜的旧件：把贵的塞进仓库，别白买 */
+            const old = save[key] || 0;
+            save[key] = it.id;
+            if (old > 0) WH.add(self.tab, old, true);
+            persist(); self.render(); updateStashUI(); return;
+          }
           if (!spend(it.price)) return;
+          const old = save[key] || 0;
+          if (old > 0 && old !== it.id) WH.add(self.tab, old, true);
           save[key] = it.id;
           persist();
-          toast('已装备 ' + it.name, '#76ff9f');
+          toast('已装备 ' + it.name + '（旧件已进仓库）', '#76ff9f');
+          updateStashUI();
           self.render();
         };
         row.appendChild(btn);
@@ -299,25 +322,145 @@ function addFeed(killer, victim, byPlayer) {
 let hitMarkerT = 0;
 function flashHitMarker() { hitMarkerT = 0.14; }
 
+/* ============================================================
+   开场剧情 CG：用引擎实拍的镜头飞行 + 字幕
+   ============================================================ */
+const STORY = [
+  { t: 0.0, text: '2071 年，最后一场战争把天空烧成了铁锈色。' },
+  { t: 5.0, text: '西特工程场的塔吊下，还散落着上一批「清道夫」留下的行囊。' },
+  { t: 10.5, text: '你在一座半塌的仓房里醒过来，腕上的终端只剩两行字：' },
+  { t: 15.0, text: '「带走能带走的。活着走出去。」' },
+  { t: 20.0, text: '工厂那边的战备区还亮着灯，冻港的雪已经下到第三个月。' },
+  { t: 25.5, text: '三轮车、狙击镜、止痛针——所有东西都得自己去抢。' },
+  { t: 30.0, text: '天亮之前，别让任何人看清你的脸。' }
+];
+
+const CG = {
+  on: false, t: 0, dur: 36, idx: -1, look: null,
+  play: function () {
+    AudioSys.resume();
+    this.on = true; this.t = 0; this.idx = -1;
+    state = 'cg';
+    inputEnabled = false;
+    hideAll();
+    UI.hud.classList.add('hidden');
+    UI.menu.classList.add('hidden');
+    $('cg').classList.remove('hidden');
+    $('cgTitle').style.opacity = 0;
+    $('cgText').style.opacity = 0;
+    document.body.classList.remove('locked');
+    if (document.exitPointerLock) { try { document.exitPointerLock(); } catch (e) { } }
+    if (!window.__loopStarted) { window.__loopStarted = true; loop(); }
+  },
+  /* 镜头路径：按地图尺寸缩放，任何图都能飞 */
+  path: function (k) {
+    const s = (world.size || 300) / 300;
+    const shots = [
+      { p: [-120 * s, 46 * s, 120 * s], l: [10 * s, 6, -10 * s] },
+      { p: [-60 * s, 22 * s, 66 * s], l: [-20 * s, 3, 20 * s] },
+      { p: [-10 * s, 9 * s, 30 * s], l: [20 * s, 2, -20 * s] },
+      { p: [40 * s, 16 * s, -30 * s], l: [10 * s, 4, -70 * s] },
+      { p: [90 * s, 40 * s, -80 * s], l: [-10 * s, 4, -20 * s] },
+      { p: [60 * s, 70 * s, 80 * s], l: [0, 0, 0] }
+    ];
+    const seg = (shots.length - 1) * k;
+    const i = Math.min(shots.length - 2, Math.floor(seg));
+    const f = seg - i;
+    const a = shots[i], b = shots[i + 1];
+    const e = f * f * (3 - 2 * f);
+    return {
+      p: [a.p[0] + (b.p[0] - a.p[0]) * e, a.p[1] + (b.p[1] - a.p[1]) * e, a.p[2] + (b.p[2] - a.p[2]) * e],
+      l: [a.l[0] + (b.l[0] - a.l[0]) * e, a.l[1] + (b.l[1] - a.l[1]) * e, a.l[2] + (b.l[2] - a.l[2]) * e]
+    };
+  },
+  tick: function (dt) {
+    if (!this.on) return;
+    this.t += dt;
+    const k = Math.min(1, this.t / this.dur);
+    const cam = this.path(k);
+    camera.position.set(cam.p[0] + Math.sin(this.t * 0.35) * 1.2, cam.p[1], cam.p[2]);
+    if (!this.look) this.look = new THREE.Vector3();
+    this.look.set(cam.l[0], cam.l[1], cam.l[2]);
+    camera.lookAt(this.look);
+
+    /* 标题 0~4 秒 */
+    $('cgTitle').style.opacity = (this.t > 0.6 && this.t < 4.4) ? 1 : 0;
+
+    /* 字幕 */
+    let cur = -1;
+    for (let i = 0; i < STORY.length; i++) if (this.t >= STORY[i].t) cur = i;
+    const next = cur + 1 < STORY.length ? STORY[cur + 1].t : this.dur;
+    const el = $('cgText');
+    if (cur >= 0 && this.t < next - 0.4) {
+      if (this.idx !== cur) { this.idx = cur; el.textContent = STORY[cur].text; }
+      el.style.opacity = 1;
+    } else {
+      el.style.opacity = 0;
+    }
+
+    if (this.t >= this.dur) this.end();
+  },
+  end: function () {
+    this.on = false;
+    $('cg').classList.add('hidden');
+    $('cgText').style.opacity = 0;
+    $('cgTitle').style.opacity = 0;
+    save.cgSeen = true;
+    persist();
+    /* 回大厅 */
+    state = 'menu';
+    UI.menu.classList.remove('hidden');
+    camera.position.set(0, 26, 70);
+    camera.lookAt(0, 0, 0);
+  }
+};
+window.CG = CG;
+
 /* ---------------- 引擎钩子 ---------------- */
 function installHooks() {
   hooks.onKill = function (bot, from, byPlayer) {
-    if (byPlayer && bot.team === 1) {
+    const enemyName = bot.team === 2 ? '雇佣兵' : '匪徒';
+    if (byPlayer && bot.team !== 0) {
       P.kills++;
       P.roundKills = (P.roundKills || 0) + 1;
-      addFeed('你', '匪徒', true);
-    } else if (bot.team === 1) {
-      addFeed('友军', '匪徒', false);
+      addFeed('你', enemyName, true);
+    } else if (bot.team !== 0) {
+      /* AI 之间互相击杀（雇佣兵打匪徒 / 匪徒打雇佣兵）也会进击杀栏 */
+      addFeed(from && from.bot ? (from.bot.team === 2 ? '雇佣兵' : '匪徒') : '友军', enemyName, false);
     } else {
       addFeed('匪徒', '友军', false);
     }
-    if (selected.mode === 'bomb' && byPlayer && bot.team === 1) {
+    if (selected.mode === 'bomb' && byPlayer && bot.team !== 0) {
       P.money = Math.min(16000, P.money + 300);
     }
+    /* 搜打撤 / 练习：被打死的人先倒地，1.2 秒后化成可搜索的背包 */
+    if ((selected.mode === 'extract' || selected.mode === 'practice') && bot.team !== 0) {
+      bot.deadT = 1.2;
+      setTimeout(function () {
+        if (selected.mode !== 'extract' && selected.mode !== 'practice') return;
+        if (Ext.done) return;
+        dropBotCorpse(bot);
+      }, 1250);
+    }
+  };
+  /* 联机真人队友阵亡：同样留下遗物背包 */
+  hooks.onPeerDown = function (p) {
+    if (selected.mode !== 'extract' && selected.mode !== 'practice') return;
+    if (Ext.done) return;
+    const cx = p.mesh ? p.mesh.position.x : P.pos.x;
+    const cz = p.mesh ? p.mesh.position.z : P.pos.z;
+    dropPeerCorpse({ name: p.name, x: cx, z: cz });
+    toast((p.name || '队友') + ' 倒下了 · 他的遗物可以搜', '#e0705e');
   };
   hooks.onDeath = function () {
     if (state !== 'playing') return;
     if (selected.mode === 'extract') Ext.finish(false, '你被击倒了');
+    else if (selected.mode === 'practice') {
+      setTimeout(function () {
+        if (selected.mode !== 'practice' || state !== 'playing') return;
+        Ext.respawn();
+      }, 1200);
+    }
     else if (selected.mode === 'tutorial') {
       setTimeout(function () {
         if (!Tutorial.on) return;
@@ -343,6 +486,13 @@ function installHooks() {
       if (k === 'b') {
         if (selected.mode === 'bomb') { if (state === 'buying') closeBuy(); else openBuy(); }
         else if (selected.mode === 'tutorial') { if (Shop.open) Shop.hide(); else Shop.show(); }
+        else if (selected.mode === 'practice') openPracticeShop();
+      }
+      if (k === 'g' && selected.mode === 'practice') Ext.spawnDrill(3);
+      if (k === 'x' || k === 'c' || k === 'v') {
+        const idx = k === 'x' ? 0 : (k === 'c' ? 1 : 2);
+        if (useSkill(idx)) toast(SKILL_DEF[idx].label + ' · ' + SKILL_DEF[idx].desc, '#7fb8ff');
+        return;
       }
       if (k === 'escape') openPause();
     } else if (state === 'paused') {
@@ -372,8 +522,11 @@ function installHooks() {
       if (P.slots[idx]) { switchSlot(idx); return; }
     }
   };
-  hooks.onLockFail = function () {
+  hooks.onLockFail = function (n) {
     if (UI.lockHint && state === 'playing') UI.lockHint.classList.remove('hidden');
+    if (n === 2) {
+      toast('这套浏览器不允许锁定鼠标 → 已切到免锁定瞄准：直接移动鼠标转身，← → ↑ ↓ 辅助；想要标准手感请按 F11 全屏，或点右上角用系统浏览器打开后重进', '#e0a03c', 7000);
+    }
   };
 }
 
@@ -381,7 +534,13 @@ function installHooks() {
 function buildMapCards() {
   const grid = $('mapGrid');
   grid.innerHTML = '';
+  /* 每张图可以限定模式：拆弹专用图只在拆弹模式出现 */
+  const avail = MAP_LIST.filter(function (m) { return !m.only || m.only === selected.mode; });
+  if (!avail.some(function (m) { return m.id === selected.map; })) {
+    selected.map = avail.length ? avail[0].id : 'rust';
+  }
   MAP_LIST.forEach(function (m) {
+    if (m.only && m.only !== selected.mode) return;
     const d = document.createElement('div');
     d.className = 'mapcard' + (selected.map === m.id ? ' on' : '');
     d.dataset.map = m.id;
@@ -501,7 +660,9 @@ function applyModeUI() {
   $('sidePanel').classList.toggle('hidden', !isBomb);
   $('needRow').style.display = isExtract ? '' : 'none';
   const btn = $('startBtn');
-  btn.textContent = isBomb ? '开 始 对 局' : (selected.mode === 'tutorial' ? '开 始 训 练' : '开 始 行 动');
+  btn.textContent = isBomb ? '开 始 对 局'
+    : (selected.mode === 'tutorial' ? '开 始 训 练'
+      : (selected.mode === 'practice' ? '开 始 练 习' : '开 始 行 动'));
   btn.classList.remove('disabled');
   const meta = MAP_LIST.find(function (m) { return m.id === selected.map; });
   if (isExtract && meta && meta.need && gearValue() < meta.need) {
@@ -529,12 +690,45 @@ function buildMenu() {
   });
   buildMapCards();
   applyModeUI();
-  if (UI.lockHint) UI.lockHint.onclick = function () { requestLock(); };
+  if (UI.lockHint) UI.lockHint.onclick = function (e) { e.stopPropagation(); requestLock(true); };
+  /* 兜底：游戏进行中点在画面任意位置都能锁鼠标（HUD 覆盖层不会吞掉点击） */
+  window.addEventListener('mousedown', function (e) {
+    if (state !== 'playing' || !inputEnabled) return;
+    if (document.pointerLockElement) return;
+    if (e.target && e.target.closest && e.target.closest('button,#inv,#meds,#loot,#keys,#pause,#shop,#wh,.obox')) return;
+    requestLock(true);
+  }, true);
   setupNetUI();
   buildWeaponList();
   updateStashUI();
 
   $('startBtn').onclick = startGame;
+  $('shopBtn').onclick = function () { Shop.show(); };
+  const cgb = $('cgBtn');
+  if (cgb) cgb.onclick = function () { CG.play(); };
+  /* 仓库入口与按钮 */
+  const wb = $('warehouseBtn');
+  if (wb) wb.onclick = function () { WH.show(); };
+  if ($('whClose')) $('whClose').onclick = function () { WH.hide(); };
+  if ($('whSort')) $('whSort').onclick = function () {
+    save.wh = (save.wh || []).slice().sort(function (a, b) {
+      if (a.t !== b.t) return a.t < b.t ? -1 : 1;
+      return b.id - a.id;
+    });
+    persist(); WH.render(); toast('仓库已整理', '#76ff9f');
+  };
+  if ($('whExpand')) $('whExpand').onclick = function () { WH.expand(); };
+  if ($('stashItems')) $('stashItems').textContent = (save.wh || []).length;
+  $('shopClose').onclick = function () {
+    Shop.hide();
+    if (selected.mode === 'practice' && state === 'buying') { state = 'playing'; inputEnabled = true; requestLock(); }
+  };
+  document.querySelectorAll('#shop .shoptabs span').forEach(function (s) {
+    s.onclick = function () {
+      Shop.tab = s.dataset.tab;
+      Shop.show();
+    };
+  });
   $('resumeBtn').onclick = resumeGame;
   $('restartBtn').onclick = function () { hideAll(); startGame(); };
   $('quitBtn').onclick = backToMenu;
@@ -543,14 +737,25 @@ function buildMenu() {
   $('invClose').onclick = function () { Inv.hide(); };
 
   /* 画质切换（本次运行有效，避免低配机器崩溃） */
-  document.querySelectorAll('.qbtns span').forEach(function (b) {
+  document.querySelectorAll('.qbtns span[data-q]').forEach(function (b) {
     b.onclick = function () {
-      document.querySelectorAll('.qbtns span').forEach(function (x) { x.classList.remove('on'); });
+      document.querySelectorAll('.qbtns span[data-q]').forEach(function (x) { x.classList.remove('on'); });
       b.classList.add('on');
       applyRenderQuality(b.dataset.q);
-      toast('画质已切换：' + ({ high: '高', mid: '中', low: '低' }[b.dataset.q]));
+      toast('画质已切换：' + ({ ultra: '极高', high: '高', mid: '中', low: '低' }[b.dataset.q]));
     };
     if (b.dataset.q === Engine3.settings.quality) b.classList.add('on');
+  });
+
+  /* 超分辨率（FSR 风格）档位 */
+  document.querySelectorAll('.qbtns span[data-f]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.qbtns span[data-f]').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      setFsr(b.dataset.f);
+      toast('超分已切换：' + ({ off: '关闭（原生渲染）', quality: '质量（0.85×）', balanced: '平衡（0.72×）', performance: '性能（0.58×）' }[b.dataset.f]));
+    };
+    if (b.dataset.f === (Engine3.settings.fsr || 'off')) b.classList.add('on');
   });
 
   /* 分辨率切换 */
@@ -594,8 +799,292 @@ function updateStashUI() {
   if (g) g.textContent = '$' + gearValue().toLocaleString();
   const gn = $('stashGearName');
   if (gn) gn.textContent = (ARMORS[save.armorTier || 0] || ARMORS[0]).name + ' / ' + (PACKS[save.pack || 0] || PACKS[0]).name;
+  const si = $('stashItems');
+  if (si) si.textContent = (save.wh || []).length;
 }
 
+/* ============================================================
+   仓库：三角洲风格的格子库存
+   —— 装备中的东西不占格子；多出来的东西可以换装、卖掉、丢掉
+   ============================================================ */
+const WH_KEY = { armor: 'armorTier', helm: 'helm', rig: 'rig', pack: 'pack' };
+
+const WH = {
+  open: false, selUid: null, cols: 10,
+
+  info: function (t, id) {
+    if (t === 'armor') {
+      const a = ARMORS[id]; return a && id > 0 ? { name: a.name, note: a.note || ('护甲值 +' + (a.armor || 0)), w: 3, h: 2, price: a.price, kind: '护甲' } : null;
+    }
+    if (t === 'helm') {
+      const a = HELMETS[id]; return a && id > 0 ? { name: a.name, note: a.note || ('防护 +' + (a.prot || 0)), w: 2, h: 2, price: a.price, kind: '头盔' } : null;
+    }
+    if (t === 'rig') {
+      const a = RIGS[id]; return a && id > 0 ? { name: a.name, note: a.note || ('胸挂 ' + a.slots + ' 格'), w: 3, h: 2, price: a.price, kind: '胸挂' } : null;
+    }
+    if (t === 'pack') {
+      const a = PACKS[id]; return a && id > 0 ? { name: a.name, note: a.note || ('容量 $' + a.cap), w: 3, h: 3, price: a.price, kind: '背包' } : null;
+    }
+    if (t === 'weapon') {
+      const w = WEAPON_BY_ID[id]; return w ? { name: w.cn, note: w.desc, w: 4, h: 2, price: w.price, kind: '枪械' } : null;
+    }
+    return null;
+  },
+
+  init: function () {
+    if (!Array.isArray(save.wh)) save.wh = [];
+    if (!save.whRows) save.whRows = 6;
+    /* 第一次进仓库送两件起手装备，别一进去空空如也 */
+    if (!save.whSeeded) {
+      save.whSeeded = true;
+      if (!save.wh.length) {
+        save.wh.push({ u: 'seed1', t: 'pack', id: 1 });
+        save.wh.push({ u: 'seed2', t: 'helm', id: 1 });
+      }
+      persist();
+    }
+  },
+
+  /* 往仓库里塞一件（商店买重复装备 / 拆下来的旧装备都走这里） */
+  add: function (t, id, quiet) {
+    if (!this.info(t, id)) return;
+    this.init();
+    save.wh.push({ u: 'u' + (Date.now().toString(36)) + Math.floor(Math.random() * 1e4).toString(36), t: t, id: id });
+    persist();
+    if (!quiet) toast('已存入仓库：' + this.info(t, id).name, '#76ff9f');
+    updateStashUI();
+  },
+
+  /* 首次适配排布 */
+  layout: function () {
+    this.init();
+    const rows = save.whRows, cols = this.cols;
+    const used = [];
+    for (let i = 0; i < rows * cols; i++) used.push(false);
+    const placed = [];
+    const self = this;
+    save.wh.forEach(function (it) {
+      const d = self.info(it.t, it.id);
+      if (!d) return;
+      let px = -1, py = -1;
+      for (let y = 0; y <= rows - d.h && px < 0; y++) {
+        for (let x = 0; x <= cols - d.w; x++) {
+          let ok = true;
+          for (let dy = 0; dy < d.h && ok; dy++) for (let dx = 0; dx < d.w; dx++) {
+            if (used[(y + dy) * cols + (x + dx)]) { ok = false; break; }
+          }
+          if (ok) { px = x; py = y; break; }
+        }
+      }
+      if (px < 0) { px = 0; py = 0; }
+      for (let dy = 0; dy < d.h; dy++) for (let dx = 0; dx < d.w; dx++) {
+        const idx = (py + dy) * cols + (px + dx);
+        if (idx < used.length) used[idx] = true;
+      }
+      placed.push({ it: it, d: d, x: px, y: py });
+    });
+    /* 库存溢出（扩容前塞满）时，多出来的直接卖掉换钱，不让它消失 */
+    return placed;
+  },
+
+  show: function () {
+    this.open = true;
+    this.init();
+    this.render();
+    $('warehouse').classList.remove('hidden');
+  },
+  hide: function () {
+    this.open = false;
+    $('warehouse').classList.add('hidden');
+    updateStashUI();
+  },
+
+  render: function () {
+    this.init();
+    const rows = save.whRows, cols = this.cols;
+    $('whMoney').textContent = '$' + money().toLocaleString();
+    $('whGear').textContent = gearValue().toLocaleString();
+    $('whCap').textContent = rows * cols;
+    let total = 0;
+    (save.wh || []).forEach(function (it) {
+      const d = WH.info(it.t, it.id); if (d) total += d.price || 0;
+    });
+    $('whValue').textContent = '$' + Math.round(total).toLocaleString();
+
+    const grid = $('whGrid');
+    grid.innerHTML = '';
+    grid.style.gridTemplateRows = 'repeat(' + rows + ', 54px)';
+    for (let i = 0; i < rows * cols; i++) {
+      const c = document.createElement('div');
+      c.className = 'whcell';
+      grid.appendChild(c);
+    }
+    const self = this;
+    this.layout().forEach(function (p) {
+      const el = document.createElement('div');
+      el.className = 'whitem t-' + p.it.t + (self.selUid === p.it.u ? ' on' : '');
+      el.style.gridColumn = (p.x + 1) + ' / span ' + p.d.w;
+      el.style.gridRow = (p.y + 1) + ' / span ' + p.d.h;
+      el.innerHTML = '<div class="in">' + p.d.name + '</div><div class="ip">' + p.d.kind + ' · $' + Math.round(p.d.price || 0).toLocaleString() + '</div>';
+      el.onclick = function () { self.selUid = p.it.u; self.render(); };
+      grid.appendChild(el);
+    });
+
+    /* 右侧已装备栏 */
+    const slots = [
+      { k: '主武器', v: (WEAPON_BY_ID[selected.primary] || { cn: '—' }).cn },
+      { k: '头盔', v: (HELMETS[save.helm || 0] || HELMETS[0]).name },
+      { k: '护甲', v: (ARMORS[save.armorTier || 0] || ARMORS[0]).name },
+      { k: '胸挂', v: (RIGS[save.rig || 0] || RIGS[0]).name },
+      { k: '背包', v: (PACKS[save.pack || 0] || PACKS[0]).name },
+      { k: '药品', v: '急救包 ×' + ((save.stash && save.stash.medkit) || 0) }
+    ];
+    const slotBox = $('whSlots');
+    slotBox.innerHTML = '';
+    slots.forEach(function (s) {
+      const d = document.createElement('div');
+      d.className = 'whslot';
+      d.innerHTML = '<span class="sk">' + s.k + '</span><span class="sv">' + s.v + '</span>';
+      slotBox.appendChild(d);
+    });
+
+    /* 详情 */
+    const det = $('whDetail');
+    let sel = null;
+    for (let i = 0; i < (save.wh || []).length; i++) if (save.wh[i].u === this.selUid) sel = save.wh[i];
+    if (!sel) {
+      det.innerHTML = '<div class="whempty">点左侧格子里的物品查看详情</div>';
+      return;
+    }
+    const d = this.info(sel.t, sel.id);
+    if (!d) { det.innerHTML = '<div class="whempty">数据缺失</div>'; return; }
+    det.innerHTML = '<h4>' + d.name + '</h4><div class="note">' + (d.kind || '') + ' · ' + d.w + '×' + d.h + ' 格<br>' + (d.note || '') + '</div>' +
+      '<div class="price">市值 $' + Math.round(d.price || 0).toLocaleString() + ' · 出售得 $' + Math.round((d.price || 0) * 0.55).toLocaleString() + '</div>';
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    const be = document.createElement('button');
+    be.textContent = sel.t === 'weapon' ? '装备使用' : '换 上';
+    be.onclick = function () { self.equip(sel); };
+    const bs = document.createElement('button');
+    bs.className = 'sell';
+    bs.textContent = '出 售';
+    bs.onclick = function () { self.sell(sel); };
+    const bd = document.createElement('button');
+    bd.className = 'drop';
+    bd.textContent = '丢 弃';
+    bd.onclick = function () { self.drop(sel); };
+    acts.appendChild(be); acts.appendChild(bs); acts.appendChild(bd);
+    det.appendChild(acts);
+  },
+
+  remove: function (sel) {
+    const i = (save.wh || []).findIndex(function (x) { return x.u === sel.u; });
+    if (i >= 0) save.wh.splice(i, 1);
+    if (this.selUid === sel.u) this.selUid = null;
+  },
+
+  equip: function (sel) {
+    const d = this.info(sel.t, sel.id);
+    if (!d) return;
+    if (sel.t === 'weapon') {
+      save.owned = save.owned || [];
+      if (save.owned.indexOf(sel.id) < 0) save.owned.push(sel.id);
+      selected.primary = sel.id;
+      buildWeaponList();
+    } else {
+      const key = WH_KEY[sel.t];
+      const old = save[key] || 0;
+      if (old === sel.id) { toast('已经装着了', '#e0a03c'); return; }
+      save[key] = sel.id;
+      this.remove(sel);
+      if (old > 0) this.add(sel.t, old, true);   /* 拆下来的旧件回仓库 */
+      persist();
+      toast('已换上 ' + d.name, '#76ff9f');
+      updateStashUI();
+      this.render();
+      return;
+    }
+    this.remove(sel);
+    persist();
+    toast('已装备 ' + d.name, '#76ff9f');
+    updateStashUI();
+    this.render();
+  },
+
+  sell: function (sel) {
+    const d = this.info(sel.t, sel.id);
+    if (!d) return;
+    const gain = Math.round((d.price || 0) * 0.55);
+    save.money = (save.money || 0) + gain;
+    this.remove(sel);
+    persist();
+    toast('出售 ' + d.name + ' 获得 $' + gain.toLocaleString(), '#e0a03c');
+    updateStashUI();
+    this.render();
+  },
+
+  drop: function (sel) {
+    const d = this.info(sel.t, sel.id);
+    this.remove(sel);
+    persist();
+    toast('已丢弃 ' + (d ? d.name : '物品'), '#e06a5c');
+    updateStashUI();
+    this.render();
+  },
+
+  expand: function () {
+    const cost = 25000;
+    if ((save.whRows || 6) >= 12) { toast('仓库已扩到最大', '#e0a03c'); return; }
+    if (!spend(cost)) return;
+    save.whRows = (save.whRows || 6) + 2;
+    persist();
+    toast('仓库扩容至 ' + save.whRows * this.cols + ' 格', '#76ff9f');
+    this.render();
+  }
+};
+window.WH = WH;
+
+/* 练习模式里随时开商店（改枪 / 换武器），关掉后回到战斗 */
+function openPracticeShop() {
+  if (Shop.open) {
+    Shop.hide();
+    if (state === 'buying') { state = 'playing'; inputEnabled = true; requestLock(); }
+    return;
+  }
+  document.body.classList.remove('locked');
+  if (document.pointerLockElement) document.exitPointerLock();
+  inputEnabled = false;
+  state = 'buying';
+  Shop.show();
+}
+
+/* 联机进对局：
+   - 已经手动进了私人房（房号不是 PUB 开头）→ 保留私人房，只广播加入
+   - 否则自动进该地图的公共房（默认联机）
+   房里没别人也无所谓，空位由 AI 补齐 */
+function onlineJoinMatch(sp) {
+  Online.mapId = selected.map;
+  Online.clearPeers();
+  const pub = Online.publicRoomFor(selected.map);
+  const inPrivate = Online.status === 'on' && Online.room && Online.room.indexOf('PUB') !== 0;
+  const here = Online.status === 'on' && Online.room === pub;
+  if (inPrivate) {
+    Online.publish('join', { p: [sp.x, 1, sp.z], y: sp.yaw, hp: 100, private: true });
+    if (window.__netToast !== false) toast('私人房间 · ' + Online.room + '（只和你朋友一起玩）', '#76ff9f');
+    return;
+  }
+  if (here) {
+    Online.publish('join', { p: [sp.x, 1, sp.z], y: sp.yaw, hp: 100 });
+    return;
+  }
+  Online.autoJoin(selected.map, function (ok) {
+    Online.publish('join', { p: [sp.x, 1, sp.z], y: sp.yaw, hp: 100 });
+    if (ok && window.__netToast !== false) {
+      toast('已进入联机 · ' + Online.room +
+        (Online.peers.size ? ' · 队友 ' + Online.peers.size + ' 人' : ' · 没匹配到人，空位由 AI 补齐'), '#76ff9f');
+    }
+  });
+}
 /* ---------------- 开局 / 收尾 ---------------- */
 function hideAll() {
   UI.menu.classList.add('hidden');
@@ -613,6 +1102,8 @@ function startGame() {
     return;
   }
   AudioSys.resume();
+  P.practice = false;
+  P.infAmmo = false;
   hideAll();
   UI.loading.classList.remove('hidden');
   requestLock();          /* 必须在点击手势内调用，确保鼠标被锁定 */
@@ -623,17 +1114,19 @@ function startGame() {
     Bots.init();
     botRaycastFn = function (o, dir, maxDist) { return Bots.raycast(o, dir, maxDist); };
 
-    if (selected.mode === 'extract' || selected.mode === 'tutorial') {
+    if (selected.mode === 'extract' || selected.mode === 'tutorial' || selected.mode === 'practice') {
       const sp = mapDef.spawn;
       P.carry = 0;
       P.money = 0;
+      P.practice = selected.mode === 'practice';
+      P.infAmmo = selected.mode === 'practice';
       spawnPlayer(sp.x, sp.z, sp.yaw, { primary: selected.primary, secondary: 'glock' });
       applyGear();
-      if (window.Online && Online.status === 'on') {
-        Online.mapId = selected.map;
-        Online.clearPeers();
-        Online.publish('join', { p: [sp.x, 1, sp.z], y: sp.yaw, hp: 100 });
+      if (selected.mode === 'practice') {
+        /* 练习模式：不消耗、不结算，弹药管够 */
+        P.slots.forEach(function (s) { if (s.def && s.def.cls !== 'MELEE') s.reserve = 9999; });
       }
+      if (window.Online) onlineJoinMatch(sp);
       if (selected.mode === 'tutorial') Tutorial.start(mapDef);
       else Ext.start(mapDef);
     } else {
@@ -644,6 +1137,7 @@ function startGame() {
       { def: MELEE, ammo: -1, reserve: -1 }];
       P.slot = 0;
       buildViewModel();
+      if (window.Online) onlineJoinMatch(sp);
       Bomb.start(mapDef);
     }
 
@@ -688,6 +1182,9 @@ function applyGear() {
 
 function backToMenu() {
   state = 'menu';
+  P.practice = false;
+  P.infAmmo = false;
+  document.body.classList.remove('locked');
   inputEnabled = false;
   if (window.Online && Online.status === 'on') { Online.publish('bye', {}); Online.clearPeers(); }
   if (document.pointerLockElement) document.exitPointerLock();
@@ -707,13 +1204,15 @@ function startLockWatch() {
   if (lockWatch) return;
   lockWatch = setInterval(function () {
     if (state !== 'playing') return;
-    const locked = !!document.pointerLockElement;
+    const freeLook = document.body.classList.contains('nolock');
+    const locked = !!document.pointerLockElement || freeLook;
     if (!locked && UI.lockHint) UI.lockHint.classList.remove('hidden');
     if (locked && UI.lockHint) UI.lockHint.classList.add('hidden');
   }, 400);
 }
 
 function openPause() {
+  document.body.classList.remove('locked');
   if (window.__NO_PAUSE) { state = 'playing'; inputEnabled = true; UI.pause.classList.add('hidden'); return; }
   if (state !== 'playing' && state !== 'buying') return;
   state = 'paused';
@@ -830,11 +1329,18 @@ const Ext = {
 
   start: function (mapDef) {
     this.map = mapDef;
-    this.time = 900;
+    this.practice = selected.mode === 'practice';
+    this.time = this.practice ? 99999 : 900;
     this.done = false;
     this.alive = true;
     this.extractHold = 0;
-    this.waveT = 26;
+    this.waveT = this.practice ? 10 : 26;
+    this.huntT = 8;
+    this.mercT = this.practice ? 6 : 22;
+    this.reinforce = 10;
+    this.shotsSeen = -1;
+    this.power = !mapDef.requiresPower;   /* 安全区：总闸没合上之前撤离点是锁死的 */
+    this.nearLever = false;
     this.group = new THREE.Group();
     scene.add(this.group);
 
@@ -850,9 +1356,13 @@ const Ext = {
     });
 
     /* 初始匪徒 */
-    for (let i = 0; i < 6; i++) this.spawnScav();
+    for (let i = 0; i < 8; i++) this.spawnScav();
+    /* 一支敌对的雇佣兵小队：他们会和匪徒、和你都开火（AI 互相打） */
+    this.spawnSquad(this.practice ? 3 : 2);
     UI.scoreline.classList.add('hidden');
-    toast('行动开始 · 搜刮物资，前往撤离点撤离', '#e0a03c');
+    toast(this.practice
+      ? '练习模式 · 无限弹药 · 阵亡自动复活 · 按 G 刷敌人'
+      : '行动开始 · 搜刮物资，前往撤离点撤离', '#e0a03c');
     P.carry = 0;
   },
 
@@ -864,32 +1374,97 @@ const Ext = {
   },
 
   spawnScav: function () {
-    const pts = this.map.patrol.filter(function (p) {
-      return dist2D(p.x, p.z, P.pos.x, P.pos.z) > 55;
+    /* 只在「玩家看不见」的位置补人，避免敌人凭空闪现在眼前 */
+    let pts = this.map.patrol.filter(function (p) {
+      const d = dist2D(p.x, p.z, P.pos.x, P.pos.z);
+      return d > 55 && d < 165 && !playerCanSee(p.x, 0, p.z);
     });
+    if (!pts.length) pts = this.map.patrol.filter(function (p) {
+      return dist2D(p.x, p.z, P.pos.x, P.pos.z) > 45 && !playerCanSee(p.x, 0, p.z);
+    });
+    if (!pts.length) {
+      const px = P.pos.x, pz = P.pos.z;
+      pts = this.map.patrol.slice().sort(function (a, b) {
+        return dist2D(b.x, b.z, px, pz) - dist2D(a.x, a.z, px, pz);
+      }).slice(0, 12);
+    }
     if (!pts.length) return null;
     const p = pick(pts);
     const t = Math.min(3, 1 + (900 - this.time) / 420);
     return Bots.spawn(p.x + rnd(-4, 4), p.z + rnd(-4, 4), 1, {
-      hp: 90 + t * 15,
-      armor: t > 1.6 ? 30 : 0,
-      skill: clamp(0.35 + t * 0.12, 0.35, 0.82),
+      hp: 92 + t * 12,
+      armor: t > 1.2 ? 40 : 15,
+      skill: clamp(0.40 + t * 0.06, 0.40, 0.62),
       def: WEAPON_BY_ID[pick(t > 2 ? ['ak47', 'scar', 'm4a1', 'mk14', 'm870'] : ['mp5', 'm870', 'ak47', 'm4a1'])],
-      speed: rnd(2.7, 3.4)
+      speed: rnd(3.2, 3.9)
     });
+  },
+
+  /* 敌对雇佣兵：team 2，和匪徒互相开火，也打玩家 */
+  spawnSquad: function (n) {
+    let pts = this.map.patrol.filter(function (p) {
+      const d = dist2D(p.x, p.z, P.pos.x, P.pos.z);
+      return d > 60 && d < 175 && !playerCanSee(p.x, 0, p.z);
+    });
+    if (!pts.length) pts = this.map.patrol.filter(function (p) { return !playerCanSee(p.x, 0, p.z); });
+    if (!pts.length) pts = this.map.patrol.slice();
+    for (let i = 0; i < (n || 2); i++) {
+      const p = pick(pts);
+      Bots.spawn(p.x + rnd(-5, 5), p.z + rnd(-5, 5), 2, {
+        hp: 130, armor: 50, skill: 0.55,
+        def: WEAPON_BY_ID[pick(['m4a1', 'ak47', 'scar', 'mk14'])],
+        speed: rnd(3.4, 4.1)
+      });
+    }
+  },
+
+  /* 练习模式：在准星方向附近刷一批靶子 */
+  spawnDrill: function (n) {
+    const yaw = P.yaw;
+    for (let i = 0; i < (n || 3); i++) {
+      const a = yaw + rnd(-0.5, 0.5);
+      const d = rnd(14, 26);
+      const x = P.pos.x - Math.sin(a) * d;
+      const z = P.pos.z - Math.cos(a) * d;
+      Bots.spawn(x + rnd(-2, 2), z + rnd(-2, 2), i % 3 === 2 ? 2 : 1, {
+        hp: 100, armor: 20, skill: 0.45,
+        def: WEAPON_BY_ID[pick(['m4a1', 'ak47', 'mp5'])]
+      });
+    }
+    toast('已刷新 ' + (n || 3) + ' 个敌人', '#e0a03c');
   },
 
   update: function (dt) {
     if (this.done || !this.map) return;
-    this.time -= dt;
+    if (!this.practice) this.time -= dt;
+
+    /* 雇佣兵小队是一次性的：打死了就不再刷新（钱和装备只能搜尸体拿） */
+
+    /* 听见枪声：附近匪徒向声源靠拢 */
+    if (this.shotsSeen !== P.shots) {
+      this.shotsSeen = P.shots;
+      Bots.alert(P.pos.x, P.pos.z, 125);
+    }
+    /* 定期围攻：让匪徒主动压上来（人机加强后压得更勤） */
+    this.huntT -= dt;
+    if (this.huntT <= 0) {
+      this.huntT = rnd(10, 17);
+      Bots.hunt(P.pos.x, P.pos.z, 3);
+    }
 
     /* 波次增援 */
     this.waveT -= dt;
+    /* 波次增援：匪徒也不是无限来，一局总共只补 10 次（练习模式不限） */
+    this.waveT -= dt;
     if (this.waveT <= 0) {
-      this.waveT = rnd(55, 85);
-      if (Bots.aliveOf(1) < 8) {
-        this.spawnScav();
-        if (Math.random() < 0.5) this.spawnScav();
+      this.waveT = this.practice ? rnd(9, 16) : rnd(55, 85);
+      const cap = this.practice ? 7 : 8;
+      if (this.practice || this.reinforce > 0) {
+        if (Bots.aliveOf(1) < cap) {
+          if (!this.practice) this.reinforce--;
+          this.spawnScav();
+          if (Math.random() < (this.practice ? 1 : 0.5)) this.spawnScav();
+        }
       }
     }
 
@@ -902,6 +1477,22 @@ const Ext = {
       if (d < nearD) { nearD = d; near = c; }
     }
 
+    /* 总闸：安全区的撤离点被锁死，必须先到机房合闸 */
+    this.nearLever = false;
+    if (this.map.lever && !this.power) {
+      const lv = this.map.lever;
+      if (dist2D(P.pos.x, P.pos.z, lv.x, lv.z) < (lv.r || 6.5)) {
+        this.nearLever = true;
+        setPrompt('按 F 合上总闸 · ' + lv.label);
+        if (keys['f']) {
+          this.power = true;
+          keys['f'] = false;
+          if (AudioSys.pickup) AudioSys.pickup();
+          toast('总闸已合上 · 撤离通道开启（气闸 / 货梯）', '#7ce0a0');
+        }
+      }
+    }
+
     /* 撤离点 */
     let zone = null, zoneD = 0;
     for (let i = 0; i < this.map.extracts.length; i++) {
@@ -911,7 +1502,12 @@ const Ext = {
     }
     this.extractZone = zone;
 
-    if (zone) {
+    const locked = !!(zone && this.map.requiresPower && !this.power);
+    if (locked) {
+      this.extractHold = 0;
+      UI.exBar.classList.add('hidden');
+      if (!this.nearLever) setPrompt('撤离通道已锁死 · 先去西北机房合上总闸');
+    } else if (zone) {
       if (keys['f']) {
         this.extractHold += dt;
         UI.exBar.classList.remove('hidden');
@@ -929,18 +1525,35 @@ const Ext = {
     }
 
     if (near) {
-      setPrompt(zone ? null : '按 F 开启 · ' + near.name);
-      if (keys['f'] && !zone) {
+      setPrompt((zone || this.nearLever) ? null : (near.isCorpse ? '按 F 搜身 · ' : '按 F 开启 · ') + near.name);
+      if (keys['f'] && !zone && !this.nearLever) {
         this.openCrate(near);
         keys['f'] = false;
       }
-    } else if (!zone) {
+    } else if (!zone && !this.nearLever) {
       setPrompt(null);
     }
 
     if (this.time <= 0) {
       this.finish(false, '撤离时间耗尽');
     }
+  },
+
+  /* 练习模式：原地满血复活，不结算 */
+  respawn: function () {
+    const sp = this.map.spawn;
+    P.hp = P.maxHp || 100;
+    P.armor = P.armorMax;
+    P.headDur = P.headMax;
+    P.alive = true;
+    P.pos.set(sp.x, groundAt(sp.x, sp.z, 30), sp.z);
+    P.yaw = sp.yaw;
+    P.vel.set(0, 0, 0);
+    P.invuln = 1.2;
+    P.carry = 0;
+    P.slots.forEach(function (s) { if (s.def && s.def.cls !== 'MELEE') { s.ammo = s.def.mag; s.reserve = 9999; } });
+    camera.position.set(P.pos.x, P.pos.y + 1.62, P.pos.z);
+    toast('已复活 · 继续练', '#76ff9f');
   },
 
   openCrate: function (c) {
@@ -978,6 +1591,20 @@ const Ext = {
       save.wins++;
     }
     persist();
+
+    if (this.practice) {
+      $('resTitle').textContent = '练 习 结 束';
+      $('resTitle').className = 'bigres ok';
+      $('resBody').innerHTML =
+        statLine('结果', reason || '退出练习') +
+        statLine('击杀', P.kills + ' 人') +
+        statLine('爆头', P.headshots) +
+        statLine('说明', '练习模式不掉装备、不结算资金');
+      UI.result.classList.remove('hidden');
+      UI.exBar.classList.add('hidden');
+      UI.hud.classList.add('hidden');
+      return;
+    }
 
     $('resTitle').textContent = success ? '撤 离 成 功' : '撤 离 失 败';
     $('resTitle').className = 'bigres ' + (success ? 'ok' : 'bad');
@@ -1069,10 +1696,105 @@ function makeContainer(p, parent) {
   glow.position.y = type === 'junk' ? 0.72 : 0.66;
   g.add(glow);
 
+  if (typeof bakeGroupMeshes === 'function') bakeGroupMeshes(g);
   g.position.set(p.x, groundAt(p.x, p.z, 20), p.z);
   g.rotation.y = Math.random() * Math.PI * 2;
   parent.add(g);
   return { mesh: g, glow: glow, x: p.x, z: p.z, tier: info.tier, type: type, name: info.name, opened: false };
+}
+
+/* ---------------- 尸体盒：打死的人变成可搜索的背包 ---------------- */
+const CORPSE_COL = {
+  0: { cloth: 0x2c3949, glow: 0x7fb8ff, name: '队友的背包' },
+  1: { cloth: 0x5a2f28, glow: 0xffc85c, name: '匪徒的背包' },
+  2: { cloth: 0x394031, glow: 0xffe08a, name: '雇佣兵的行囊' }
+};
+
+function makeCorpseBox(x, z, team, name, lootItems, tagText) {
+  const col = CORPSE_COL[team] || CORPSE_COL[1];
+  const g = new THREE.Group();
+  /* 一只被扔在地上的行军背囊：圆筒包身 + 提手 + 拉链 + 队伍色布条 */
+  const clothM = new THREE.MeshStandardMaterial({ color: col.cloth, roughness: 0.95, metalness: 0.05, flatShading: true });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.98, 14), clothM);
+  body.rotation.z = Math.PI / 2; body.position.y = 0.3;
+  body.castShadow = true; body.receiveShadow = true; g.add(body);
+  /* 两端收口 */
+  [-0.49, 0.49].forEach(function (dx) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.1, 12), clothM);
+    cap.rotation.z = Math.PI / 2; cap.position.set(dx, 0.3, 0); cap.castShadow = true; g.add(cap);
+  });
+  /* 顶部拉链 + 提手 */
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.035, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0x0e1012, roughness: 0.6, metalness: 0.3 }));
+  zip.position.set(0, 0.585, 0); g.add(zip);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 6, 12, Math.PI),
+    new THREE.MeshStandardMaterial({ color: 0x14171a, roughness: 0.85 }));
+  handle.rotation.y = Math.PI / 2; handle.position.set(0.16, 0.6, 0); g.add(handle);
+  /* 两条捆扎带 */
+  [-0.22, 0.22].forEach(function (dx) {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.62, 0.62), CONT_METAL);
+    strap.position.set(dx, 0.3, 0); g.add(strap);
+  });
+  /* 队伍色布条：一眼分清谁掉的 */
+  const st2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.3),
+    new THREE.MeshStandardMaterial({ color: col.glow, emissive: col.glow, emissiveIntensity: 0.55, roughness: 0.6 }));
+  st2.position.set(0.36, 0.52, 0.17); g.add(st2);
+  /* 散落出来的战利品 */
+  [[-0.12, 0.1, 0.62, 0.26, 0.18, 0xc9a44d], [0.2, 0.06, 0.55, 0.2, 0.12, 0x6f7a84], [-0.35, 0.07, 0.5, 0.16, 0.14, 0x39505f]].forEach(function (a) {
+    const it = new THREE.Mesh(new THREE.BoxGeometry(a[3], a[4], a[3] * 0.8),
+      new THREE.MeshStandardMaterial({ color: a[5], roughness: 0.65, metalness: 0.15 }));
+    it.position.set(a[0], a[1], a[2]); it.rotation.y = a[0] * 3; g.add(it);
+  });
+  /* 掉落的枪，斜放在旁边 */
+  const gun = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.84),
+    new THREE.MeshStandardMaterial({ color: 0x1b1f22, roughness: 0.55, metalness: 0.4 }));
+  gun.position.set(0.2, 0.075, -0.62); gun.rotation.set(0.05, 0.42, 0.1); gun.castShadow = true; g.add(gun);
+  /* 地面的队伍色光圈，远处也能看见 */
+  const glow = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.74, 28),
+    new THREE.MeshBasicMaterial({ color: col.glow, transparent: true, opacity: 0.32, side: THREE.DoubleSide }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.025; g.add(glow);
+  /* 竖着的小标记，方便远处定位 */
+  const mark = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.5, 0.045),
+    new THREE.MeshBasicMaterial({ color: col.glow, transparent: true, opacity: 0.5 }));
+  mark.position.set(0.62, 0.6, -0.2); g.add(mark);
+
+  g.position.set(x, groundAt(x, z, 20), z);
+  g.rotation.y = Math.random() * Math.PI * 2;
+  if (Ext.group) Ext.group.add(g); else scene.add(g);
+
+  const c = {
+    mesh: g, glow: glow, x: x, z: z, tier: team === 2 ? 3 : (team === 0 ? 2 : 1),
+    type: 'corpse', isCorpse: true, name: name, opened: false, lootItems: lootItems || []
+  };
+  if (!Ext.crates) Ext.crates = [];
+  Ext.crates.push(c);
+  return c;
+}
+
+/* AI 阵亡：掉落背包（内容按它自己的装备生成） */
+function dropBotCorpse(b) {
+  if (!b || !Ext.map) return null;
+  const col = CORPSE_COL[b.team] || CORPSE_COL[1];
+  const tier = b.team === 2 ? 3 : (b.armor > 0 ? 2 : 1);
+  const items = [];
+  const n = b.team === 2 ? 3 : 2;
+  for (let i = 0; i < n; i++) items.push(rollLoot(tier));
+  /* 他手上的枪有概率整把掉出来 */
+  if (b.def && b.def.cls !== 'MELEE' && Math.random() < (b.team === 2 ? 0.7 : 0.35)) {
+    items.push({ type: 'weapon', def: b.def, name: b.def.cn });
+  }
+  if (b.armor > 0) items.push({ type: 'armor', name: '防弹衣 (+45)' });
+  return makeCorpseBox(b.x, b.z, b.team, col.name, items);
+}
+
+/* 真人队友（联机幽灵）阵亡：把他的装备吐出来 */
+function dropPeerCorpse(p) {
+  if (!Ext.map) return null;
+  const items = [];
+  for (let i = 0; i < 4; i++) items.push(rollLoot(3));
+  items.unshift({ type: 'cash', amount: 1500, name: '现金 $1500' });
+  const nm = (p.name || '队友') + ' 的遗物';
+  return makeCorpseBox(p.x || 0, p.z || 0, 0, nm, items);
 }
 
 /* ---------------- 搜刮面板 ---------------- */
@@ -1084,14 +1806,18 @@ const LootUI = {
     this.revealed = 0;
     this.ready = false;
     const n = 2 + ((Math.random() * 2) | 0) + (c.tier >= 3 ? 1 : 0);
-    for (let i = 0; i < n; i++) this.items.push(rollLoot(c.tier));
+    if (c.lootItems && c.lootItems.length) {
+      for (let i = 0; i < c.lootItems.length; i++) this.items.push(c.lootItems[i]);
+    } else {
+      for (let i = 0; i < n; i++) this.items.push(rollLoot(c.tier));
+    }
     $('lootTitle').textContent = c.name;
 
     /* 先播放大镜扫描，再逐个抖出物品 */
     UI.lootGrid.innerHTML =
       '<div class="lootScan"><div class="mag">⌕</div><div class="beam"></div>' +
-      '<div class="txt">正在搜索 ' + c.name + '…</div></div>' +
-      '<div style="font-size:12px;color:#8b949d;letter-spacing:1px">按住 F 时角色会俯身开箱</div>';
+      '<div class="txt">' + (c.isCorpse ? '正在搜身 ' : '正在搜索 ') + c.name + '…</div></div>' +
+      '<div style="font-size:12px;color:#8b949d;letter-spacing:1px">按住 F 时角色会俯身搜刮</div>';
 
     state = 'loot';
     inputEnabled = false;
@@ -1295,11 +2021,13 @@ const Bomb = {
     P.slots.forEach(function (s) { if (s.def.cls !== 'MELEE') { s.ammo = s.def.mag; } });
     camera.position.set(P.pos.x, P.pos.y + 1.62, P.pos.z);
 
-    /* 队友 */
-    for (let i = 0; i < 3; i++) {
+    /* 队友：真人队友越多，AI 队友越少（联机时不会出现一堆假队友） */
+    const peers = (window.Online && Online.status === 'on') ? Online.count() : 0;
+    const allyBots = Math.max(1, 3 - peers);
+    for (let i = 0; i < allyBots; i++) {
       const sp = this.playerAtk ? atkSpawn : defSpawn;
       Bots.spawn(sp.x + rnd(-5, 5), sp.z + rnd(-5, 5), 0, {
-        hp: 100, armor: 30, skill: 0.55,
+        hp: 100, armor: 45, skill: 0.45,
         role: this.playerAtk ? 'atk' : 'def',
         def: WEAPON_BY_ID[pick(['m4a1', 'ak47', 'mp5'])],
         objective: this.site
@@ -1309,7 +2037,7 @@ const Bomb = {
     for (let i = 0; i < 4; i++) {
       const sp = this.playerAtk ? defSpawn : atkSpawn;
       const b = Bots.spawn(sp.x + rnd(-6, 6), sp.z + rnd(-6, 6), 1, {
-        hp: 100, armor: 40, skill: 0.55,
+        hp: 100, armor: 40, skill: 0.40,
         role: this.playerAtk ? 'def' : 'atk',
         def: WEAPON_BY_ID[pick(['ak47', 'm4a1', 'm870', 'mk14'])],
         objective: i < 3 ? this.site : { x: rnd(-30, 30), z: rnd(-30, 30) }
@@ -1564,6 +2292,7 @@ const Bomb = {
 const Inv = {
   show: function () {
     if (state !== 'playing' || !P.alive) return;
+    document.body.classList.remove('locked');
     if (typeof Tutorial !== 'undefined' && Tutorial.on) Tutorial.note('bag');
     state = 'inventory';
     inputEnabled = false;
@@ -1878,6 +2607,11 @@ function updateHUD(dt) {
     UI.timer.style.color = '#e0a03c';
     const cur = TUT_STEPS[Math.min(Tutorial.idx, TUT_STEPS.length - 1)];
     UI.objective.textContent = '训练进度 ' + Math.min(Tutorial.idx, TUT_STEPS.length) + '/' + TUT_STEPS.length + '　|　' + (cur ? cur.text : '训练完成');
+  } else if (selected.mode === 'practice') {
+    UI.timer.textContent = '练习模式';
+    UI.timer.style.color = '#e0a03c';
+    UI.objective.textContent = '无限弹药 · G 刷敌人 · B 商店/改枪 · F 搜箱或撤离　|　击杀 ' + P.kills +
+      '　|　医疗包 ×' + itemCount('medkit') + (P.alive ? '' : '　|　复活中…');
   } else if (selected.mode === 'extract') {
     const t = Math.max(0, Ext.time);
     UI.timer.textContent = fmtTime(t);
@@ -1889,7 +2623,8 @@ function updateHUD(dt) {
       const d = dist2D(P.pos.x, P.pos.z, e.x, e.z);
       if (d < nd) { nd = d; nearest = e; }
     }
-    UI.objective.textContent = nearest ? ('搜刮物资 · 撤离点 ' + nearest.label + ' · ' + Math.round(nd) + 'm　|　携带 $' + Math.round(P.carry) + '　|　医疗包 ×' + itemCount('medkit')) : ('携带 $' + Math.round(P.carry));
+    const powerTag = (Ext.map && Ext.map.requiresPower) ? ('　|　总闸 ' + (Ext.power ? '已合闸' : '未合闸')) : '';
+    UI.objective.textContent = (nearest ? ('搜刮物资 · 撤离点 ' + nearest.label + ' · ' + Math.round(nd) + 'm　|　携带 $' + Math.round(P.carry) + '　|　医疗包 ×' + itemCount('medkit')) : ('携带 $' + Math.round(P.carry))) + powerTag;
   } else {
     const t = Bomb.planted ? Math.max(0, Bomb.bombT) : Math.max(0, Bomb.roundT);
     UI.timer.textContent = fmtTime(t);
@@ -1910,6 +2645,18 @@ function updateHUD(dt) {
 
   /* 受伤红屏 */
   UI.vignette.style.opacity = Math.min(0.9, P.hurtFlash * 0.85 + (P.hp < 35 ? 0.18 : 0));
+
+  /* 技能条冷却 */
+  const skEls = document.querySelectorAll('#skillbar .sk');
+  for (let i = 0; i < skEls.length; i++) {
+    const el = skEls[i];
+    const cd = P.skillCd[i] || 0;
+    const def = SKILL_DEF[i];
+    const mask = el.querySelector('i');
+    if (mask) mask.style.transform = 'scaleY(' + clamp(cd / def.cd, 0, 1) + ')';
+    el.classList.toggle('ready', cd <= 0);
+    el.classList.toggle('on', (i === 0 && P.sprintT > 0) || (i === 1 && P.adrenT > 0));
+  }
 
   /* 准星 / 雷达 */
   drawCrosshair();
@@ -1984,7 +2731,7 @@ function drawRadar() {
   }
 
   /* 撤离点 */
-  if (selected.mode === 'extract' && Ext.map) {
+  if ((selected.mode === 'extract' || selected.mode === 'practice') && Ext.map) {
     Ext.map.extracts.forEach(function (e) {
       const p = toScreen(e.x, e.z);
       c.strokeStyle = '#58c98a';
@@ -2014,9 +2761,9 @@ function drawRadar() {
     if (!b.alive) continue;
     const d = dist2D(P.pos.x, P.pos.z, b.x, b.z);
     if (d > range) continue;
-    if (b.team === 1 && d > 46) continue;
+    if (b.team !== 0 && d > 46) continue;
     const p = toScreen(b.x, b.z);
-    c.fillStyle = b.team === 1 ? '#e05a48' : '#5b9fd6';
+    c.fillStyle = b.team === 1 ? '#e05a48' : (b.team === 2 ? '#b8c24a' : '#5b9fd6');
     c.beginPath(); c.arc(p[0], p[1], 3.4, 0, Math.PI * 2); c.fill();
   }
 
@@ -2048,7 +2795,7 @@ function loop() {
     if (state === 'playing') {
       updatePlayer(dt);
       if (!P.alive && selected.mode === 'bomb') spectate(dt);
-      if (selected.mode === 'extract') Ext.update(dt);
+      if (selected.mode === 'extract' || selected.mode === 'practice') Ext.update(dt);
       else if (selected.mode === 'tutorial') { Ext.update(dt); Tutorial.update(); }
       else Bomb.update(dt);
     }
@@ -2057,14 +2804,64 @@ function loop() {
     updateHUD(dt);
   } else if (state === 'menu') {
     /* 大厅：缓慢环绕镜头 */
+  } else if (state === 'cg') {
+    CG.tick(dt);
   }
   if (window.Online) Online.tick(dt);
+  watchMemory(dt);
+  adaptPerf(dt);
   renderer.render(scene, camera);
+}
+
+/* 自适应超分：集显跑不动就自动降一档分辨率倍率，帧率富裕再升回来 */
+const FSR_STEPS = ['off', 'quality', 'balanced', 'performance'];
+let perfT = 0, perfN = 0, perfCool = 0, perfJump = 0;
+function adaptPerf(dt) {
+  if (state !== 'playing') { perfT = 0; perfN = 0; return; }
+  perfCool -= dt; perfT += dt; perfN++;
+  if (perfT < 3.5) return;
+  const fps = perfN / perfT;
+  perfT = 0; perfN = 0;
+  if (perfCool > 0) return;
+  const cur = Math.max(0, FSR_STEPS.indexOf(Engine3.settings.fsr));
+  /* 阈值拉开：低于 36 才降、高于 108 才升，避免在 40~50 帧之间来回切档导致卡顿 */
+  if (fps < 36 && cur < FSR_STEPS.length - 1) {
+    setFsr(FSR_STEPS[cur + 1]);
+    perfCool = 10;
+    if (perfJump++ < 1) toast('帧率偏低 · 已自动切换超分「' + ({ quality: '质量', balanced: '均衡', performance: '性能' }[FSR_STEPS[cur + 1]] || '关闭') + '」', '#e0a03c');
+  } else if (fps > 108 && cur > 1) {
+    setFsr(FSR_STEPS[cur - 1]);
+    perfCool = 16;
+  }
+}
+
+/* 内存看门狗：整个游戏压在 10GB 以内，超了就自动降画质 */
+let memAcc = 0, memWarned = false;
+function watchMemory(dt) {
+  memAcc += dt;
+  if (memAcc < 3) return;
+  memAcc = 0;
+  const m = performance.memory;
+  if (!m) return;
+  const gb = m.usedJSHeapSize / 1073741824;
+  window.__memGB = Math.round(gb * 100) / 100;
+  if (gb > 3.2 && Engine3.settings.quality !== 'low') {
+    applyRenderQuality('mid');
+    if (!memWarned) { toast('内存占用偏高，已自动降一档画质（上限 10GB）', '#e0a03c'); memWarned = true; }
+  }
 }
 
 /* ---------------- 窗口事件 ---------------- */
 window.addEventListener('blur', function () {
   if (state === 'playing') openPause();
+});
+/* 开场 CG 可以空格 / Esc 跳过 */
+window.addEventListener('keydown', function (e) {
+  if (state !== 'cg') return;
+  if (e.key === ' ' || e.key === 'Escape' || e.key === 'Enter') {
+    e.preventDefault();
+    CG.end();
+  }
 });
 document.addEventListener('visibilitychange', function () {
   if (document.hidden && state === 'playing') openPause();
@@ -2098,10 +2895,25 @@ function boot() {
     camera.lookAt(0, 2, 0);
   }, 33);
 
+  /* 第一次进游戏：先看一段开场 CG */
+  if (!save.cgSeen) {
+    setTimeout(function () { if (state === 'menu') CG.play(); }, 700);
+  }
+
   try { if (typeof window.__onReady === 'function') window.__onReady(); } catch (e) { }
 }
 
 /* 自动化测试入口（打包自检用） */
+window.__openShop = function (tab) { if (tab) Shop.tab = tab; Shop.show(); };
+window.__shopTabTest = function () {
+  const out = [];
+  ['weapon','armor','helm','rig','med','pack','mod'].forEach(function (tab) {
+    try { Shop.tab = tab; Shop.render(); out.push(tab + ':ok'); }
+    catch (e) { out.push(tab + ':ERR ' + e.message); }
+  });
+  console.log('[shoptabs] ' + out.join(' | '));
+  return out.join(' | ');
+};
 window.__openLoot = function (i) {
   var c = Ext.crates[i || 0];
   if (c && !c.opened) Ext.openCrate(c);
@@ -2119,7 +2931,21 @@ window.__diag = function () {
     boxes: world.boxes.length,
     pos: [Number(P.pos.x.toFixed(1)), Number(P.pos.z.toFixed(1))],
     hasVM: !!vm,
+    botShots: window.__botShots || 0,
     slots: P.slots.length,
+    net: (window.Online ? (Online.status + '/' + Online.room + '/' + Online.peers.size) : 'none'),
+    bomb: selected.mode === 'bomb' ? {
+      phase: Bomb.phase, phaseT: Math.round(Bomb.phaseT), roundT: Math.round(Bomb.roundT),
+      score: [Bomb.scoreAtk, Bomb.scoreDef], planted: Bomb.planted, over: Bomb.over
+    } : null,
+    aliveTeams: [Bots.aliveOf(0), Bots.aliveOf(1), Bots.aliveOf(2)],
+    botInfo: Bots.list.filter(function (b) { return b.alive && b.team !== 0; }).slice(0, 6).map(function (b) {
+      return {
+        d: Math.round(Math.sqrt((b.x - P.pos.x) * (b.x - P.pos.x) + (b.z - P.pos.z) * (b.z - P.pos.z))),
+        ag: Number(b.aggro.toFixed(2)), tg: !!b.target, cd: Number(b.fireCd.toFixed(2)),
+        am: b.ammo, sk: b.skill, hold: !!b.hold
+      };
+    }),
     lastError: window.__lastError || null
   };
 };

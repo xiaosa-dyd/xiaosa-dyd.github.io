@@ -1,5 +1,5 @@
 /* ============================================================
-   《黎明之前》联机模块
+   《黎明之下》联机模块
    纯前端 WebRTC 之外的方案：公共 MQTT over WebSocket 中继
    仅同步「队友位置 / 朝向 / 生命 / 开火」，敌人由各端本地 AI 生成
    ============================================================ */
@@ -16,6 +16,19 @@ const Online = {
   },
 
   topic: function () { return 'beforedawn/v1/' + this.room; },
+
+  /* 公共匹配房：按地图分房，玩家点“开始”默认进这里（不需要房号） */
+  publicRoomFor: function (mapId) {
+    const code = String(mapId || 'rust').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    return ('PUB' + code).slice(0, 8);
+  },
+
+  autoJoin: function (mapId, cb) {
+    const room = this.publicRoomFor(mapId);
+    if (this.status === 'on' && this.room === room) { if (cb) cb(true); return; }
+    if (!this.email) this.setEmail('player@local');
+    this.connect(room, cb);
+  },
 
   setEmail: function (v) {
     this.email = String(v || '').trim();
@@ -69,11 +82,14 @@ const Online = {
     let m = null;
     try { m = JSON.parse(payload.toString()); } catch (e) { return; }
     if (!m || m.id === this.selfId) return;
+    /* 语音包：不走玩家状态，交给语音模块播放 */
+    if (m.k === 'voice') { if (window.Mic) Mic.onVoice(m); return; }
     if (m.map) this.mapId = this.mapId || m.map;
     if (m.k === 'bye') { this.dropPeer(m.id); return; }
     const p = this.peers.get(m.id) || { mesh: null, tag: null, tv: new THREE.Vector3(), ty: 0 };
     p.name = m.name || '玩家';
-    p.hp = (m.hp === undefined ? 100 : m.hp);
+    if (m.k === 'idle') { p.hp = 100; p.idle = true; }
+    else { p.hp = (m.hp === undefined ? 100 : m.hp); p.idle = false; }
     p.map = m.map;
     p.t = m.t || Date.now();
     if (m.p) { p.tv.set(m.p[0], m.p[1], m.p[2]); p.ty = m.y; p.weapon = m.w; }
@@ -164,14 +180,29 @@ const Online = {
 
     /* 更新队友位置 */
     this.peers.forEach(function (p) {
-      if (!p.mesh) Online.buildGhost(p);
+      if (!p.mesh) {
+        Online.buildGhost(p);
+        /* 第一次出现直接放到真实位置，别再看见他从原点「飞」过来 */
+        if (p.mesh && p.tv.lengthSq() > 0.01) p.mesh.position.copy(p.tv);
+      }
       if (!p.mesh) return;
+      /* 真人队友阵亡：留一次遗物背包，之后不再重复 */
+      if (!p.downed && !p.idle && p.hp !== undefined && p.hp <= 0) {
+        p.downed = true;
+        if (window.hooks && hooks.onPeerDown) {
+          try { hooks.onPeerDown(p); } catch (e) { }
+        }
+      }
       const m = p.mesh;
-      m.position.lerp(p.tv, Math.min(1, dt * 12));
-      m.rotation.y = p.ty;
+      if (p.tv.lengthSq() > 0.01) {
+        const gap = m.position.distanceTo(p.tv);
+        if (gap > 22) m.position.copy(p.tv);              /* 瞬移（复活/换图）直接跟过去 */
+        else m.position.lerp(p.tv, 1 - Math.pow(0.0008, dt)); /* 帧率无关的平滑，不再一跳一跳 */
+      }
+      m.rotation.y = lerpAngle(m.rotation.y, p.ty || 0, Math.min(1, dt * 10));
       const d = m.position.distanceTo(P.pos);
-      m.visible = d < 220;
-      p.tag.visible = d < 70;
+      m.visible = !p.downed && !p.idle && d < 220;
+      p.tag.visible = !p.downed && !p.idle && d < 70;
     });
   },
 

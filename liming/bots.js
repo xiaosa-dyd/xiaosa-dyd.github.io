@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   黎明之前 —— AI / 机器人
+   黎明之下 —— AI / 机器人
    匪徒与友军：视野、听觉、避障寻路、掩体射击、尸体保留
    ============================================================ */
 
@@ -43,7 +43,7 @@ const Bots = {
       aggro: 0,
       target: null, lastSeen: null, reactT: 0, fireCd: 0,
       reloadT: 0, ammo: 30, strafeDir: Math.random() < 0.5 ? 1 : -1, strafeT: 0,
-      stuckT: 0, hitFlash: 0, walkT: 0, deadT: 12,
+      stuckT: 0, hitFlash: 0, walkT: 0, deadT: 12, spawnT: 0.45,
       patrolPoint: null, loot: opts.loot || 0
     };
     b.y = groundAt(x, z, 20);
@@ -107,9 +107,9 @@ const GEO_SPH = new THREE.SphereGeometry(1, 10, 8);
 
 function buildBotModel(b) {
   const g = new THREE.Group();
-  const isEnemy = b.team === 1;
-  const cloth = isEnemy ? 0x6b3b32 : 0x3a4a5c;
-  const vest = isEnemy ? 0x352622 : 0x2b3440;
+  /* 0 = 玩家阵营（蓝）／1 = 匪徒（红）／2 = 敌对雇佣兵（军绿，和匪徒也互相开火） */
+  const cloth = b.team === 1 ? 0x6b3b32 : (b.team === 2 ? 0x4a5138 : 0x3a4a5c);
+  const vest = b.team === 1 ? 0x352622 : (b.team === 2 ? 0x2c3124 : 0x2b3440);
   const M = {
     cloth: new THREE.MeshLambertMaterial({ color: cloth }),
     vest: new THREE.MeshLambertMaterial({ color: vest }),
@@ -133,7 +133,7 @@ function buildBotModel(b) {
   const gun = bx(0.08, 0.1, 0.75, 0.22, 1.16, -0.42, M.gun);
   b.parts = {
     legL: legL, legR: legR, armL: armL, armR: armR, head: head, gun: gun,
-    flashMats: [M.cloth, M.vest, M.skin]
+    flashMats: [M.cloth, M.vest, M.skin, M.gun]
   };
   return g;
 }
@@ -168,6 +168,20 @@ function updateBotVisual(b, dt, moving) {
       m.emissive.setHex(on ? 0x771d18 : 0x000000);
     });
   }
+  /* 生成淡入：别再「啪」一下凭空出现 */
+  if (b.spawnT > 0) {
+    b.spawnT -= dt;
+    const o = clamp(1 - b.spawnT / 0.45, 0, 1);
+    b.parts.flashMats.forEach(function (m) {
+      m.transparent = o < 0.999;
+      m.opacity = o;
+      m.needsUpdate = true;
+    });
+    if (b.obj) b.obj.scale.setScalar(0.88 + 0.12 * o);
+  } else if (b.parts && b.parts.flashMats[0] && b.parts.flashMats[0].transparent) {
+    b.parts.flashMats.forEach(function (m) { m.transparent = false; m.opacity = 1; m.needsUpdate = true; });
+    if (b.obj) b.obj.scale.setScalar(1);
+  }
 }
 
 /* ---------------- 伤害 ---------------- */
@@ -191,6 +205,30 @@ function botTakeDamage(b, dmg, part, from, byPlayer) {
   }
 }
 
+/* ---------------- 警觉：枪声 / 围攻 ---------------- */
+Bots.alert = function (x, z, radius) {
+  for (let i = 0; i < this.list.length; i++) {
+    const b = this.list[i];
+    if (!b.alive || b.team === 0) continue;
+    if (dist2D(b.x, b.z, x, z) > (radius || 95)) continue;
+    b.aggro = Math.max(b.aggro, 0.8);
+    b.lastSeen = { x: x + rnd(-3, 3), z: z + rnd(-3, 3), y: 0 };
+    b.reactT = Math.min(b.reactT, 0.35);
+  }
+};
+
+Bots.hunt = function (x, z, n) {
+  const arr = this.list.filter(function (b) { return b.alive && b.team !== 0; });
+  arr.sort(function (a, c) { return dist2D(a.x, a.z, x, z) - dist2D(c.x, c.z, x, z); });
+  const pickN = Math.min(n || 2, arr.length);
+  for (let i = 0; i < pickN; i++) {
+    const b = arr[i];
+    b.hold = false;
+    b.aggro = Math.max(b.aggro, 0.72);
+    b.lastSeen = { x: x + rnd(-9, 9), z: z + rnd(-9, 9), y: 0 };
+  }
+};
+
 /* ---------------- 感知 ---------------- */
 function botEye(b) { return { x: b.x, y: b.y + 1.62, z: b.z }; }
 
@@ -203,8 +241,19 @@ function canSee(b, tx, ty, tz) {
   return rayWorld(e, dir, Math.max(0.1, dist - 0.25)) < 0;
 }
 
-function lerpAngle(a, b, t) {
-  let d = (b - a) % (Math.PI * 2);
+/* 玩家是否看得见某个点：刷怪时用来避免「凭空闪现在眼前」 */
+function playerCanSee(x, y, z) {
+  if (typeof P === 'undefined' || !P.alive) return false;
+  const e = { x: P.pos.x, y: P.pos.y + (P.eyeNow || 1.62), z: P.pos.z };
+  const dx = x - e.x, dy = (y || 0) - e.y, dz = z - e.z;
+  const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  if (d < 0.5) return true;
+  const dir = { x: dx / d, y: dy / d, z: dz / d };
+  return rayWorld(e, dir, d - 0.3) < 0;
+}
+window.playerCanSee = playerCanSee;
+
+function lerpAngle(a, b, t) {  let d = (b - a) % (Math.PI * 2);
   if (d > Math.PI) d -= Math.PI * 2;
   if (d < -Math.PI) d += Math.PI * 2;
   return a + d * t;
@@ -244,7 +293,7 @@ function steerTo(b, tx, tz, dt, speedMul) {
 function updateBot(b, dt, ctx) {
   /* 收集敌人 */
   const enemies = [];
-  if (b.team === 1 && ctx.playerAlive !== false && P.alive) {
+  if (b.team !== 0 && ctx.playerAlive !== false && P.alive) {
     enemies.push({ x: P.pos.x, y: P.pos.y, z: P.pos.z, isPlayer: true, dist: dist2D(b.x, b.z, P.pos.x, P.pos.z) });
   }
   for (let i = 0; i < Bots.list.length; i++) {
@@ -254,14 +303,21 @@ function updateBot(b, dt, ctx) {
   }
   enemies.sort(function (a, c) { return a.dist - c.dist; });
 
+  /* 室内大图（安全区）：一个 2 公里的大厅里 230 米对射太离谱，视距收到 130 米 */
+  const VIEW = (world.map && world.map.indoor) ? 62 : 175;
   let seen = null;
   for (let i = 0; i < enemies.length; i++) {
     const e = enemies[i];
-    if (e.dist > 95) continue;
+    if (e.dist > VIEW) continue;
     if (canSee(b, e.x, e.y + 1.45, e.z)) { seen = e; break; }
   }
   if (seen) {
-    if (b.target !== seen) b.reactT = 0.18 + (1 - b.skill) * 0.55;
+    /* 注意：enemies 每帧都重建，不能拿对象引用比“是否换目标”，否则反应时间永远重置、一枪不放 */
+    const tKey = seen.bot ? seen.bot : 'player';
+    if (b.tKey !== tKey) {
+      b.tKey = tKey;
+      b.reactT = 0.42 + (1 - b.skill) * 0.75;
+    }
     b.target = seen;
     b.lastSeen = { x: seen.x, z: seen.z, y: seen.y };
     b.aggro = 1;
@@ -281,7 +337,7 @@ function updateBot(b, dt, ctx) {
   if (seen) {
     b.yaw = Math.atan2(-(seen.x - b.x), -(seen.z - b.z));
     const dist = seen.dist;
-    const optimal = b.def.cls === 'SG' ? 7 : ((b.def.cls === 'SR' || b.def.cls === 'DMR') ? 30 : 15);
+    const optimal = b.def.cls === 'SG' ? 7 : ((b.def.cls === 'SR' || b.def.cls === 'DMR') ? 26 : 12);
     if (dist > optimal * 1.8) {
       moving = steerTo(b, seen.x, seen.z, dt, 1.0);
     } else if (dist < optimal * 0.5 && b.def.cls !== 'SG') {
@@ -292,7 +348,7 @@ function updateBot(b, dt, ctx) {
       moving = steerTo(b, b.x + px / pl * b.strafeDir * 4, b.z + pz / pl * b.strafeDir * 4, dt, 0.7);
       b.yaw = Math.atan2(-(seen.x - b.x), -(seen.z - b.z));
     }
-    if (b.reactT <= 0 && b.reloadT <= 0 && b.fireCd <= 0 && dist < 110) botShoot(b, seen, dist);
+    if (b.reactT <= 0 && b.reloadT <= 0 && b.fireCd <= 0 && dist < 85) botShoot(b, seen, dist);
     if (b.ammo <= 0 && b.reloadT <= 0) {
       b.reloadT = b.def.reload * 1.25;
       b.fireCd = Math.max(b.fireCd, b.def.reload * 1.25);
@@ -327,20 +383,29 @@ function updateBot(b, dt, ctx) {
 
 /* ---------------- 开火 ---------------- */
 function botShoot(b, seen, dist) {
+  window.__botShots = (window.__botShots || 0) + 1;
   const def = b.def;
   if (b.ammo <= 0) return;
   b.ammo--;
   const interval = 60 / def.rpm;
-  b.fireCd = interval * (def.auto ? rnd(1.0, 1.3) : rnd(1.8, 3.0));
+  b.burst = (b.burst || 0) + 1;
+  const burstLen = 5 + Math.floor(b.skill * 9);
+  if (b.burst >= burstLen) {
+    b.burst = 0;
+    b.fireCd = rnd(0.85, 1.9);
+  } else {
+    b.fireCd = interval * (def.auto ? rnd(0.9, 1.2) : rnd(1.6, 2.6));
+  }
 
   const e = botEye(b);
   const aimY = seen.isPlayer ? (P.pos.y + 1.32) : (seen.y + 1.32);
   const dir = new THREE.Vector3(seen.x - e.x, aimY - e.y, seen.z - e.z).normalize();
 
-  let spread = (1 - b.skill) * 0.05 + dist * 0.00055;
-  if (P.crouch) spread *= 0.88;
+  /* 弹道收紧：人机也基本打在准心里，不再到处乱飘 */
+  let spread = 0.030 + (1 - b.skill) * 0.055 + dist * 0.0014;
+  if (P.crouch) spread *= 0.9;
   const mv = Math.sqrt(P.vel.x * P.vel.x + P.vel.z * P.vel.z);
-  spread *= 1 + mv * 0.022;
+  spread *= 1 + mv * 0.012;
   const ang = Math.random() * Math.PI * 2;
   const r = Math.sqrt(Math.random()) * spread;
   const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
@@ -358,7 +423,9 @@ function botShoot(b, seen, dist) {
     const t2 = raySphere(e, dir, bodyC, 0.40);
     if (t2 > 0 && (t < 0 || t2 < t)) { t = t2; head = false; }
     if (t > 0 && t < hitDist) {
-      const dmg = def.dmg * (head ? 1.7 : 1.0) * 0.62;
+      /* 室内大图：大厅里没有遮挡，命中系数再压一档，不然开局就被秒 */
+      const dmgK = (world.map && world.map.indoor) ? 0.17 : 0.30;
+      const dmg = def.dmg * (head ? 1.7 : 1.0) * dmgK;
       damagePlayer(dmg, { x: b.x, z: b.z });
       spawnBlood({ x: headC.x, y: headC.y, z: headC.z });
       hitDist = t;
@@ -366,7 +433,7 @@ function botShoot(b, seen, dist) {
   } else if (seen.bot) {
     const tb = Bots.raycast(e, dir, hitDist);
     if (tb && tb.dist < hitDist) {
-      tb.bot.takeDamage(def.dmg * 0.62 * (tb.part === 'head' ? 1.7 : 1), tb.part, e);
+      tb.bot.takeDamage(def.dmg * 0.52 * (tb.part === 'head' ? 1.7 : 1), tb.part, b);
       spawnBlood({ x: e.x + dir.x * tb.dist, y: e.y + dir.y * tb.dist, z: e.z + dir.z * tb.dist });
       hitDist = tb.dist;
     }

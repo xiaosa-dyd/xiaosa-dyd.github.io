@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>黎明之前 · AFTER DAWN</title>
+<title>黎明之下 · UNDER DAWN</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #080a0c; }
@@ -26,7 +26,9 @@
   #lockhint {
     position: fixed; left: 50%; top: 72%; transform: translate(-50%,-50%); z-index: 20;
     padding: 14px 26px; border: 1px solid rgba(230,168,60,.5); background: rgba(8,12,15,.85);
-    font-size: 14px; letter-spacing: 2px; color: #f0e2c8; pointer-events: none;
+    font-size: 14px; letter-spacing: 2px; color: #f0e2c8; pointer-events: none; text-align: center;
+  }
+  #lockhint .lh2 { margin-top: 6px; font-size: 11px; letter-spacing: 1px; color: #9fb0bf;
   }
   #topbar {
     position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
@@ -395,6 +397,101 @@
 
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); }
+  /* ============ 仓库（三角洲风格格子系统） ============ */
+  #warehouse .obox { width: 1080px; max-width: 96vw; padding: 20px 22px 18px; }
+  .whhead { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+  .whhead h2 { font-size: 20px; letter-spacing: 6px; }
+  .whstats { display: flex; gap: 22px; font-size: 12px; color: #8b949d; letter-spacing: 1px; }
+  .whstats b { font-family: Consolas, monospace; color: #e0a03c; font-size: 14px; margin-left: 5px; }
+  .whbody { display: flex; gap: 18px; }
+  .whleft { flex: 1; }
+  .whgrid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-auto-rows: 54px;
+    gap: 4px;
+    padding: 8px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 100%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 100%),
+      #0d1115;
+    background-size: 100% 58px, 10% 100%, auto;
+    border: 1px solid rgba(255,255,255,.09);
+  }
+  .whcell { border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.02); box-shadow: inset 0 0 8px rgba(0,0,0,.45); }
+  .whitem {
+    position: relative; border: 1px solid rgba(230,168,60,.35); background: rgba(230,168,60,.06);
+    padding: 6px 7px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .whitem:hover { border-color: #e0a03c; background: rgba(230,168,60,.14); }
+  .whitem.on { border-color: #e0a03c; box-shadow: inset 0 0 0 1px #e0a03c; background: rgba(230,168,60,.2); }
+  .whitem .in { font-size: 12px; color: #eee6d4; line-height: 1.25; }
+  .whitem .ip { font-family: Consolas, monospace; font-size: 11px; color: #8b949d; }
+  .whitem.t-weapon { border-color: rgba(120,180,255,.35); background: rgba(120,180,255,.07); }
+  .whitem.t-weapon:hover { border-color: #7fb8ff; }
+  .whitem.t-armor, .whitem.t-helm { border-color: rgba(120,255,180,.3); background: rgba(120,255,180,.06); }
+  .whitem.t-rig, .whitem.t-pack { border-color: rgba(210,150,255,.3); background: rgba(210,150,255,.06); }
+  .whitem.t-med { border-color: rgba(255,120,120,.3); background: rgba(255,120,120,.06); }
+  .whfoot { display: flex; gap: 8px; margin-top: 10px; }
+  .whfoot button, .whright button {
+    flex: 1; padding: 9px 12px; font-size: 12px; letter-spacing: 1px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #e6e9ec;
+  }
+  .whfoot button:hover, .whright button:hover { border-color: #e0a03c; color: #f4e3c2; }
+  .whright { width: 250px; }
+  .whslot {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02);
+    padding: 7px 9px; margin-bottom: 5px; font-size: 12px;
+  }
+  .whslot .sk { color: #7d8891; font-size: 11px; letter-spacing: 1px; }
+  .whslot .sv { color: #e8e2d4; }
+  .whdetail {
+    border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02);
+    padding: 12px; margin-top: 10px; min-height: 170px; font-size: 12px; color: #b9c2cb;
+  }
+  .whdetail h4 { font-size: 15px; color: #f2e2c4; letter-spacing: 1px; margin-bottom: 4px; }
+  .whdetail .note { color: #8b949d; font-size: 11.5px; line-height: 1.6; margin: 6px 0 10px; }
+  .whdetail .price { font-family: Consolas, monospace; color: #e0a03c; font-size: 13px; }
+  .whdetail .acts { display: flex; gap: 6px; margin-top: 12px; }
+  .whdetail .acts button { padding: 8px 0; flex: 1; font-size: 12px; cursor: pointer; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #e6e9ec; }
+  .whdetail .acts button:hover { border-color: #e0a03c; }
+  .whdetail .acts button.sell { border-color: rgba(230,168,60,.4); color: #e0a03c; }
+  .whdetail .acts button.drop { border-color: rgba(200,70,60,.4); color: #e08a80; }
+  .whempty { color: #5d6871; font-size: 12px; text-align: center; padding: 30px 0; }
+  /* ============ 技能条 ============ */
+  #skillbar { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 30; }
+  #skillbar .sk {
+    width: 84px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(10,14,18,.55); position: relative; overflow: hidden; text-align: center;
+  }
+  #skillbar .sk b { display: block; font-family: Consolas, monospace; font-size: 13px; color: #e0a03c; letter-spacing: 1px; }
+  #skillbar .sk span { display: block; font-size: 10.5px; color: #b9c2cb; margin-top: 2px; letter-spacing: .5px; }
+  #skillbar .sk i { position: absolute; inset: 0; background: rgba(4,6,8,.72); transform-origin: bottom; pointer-events: none; }
+  #skillbar .sk.ready i { transform: scaleY(0); }
+  #skillbar .sk.on { border-color: #e0a03c; box-shadow: 0 0 12px rgba(230,168,60,.35); }
+  /* ============ 开场 CG ============ */
+  #cg { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
+  #cg .cgbar { position: absolute; left: 0; right: 0; height: 11vh; background: #05070a; }
+  #cg .cgbar.top { top: 0; }
+  #cg .cgbar.bot { bottom: 0; }
+  #cgTitle {
+    position: absolute; left: 0; right: 0; top: 36%; text-align: center;
+    font-size: 54px; letter-spacing: 22px; color: #f2e2c4; opacity: 0;
+    text-shadow: 0 0 24px rgba(230,168,60,.45);
+    transition: opacity 1.4s ease;
+  }
+  #cgText {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: 16vh;
+    width: 78%; max-width: 900px; text-align: center; font-size: 17px; line-height: 2;
+    color: #e8e2d4; letter-spacing: 3px; opacity: 0; transition: opacity 1s ease;
+    text-shadow: 0 2px 14px rgba(0,0,0,.9);
+  }
+  #cgSkip {
+    position: absolute; right: 24px; bottom: 4vh; font-size: 11px; letter-spacing: 3px;
+    color: rgba(255,255,255,.32);
+  }
 </style>
 </head>
 <body>
@@ -423,6 +520,12 @@
     <div id="wstate"></div>
   </div>
 
+  <div id="skillbar">
+    <div class="sk" data-sk="0"><b>X</b><span>战术冲刺</span><i></i></div>
+    <div class="sk" data-sk="1"><b>C</b><span>肾上腺素</span><i></i></div>
+    <div class="sk" data-sk="2"><b>V</b><span>应急修补</span><i></i></div>
+  </div>
+
   <canvas id="xh" width="200" height="200"></canvas>
   <div id="crosshairdot"></div>
   <canvas id="radar" width="360" height="360"></canvas>
@@ -445,10 +548,10 @@
 <div id="menu" class="screen">
   <div class="mtop">
     <div class="brand">
-      <h1>黎明之前</h1>
+      <h1>黎明之下</h1>
       <div class="en">AFTER&nbsp;DAWN</div>
     </div>
-    <div class="ver mono">v1.0.0 · PC</div>
+    <div class="ver mono">v1.0.8 · PC</div>
   </div>
 
   <div class="mbody">
@@ -458,7 +561,7 @@
         <div class="modetab">
           <div class="modecard on" data-mode="extract">
             <h3>搜 打 撤</h3>
-            <p>带装备进场，搜刮物资、与匪徒交火，准时撤离。死亡将失去全部携带物资。</p>
+            <p>默认联机：进图自动匹配公共房，空位由 AI 补齐。搜刮物资、与匪徒和雇佣兵交火，准时撤离。死亡将失去全部携带物资。</p>
           </div>
           <div class="modecard" data-mode="tutorial">
             <h3>新 手 训 练</h3>
@@ -466,7 +569,11 @@
           </div>
           <div class="modecard" data-mode="bomb">
             <h3>拆弹爆破</h3>
-            <p>4v4 回合制。进攻方安放 C4，防守方拆除，先到 7 分获胜。</p>
+            <p>4v4 回合制。进攻方安放 C4，防守方拆除，先到 7 分获胜。空位由 AI 补齐。</p>
+          </div>
+          <div class="modecard" data-mode="practice">
+            <h3>练 习 模 式</h3>
+            <p>无限弹药、不限时间、阵亡自动满血复活。随便试枪试键位、打靶练枪，不掉装备不扣钱。</p>
           </div>
         </div>
       </div>
@@ -480,14 +587,15 @@
       </div>
 
       <div class="panel" id="netPanel">
-        <div class="ptitle">在线联机</div>
+        <div class="ptitle">联机 · 房间</div>
         <input id="netEmail" class="netin" placeholder="邮箱（作为你的昵称）" autocomplete="off" />
-        <input id="netRoom" class="netin" placeholder="房号 4-8 位，例如 FZ2026" autocomplete="off" />
+        <input id="netRoom" class="netin" placeholder="私人房号 4-8 位，例如 FZ2026" autocomplete="off" />
         <div class="netrow">
-          <div class="netbtn" id="netCreate">创建房间</div>
-          <div class="netbtn" id="netJoin">加入房间</div>
+          <div class="netbtn" id="netCreate">开私人房</div>
+          <div class="netbtn" id="netJoin">进私人房</div>
         </div>
-        <div class="netstat" id="netStat">未联机 · 当前为单机游玩</div>
+        <div class="netstat" id="netStat">未连接 · 开始后自动进入公共匹配</div>
+        <div class="netstat" id="netHint" style="margin-top:6px;color:#6f7a83">默认联机：点开始即进公共房；填房号则只和你朋友玩，空位由 AI 补齐。</div>
       </div>
 
       <div class="panel">
@@ -496,11 +604,14 @@
         <div class="stash" style="margin-top:6px" id="needRow">战备值 <span id="stashGear">0</span></div>
         <div class="stash" style="margin-top:6px">护甲 / 背包 <span id="stashGearName">—</span></div>
         <div class="stash" style="margin-top:6px">行动次数 <span id="stashRuns">0</span></div>
+        <div class="stash" style="margin-top:6px">库存物品 <span id="stashItems">0</span></div>
         <div class="stash" style="margin-top:6px">累计击杀 <span id="stashKills">0</span></div>
+        <button class="btn" id="warehouseBtn" style="margin-top:10px;width:100%">打 开 仓 库</button>
       </div>
 
       <button class="startbtn" id="startBtn">开 始 行 动</button>
       <button class="btn" id="shopBtn" style="margin-top:8px;width:100%">装 备 商 店</button>
+      <button class="btn" id="cgBtn" style="margin-top:8px;width:100%">开 场 剧 情</button>
     </div>
 
     <div class="col mid">
@@ -545,17 +656,35 @@
     <div class="slider">视野 FOV <input id="fov" type="range" min="70" max="105" step="1" value="78"><span id="fovv" class="mono">78</span></div>
     <div class="slider">画质
       <div class="qbtns">
-        <span data-q="high">高</span><span data-q="mid">中</span><span data-q="low">低</span>
+        <span data-q="ultra">极高</span><span data-q="high" class="on">高</span><span data-q="mid">中</span><span data-q="low">低</span>
       </div>
     </div>
     <div class="slider">分辨率
       <div class="qbtns">
-        <span data-r="1080">1080P</span><span data-r="4k">4K</span>
+        <span data-r="1080" class="on">1080P</span><span data-r="4k">4K</span>
+      </div>
+    </div>
+    <div class="slider">超分 FSR
+      <div class="qbtns">
+        <span data-f="off" class="on">关闭</span><span data-f="quality">质量</span><span data-f="balanced">平衡</span><span data-f="performance">性能</span>
       </div>
     </div>
     <button class="btn primary" id="resumeBtn">继 续 行 动</button>
+    <button class="btn" id="micBtn">麦克风：关</button>
+    <button class="btn" id="keysBtn">键位设置</button>
     <button class="btn" id="restartBtn">重新开始本局</button>
     <button class="btn danger" id="quitBtn">返回大厅</button>
+  </div>
+</div>
+
+<!-- ================= 键位设置 ================= -->
+<div id="keys" class="overlay hidden">
+  <div class="obox" style="width:600px;max-height:78vh;overflow:auto">
+    <h2>键位设置</h2>
+    <div class="sub">点击右侧按键，再按新的键 · 自动保存</div>
+    <div id="keysList" class="keysList"></div>
+    <button class="btn primary" id="keysClose">关 闭</button>
+    <button class="btn" id="keysReset">恢复默认</button>
   </div>
 </div>
 
@@ -570,6 +699,47 @@
 </div>
 
 <!-- ================= 装备商店 ================= -->
+<!-- 开场剧情 CG -->
+<div id="cg" class="hidden">
+  <div class="cgbar top"></div>
+  <div class="cgbar bot"></div>
+  <div id="cgTitle">黎 明 之 下</div>
+  <div id="cgText"></div>
+  <div id="cgSkip">按 空 格 跳 过</div>
+</div>
+
+<!-- 仓库（三角洲风格） -->
+<div id="warehouse" class="overlay hidden">
+  <div class="obox">
+    <div class="whhead">
+      <div>
+        <h2>仓 库</h2>
+        <div class="sub" style="margin:0">STASH · 已装备物品不计入格子，可随时换装、出售</div>
+      </div>
+      <div class="whstats">
+        <span>资金<b id="whMoney">$0</b></span>
+        <span>战备值<b id="whGear">0</b></span>
+        <span>容量<b id="whCap">60</b>格</span>
+        <span>库存总值<b id="whValue">0</b></span>
+      </div>
+    </div>
+    <div class="whbody">
+      <div class="whleft">
+        <div class="whgrid" id="whGrid"></div>
+        <div class="whfoot">
+          <button id="whSort">整 理</button>
+          <button id="whExpand">扩容 +2 排 · $25,000</button>
+          <button id="whClose">返回大厅</button>
+        </div>
+      </div>
+      <div class="whright">
+        <div id="whSlots"></div>
+        <div class="whdetail" id="whDetail"><div class="whempty">点左侧格子里的物品查看详情</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="shop" class="overlay hidden">
   <div class="obox" style="width:860px">
     <h2 style="font-size:20px">装 备 商 店</h2>
@@ -631,8 +801,8 @@
   </div>
 </div>
 
-<div id="loading"><div class="l1">黎明之前</div><div class="l2">正在构筑战场…</div></div>
-<div id="lockhint" class="hidden">点击画面 · 锁定鼠标</div>
+<div id="loading"><div class="l1">黎明之下</div><div class="l2">正在构筑战场…</div></div>
+<div id="lockhint" class="hidden">点击画面 · 锁定鼠标<div class="lh2">锁不上就先按 F11 全屏再点；也可用 ← → ↑ ↓ 转身瞄准</div></div>
 
 <script src="three.min.js"></script>
 <div id="medpanel" class="medpanel hidden"><h3>使 用 药 品 · 1-4 选择</h3><div id="medlist"></div><div class="durab" style="margin-top:8px">按 5 或 ESC 关闭</div></div>
@@ -642,6 +812,16 @@
 <script src="engine.js"></script>
 <script src="bots.js"></script>
 <script src="net.js"></script>
+<script src="keys.js"></script>
+<script src="mic.js"></script>
 <script src="main.js"></script>
+<style>
+.keysList{display:flex;flex-direction:column;gap:4px;margin:12px 0 16px}
+.krow{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(255,255,255,.04);border-left:2px solid rgba(224,160,60,.6)}
+.kname{font-size:13px;color:#c9d3dc}
+.kkey{min-width:96px;text-align:center;font-family:Consolas,monospace;font-size:12px;color:#e0c088;border:1px solid rgba(224,160,60,.5);padding:3px 10px;border-radius:3px;cursor:pointer}
+.kkey.waiting{color:#76ff9f;border-color:#76ff9f;animation:kpulse .8s infinite}
+@keyframes kpulse{0%,100%{opacity:1}50%{opacity:.45}}
+</style>
 </body>
 </html>
