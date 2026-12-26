@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黎明之前 · AFTER DAWN</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #080a0c; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #e6e9ec;
+  }
+  #game { position: fixed; inset: 0; }
+  #game canvas { display: block; }
+  .hidden { display: none !important; }
+  .mono { font-family: Consolas, "Courier New", monospace; }
+
+  /* ============ HUD ============ */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  #hud::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,.42) 100%);
+  }
+  body.locked, body.locked * { cursor: none !important; }
+  #lockhint {
+    position: fixed; left: 50%; top: 72%; transform: translate(-50%,-50%); z-index: 20;
+    padding: 14px 26px; border: 1px solid rgba(230,168,60,.5); background: rgba(8,12,15,.85);
+    font-size: 14px; letter-spacing: 2px; color: #f0e2c8; pointer-events: none;
+  }
+  #topbar {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  #timer {
+    font-family: Consolas, monospace; font-size: 26px; letter-spacing: 3px;
+    color: #f0e2c8; text-shadow: 0 0 14px rgba(255,180,60,.45);
+  }
+  #objective { font-size: 13px; color: #b9c2cb; letter-spacing: 1px; }
+  #scoreline { font-size: 15px; letter-spacing: 2px; color: #cfd6dd; margin-top: 2px; }
+  #scoreline b { color: #e6a83c; }
+  #scoreline i { color: #5f9dc8; font-style: normal; }
+
+  #health { position: absolute; left: 30px; bottom: 32px; width: 260px; }
+  .hlabel { font-size: 10px; letter-spacing: 2px; color: #8b949d; margin-bottom: 4px; }
+  .bar { height: 9px; background: rgba(255,255,255,.09); margin-bottom: 7px; position: relative; overflow: hidden; }
+  .bar > div { height: 100%; width: 100%; transition: width .15s linear; }
+  #hpfill { background: linear-gradient(90deg, #4fbf7a, #8be0a0); }
+  #armfill { background: linear-gradient(90deg, #4a86b8, #7fb6dd); }
+  #headfill { background: linear-gradient(90deg, #7a6a3a, #cbb072); }
+  #armorwrap { opacity: .95; }
+
+  #ammobox { position: absolute; right: 34px; bottom: 30px; text-align: right; }
+  #wname { font-size: 13px; letter-spacing: 2px; color: #b9c2cb; margin-bottom: 2px; }
+  #ammo { font-family: Consolas, monospace; }
+  #mag { font-size: 42px; color: #f3e6cc; }
+  #res { font-size: 18px; color: #8b949d; margin-left: 6px; }
+  #wstate { font-size: 11px; color: #e6a83c; letter-spacing: 2px; height: 14px; }
+
+  #xh { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+  #radar {
+    position: absolute; right: 26px; top: 26px;
+    width: 180px; height: 180px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(8,12,15,.55); border-radius: 2px;
+  }
+  #feed { position: absolute; right: 26px; top: 220px; width: 300px; text-align: right; }
+  .feedrow {
+    font-size: 12px; margin-bottom: 3px; color: #cfd6dd;
+    background: rgba(8,12,15,.5); padding: 3px 8px; display: inline-block;
+  }
+  .feedrow .k { color: #e6a83c; }
+  .feedrow .v { color: #d15c4e; }
+
+  #prompt {
+    position: absolute; left: 50%; top: 62%; transform: translateX(-50%);
+    font-size: 14px; color: #f0e2c8; letter-spacing: 1px;
+    background: rgba(8,12,15,.62); padding: 8px 16px; border: 1px solid rgba(230,168,60,.35);
+  }
+  #toasts { position: absolute; left: 50%; top: 26%; transform: translateX(-50%); width: 420px; text-align: center; }
+  .toast {
+    font-size: 13px; color: #e8dcc2; margin-bottom: 6px;
+    background: rgba(8,12,15,.6); padding: 5px 12px; display: inline-block;
+    animation: toastIn .2s ease-out;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+
+  #hitmarker {
+    position: absolute; left: 50%; top: 50%; width: 26px; height: 26px;
+    transform: translate(-50%,-50%) rotate(45deg); opacity: 0;
+  }
+  #hitmarker::before, #hitmarker::after {
+    content: ''; position: absolute; background: #ff5f4a;
+  }
+  #hitmarker::before { left: 50%; top: 0; width: 2px; height: 100%; margin-left: -1px; }
+  #hitmarker::after { top: 50%; left: 0; height: 2px; width: 100%; margin-top: -1px; }
+
+  #vignette {
+    position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(140,0,0,0) 42%, rgba(150,10,10,.85) 100%);
+  }
+  #extractbar, #lootbar, #plantbar {
+    position: absolute; left: 50%; top: 70%; transform: translateX(-50%);
+    width: 300px; height: 8px; background: rgba(255,255,255,.12);
+  }
+  #extractbar div, #lootbar div, #plantbar div { height: 100%; width: 0%; background: #58c98a; }
+  #extractlabel { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); font-size: 12px; letter-spacing: 2px; color: #b9c2cb; white-space: nowrap; }
+
+  #crosshairdot { position: absolute; left: 50%; top: 50%; width: 2px; height: 2px; background: rgba(255,255,255,.85); transform: translate(-50%,-50%); }
+
+  /* ============ 菜单 ============ */
+  .screen {
+    position: fixed; inset: 0; z-index: 50;
+    background:
+      radial-gradient(circle at 20% 12%, rgba(230,168,60,.14), transparent 42%),
+      radial-gradient(circle at 82% 78%, rgba(70,120,170,.16), transparent 48%),
+      linear-gradient(160deg, #0b0e11 0%, #12171c 58%, #0a0d10 100%);
+    display: flex; flex-direction: column;
+  }
+  #menu { padding: 34px 46px 26px; }
+  .mtop { display: flex; align-items: flex-end; justify-content: space-between; }
+  .brand { display: flex; align-items: flex-end; gap: 18px; }
+  .brand h1 {
+    font-size: 54px; letter-spacing: 10px; font-weight: 800;
+    background: linear-gradient(180deg, #ffe9bd, #e0a03c 60%, #a06c1e);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    line-height: 1;
+  }
+  .brand .en { font-size: 13px; letter-spacing: 6px; color: #7d8891; padding-bottom: 8px; }
+  .ver { font-size: 11px; letter-spacing: 2px; color: #5d666e; }
+
+  .mbody { display: flex; gap: 26px; margin-top: 26px; flex: 1; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .col.left { width: 300px; }
+  .col.mid { flex: 1; min-width: 0; }
+  .col.right { width: 330px; }
+
+  .panel { border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); padding: 14px 16px; }
+  .ptitle { font-size: 10px; letter-spacing: 3px; color: #8b949d; margin-bottom: 10px; text-transform: uppercase; }
+
+  .modetab {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .modecard {
+    border: 1px solid rgba(255,255,255,.1); padding: 12px 14px; cursor: pointer;
+    transition: .15s; background: rgba(255,255,255,.02);
+  }
+  .modecard:hover { border-color: rgba(230,168,60,.5); background: rgba(230,168,60,.06); }
+  .modecard.on { border-color: #e0a03c; background: rgba(230,168,60,.1); box-shadow: inset 2px 0 0 #e0a03c; }
+  .modecard h3 { font-size: 16px; letter-spacing: 2px; margin-bottom: 4px; }
+  .modecard p { font-size: 11px; color: #96a0a8; line-height: 1.5; }
+
+  .mapgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .mapcard {
+    position: relative; height: 132px; border: 1px solid rgba(255,255,255,.1);
+    cursor: pointer; overflow: hidden; background: #12171c;
+  }
+  .mapcard .art { position: absolute; inset: 0; opacity: .5; }
+  .mapcard .info { position: absolute; left: 12px; bottom: 10px; }
+  .mapcard h4 { font-size: 15px; letter-spacing: 2px; }
+  .mapcard small { font-size: 9px; letter-spacing: 2px; color: #98a2aa; }
+  .mapcard .size { position: absolute; right: 10px; top: 8px; font-size: 10px; color: #7d8891; font-family: Consolas, monospace; }
+  .mapcard:hover { border-color: rgba(230,168,60,.55); }
+  .mapcard.on { border-color: #e0a03c; box-shadow: 0 0 0 1px #e0a03c inset; }
+  .mapdesc { font-size: 12px; color: #98a2aa; line-height: 1.6; min-height: 38px; margin-top: 10px; }
+
+  .wlist { display: flex; flex-direction: column; gap: 5px; max-height: 210px; overflow-y: auto; padding-right: 4px; }
+  .wrow {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 9px; border: 1px solid transparent; cursor: pointer; font-size: 12px;
+    background: rgba(255,255,255,.025);
+  }
+  .wrow:hover { border-color: rgba(230,168,60,.45); }
+  .wrow.on { border-color: #e0a03c; background: rgba(230,168,60,.1); }
+  .wrow .cls { color: #7d8891; font-size: 10px; letter-spacing: 1px; margin-left: 8px; }
+  .wrow .st { font-family: Consolas, monospace; color: #b9c2cb; font-size: 11px; }
+
+  .sideopt { display: flex; gap: 8px; }
+  .sideopt div {
+    flex: 1; text-align: center; padding: 8px; font-size: 12px; letter-spacing: 1px;
+    border: 1px solid rgba(255,255,255,.1); cursor: pointer;
+  }
+  .sideopt div.on { border-color: #e0a03c; background: rgba(230,168,60,.12); }
+
+  .startbtn {
+    margin-top: auto; padding: 16px; text-align: center; cursor: pointer;
+    background: linear-gradient(90deg, #b8812a, #e0a03c);
+    color: #14100a; font-weight: 800; letter-spacing: 6px; font-size: 17px;
+    border: none; transition: .15s;
+  }
+  .startbtn:hover { filter: brightness(1.12); }
+  .startbtn.disabled { opacity: .4; cursor: not-allowed; }
+
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 11px; color: #96a0a8; }
+  .keys b { color: #d8dee3; font-weight: 600; font-family: Consolas, monospace; }
+
+  .stash { display: flex; justify-content: space-between; font-size: 12px; color: #b9c2cb; }
+  .stash span { font-family: Consolas, monospace; color: #e0a03c; }
+
+  /* ============ 遮罩层 ============ */
+  .overlay {
+    position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+    background: rgba(5,7,9,.82); backdrop-filter: blur(3px);
+  }
+  .obox { width: 420px; border: 1px solid rgba(255,255,255,.1); background: #10151a; padding: 26px 28px; }
+  .obox h2 { font-size: 22px; letter-spacing: 4px; margin-bottom: 4px; }
+  .obox .sub { font-size: 11px; letter-spacing: 2px; color: #7d8891; margin-bottom: 18px; }
+  .btn {
+    display: block; width: 100%; padding: 11px; margin-top: 9px; text-align: center; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); font-size: 13px; letter-spacing: 2px;
+    color: #e6e9ec;
+  }
+  .btn:hover { border-color: #e0a03c; color: #f4e3c2; }
+  .btn.primary { background: linear-gradient(90deg, #b8812a, #e0a03c); color: #14100a; border: none; font-weight: 700; }
+  .btn.danger { border-color: rgba(200,70,60,.5); color: #e08a80; }
+
+  .statline { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; }
+  .statline span:last-child { font-family: Consolas, monospace; color: #e0a03c; }
+  .bigres { font-size: 34px; letter-spacing: 6px; margin: 6px 0 16px; }
+  .ok { color: #6fd39a; }
+  .bad { color: #e0705e; }
+
+  /* 商店 */
+  #buy .obox { width: 760px; }
+  .invcols { display: flex; gap: 18px; margin-bottom: 6px; }
+  .invcol { flex: 1; }
+  .invslot {
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid rgba(255,255,255,.1); padding: 8px 10px; margin-bottom: 6px;
+    background: rgba(255,255,255,.025);
+  }
+  .invslot.on { border-color: #e0a03c; background: rgba(230,168,60,.09); }
+  .iname { font-size: 12.5px; }
+  .iammo { font-size: 12px; color: #b9c2cb; }
+  .ggrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .gcell {
+    min-height: 56px; border: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.03);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 10.5px; color: #cbd4db; text-align: center;
+  }
+  .gcell .gi { font-size: 17px; line-height: 1; }
+  .gcell .gq { font-family: Consolas, monospace; font-size: 10px; color: #e0a03c; }
+  .gcell.empty { background: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 5px, transparent 5px 10px); }
+  .rigrow { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+  .rigcell {
+    width: 62px; height: 46px; border: 1px solid rgba(255,255,255,.12); border-radius: 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 9.5px; color: #cfc6b2; background: rgba(120,100,60,.14);
+  }
+  .rigcell b { font-family: Consolas, monospace; font-size: 12px; color: #e0a03c; }
+  .durab { font-size: 11px; color: #8b949d; line-height: 1.6; }
+  #tut {
+    position: absolute; left: 24px; top: 96px; width: 268px; padding: 14px 16px;
+    border: 1px solid rgba(255,255,255,.12); background: rgba(10,13,16,.72);
+  }
+  #tut h4 { font-size: 12px; letter-spacing: 4px; color: #e0a03c; margin-bottom: 10px; }
+  .tutrow {
+    display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 1.5;
+    color: #8b959e; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+  .tutrow .k { font-family: Consolas, monospace; color: #5d666e; }
+  .tutrow.now { color: #f2e6cd; }
+  .tutrow.now .k { color: #e0a03c; }
+  .tutrow.done { color: #5f7a68; text-decoration: line-through; }
+  .tutrow.done .k { color: #6fd39a; }
+  .medpanel {
+    position: fixed; left: 50%; bottom: 18%; transform: translateX(-50%); z-index: 70; width: 420px;
+    border: 1px solid rgba(255,255,255,.14); background: rgba(12,16,20,.96); padding: 14px 16px;
+  }
+  .medpanel h3 { font-size: 12px; letter-spacing: 3px; color: #e0a03c; margin-bottom: 10px; }
+  .medrow {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1px solid rgba(255,255,255,.09); margin-bottom: 6px; cursor: pointer; font-size: 12.5px;
+  }
+  .medrow:hover { border-color: #e0a03c; background: rgba(230,168,60,.08); }
+  .medrow .k { font-family: Consolas, monospace; color: #7d8891; margin-right: 8px; }
+  .buygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 420px; overflow-y: auto; }
+  .bitem {
+    border: 1px solid rgba(255,255,255,.1); padding: 9px 11px; cursor: pointer; background: rgba(255,255,255,.02);
+  }
+  .bitem:hover { border-color: #e0a03c; }
+  .bitem.cant { opacity: .38; cursor: not-allowed; }
+  .bitem .bn { font-size: 13px; }
+  .bitem .bp { font-size: 11px; color: #e0a03c; font-family: Consolas, monospace; }
+  .bitem .bd { font-size: 10px; color: #7d8891; margin-top: 2px; }
+  .buyhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .buyhead .money { font-family: Consolas, monospace; color: #e0a03c; font-size: 20px; }
+
+  .slider { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 12px; color: #98a2aa; }
+  .slider input { flex: 1; accent-color: #e0a03c; }
+  .qbtns { display: flex; gap: 6px; }
+  .qbtns span {
+    padding: 3px 12px; border: 1px solid rgba(255,255,255,.14); cursor: pointer; font-size: 12px; color: #b9c2cb;
+  }
+  .qbtns span.on { border-color: #e0a03c; color: #f2e2c4; background: rgba(230,168,60,.14); }
+  .lootGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 18px; }
+  .lootItem {
+    position: relative; padding: 14px 12px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.035); cursor: pointer; transition: .12s;
+  }
+  .lootItem:hover { border-color: #e0a03c; background: rgba(230,168,60,.1); }
+  .lootItem.gone { opacity: .25; pointer-events: none; text-decoration: line-through; }
+  .lootItem .ic { font-size: 20px; margin-bottom: 6px; }
+  .lootItem .nm { font-size: 13px; color: #e8e2d4; }
+  .lootItem .val { font-size: 11px; color: #8b949d; margin-top: 4px; }
+  .lootItem .tagline { font-size: 10px; letter-spacing: 1px; color: #e0a03c; margin-top: 6px; }
+
+  /* 商店 */
+  .shoptabs { display: flex; gap: 8px; margin: 14px 0 16px; }
+  .shoptabs span {
+    flex: 1; text-align: center; padding: 8px 0; font-size: 13px; color: #98a2aa;
+    border: 1px solid rgba(255,255,255,.12); cursor: pointer;
+  }
+  .shoptabs span.on { color: #f2e2c4; border-color: #e0a03c; background: rgba(230,168,60,.12); }
+  .shopbody { max-height: 46vh; overflow-y: auto; margin-bottom: 16px; }
+  .shoprow {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border: 1px solid rgba(255,255,255,.09); margin-bottom: 8px; background: rgba(255,255,255,.02);
+  }
+  .shoprow .nm { flex: 1; font-size: 13px; color: #e8e2d4; }
+  .shoprow .nm small { display: block; color: #8b949d; font-size: 11px; margin-top: 3px; }
+  .shoprow .pr { font-family: Consolas, monospace; font-size: 13px; color: #e0a03c; width: 96px; text-align: right; }
+  .shoprow button {
+    padding: 6px 14px; font-size: 12px; background: transparent; color: #e6e1d4;
+    border: 1px solid rgba(230,168,60,.5); cursor: pointer; font-family: inherit;
+  }
+  .shoprow button:hover { background: rgba(230,168,60,.14); }
+  .shoprow button.own { border-color: rgba(255,255,255,.18); color: #8b949d; cursor: default; }
+  .shoprow button.on { background: #e0a03c; color: #14181b; border-color: #e0a03c; }
+  .modpick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .modpick span {
+    padding: 6px 12px; border: 1px solid rgba(255,255,255,.14); font-size: 12px; cursor: pointer; color: #b9c2cb;
+  }
+  .modpick span.on { border-color: #e0a03c; color: #f2e2c4; background: rgba(230,168,60,.12); }
+
+  /* 撤离动画 */
+  #exFade {
+    position: fixed; inset: 0; z-index: 70; background: #05070a;
+    display: flex; align-items: center; justify-content: center;
+    animation: exIn .5s ease forwards;
+  }
+  @keyframes exIn { from { opacity: 0; } to { opacity: 1; } }
+  .exInner { text-align: center; position: relative; }
+  .exRing {
+    width: 120px; height: 120px; margin: 0 auto 22px; border-radius: 50%;
+    border: 2px solid rgba(230,168,60,.25); border-top-color: #e0a03c;
+    animation: exSpin 1s linear infinite;
+  }
+  @keyframes exSpin { to { transform: rotate(360deg); } }
+  .exText { font-size: 24px; letter-spacing: 8px; color: #f0e2c8; }
+  .exSub { margin-top: 10px; font-size: 13px; letter-spacing: 3px; color: #8b949d; }
+
+  /* 搜箱扫描 */
+  .lootScan {
+    position: relative; height: 108px; margin: 14px 0 6px; overflow: hidden;
+    border: 1px solid rgba(230,168,60,.25); background: rgba(230,168,60,.04);
+  }
+  .lootScan .mag { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 30px; color: #e0a03c; opacity: .9; }
+  .lootScan .beam {
+    position: absolute; top: 0; bottom: 0; width: 90px;
+    background: linear-gradient(90deg, rgba(230,168,60,0), rgba(230,168,60,.35), rgba(230,168,60,0));
+    animation: scan 1.05s linear infinite;
+  }
+  @keyframes scan { from { left: -90px; } to { left: 100%; } }
+  .lootScan .txt { position: absolute; left: 12px; bottom: 8px; font-size: 11px; letter-spacing: 2px; color: #b99a63; }
+  .lootItem.reveal { animation: reveal .28s ease both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  #loading {
+    position: fixed; inset: 0; z-index: 70; background: #080a0c;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+  }
+  #loading .l1 { font-size: 26px; letter-spacing: 10px; color: #e0a03c; }
+  #loading .l2 { font-size: 12px; letter-spacing: 3px; color: #6c757d; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="timer">15:00</div>
+    <div id="objective">—</div>
+    <div id="scoreline" class="hidden"></div>
+  </div>
+
+  <div id="health">
+    <div class="hlabel">生命 <span id="hpnum" class="mono">100</span></div>
+    <div class="bar"><div id="hpfill"></div></div>
+    <div class="hlabel">头盔 <span id="headnum" class="mono">0/0</span></div>
+    <div class="bar"><div id="headfill" style="width:0%"></div></div>
+    <div class="hlabel">护甲 <span id="armnum" class="mono">0</span></div>
+    <div class="bar"><div id="armfill" style="width:0%"></div></div>
+  </div>
+
+  <div id="ammobox">
+    <div id="wname">—</div>
+    <div id="ammo"><span id="mag">0</span><span id="res">/ 0</span></div>
+    <div id="wstate"></div>
+  </div>
+
+  <canvas id="xh" width="200" height="200"></canvas>
+  <div id="crosshairdot"></div>
+  <canvas id="radar" width="360" height="360"></canvas>
+  <div id="feed"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="toasts"></div>
+  <div id="hitmarker"></div>
+  <div id="vignette"></div>
+
+  <div id="tut" class="hidden">
+    <h4>新 手 训 练</h4>
+    <div id="tutList"></div>
+  </div>
+
+  <div id="extractbar" class="hidden"><div id="extractfill"></div><span id="extractlabel"></span></div>
+  <div id="plantbar" class="hidden"><div id="plantfill"></div><span id="plantlabel"></span></div>
+</div>
+
+<!-- ================= 主菜单 ================= -->
+<div id="menu" class="screen">
+  <div class="mtop">
+    <div class="brand">
+      <h1>黎明之前</h1>
+      <div class="en">AFTER&nbsp;DAWN</div>
+    </div>
+    <div class="ver mono">v1.0.0 · PC</div>
+  </div>
+
+  <div class="mbody">
+    <div class="col left">
+      <div class="panel">
+        <div class="ptitle">游戏模式</div>
+        <div class="modetab">
+          <div class="modecard on" data-mode="extract">
+            <h3>搜 打 撤</h3>
+            <p>带装备进场，搜刮物资、与匪徒交火，准时撤离。死亡将失去全部携带物资。</p>
+          </div>
+          <div class="modecard" data-mode="tutorial">
+            <h3>新 手 训 练</h3>
+            <p>训练营里熟悉移动、开镜、搜刮、背包、用药、商店改枪，最后击倒第一个敌人。</p>
+          </div>
+          <div class="modecard" data-mode="bomb">
+            <h3>拆弹爆破</h3>
+            <p>4v4 回合制。进攻方安放 C4，防守方拆除，先到 7 分获胜。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">阵营（拆弹模式）</div>
+        <div class="sideopt">
+          <div class="on" data-side="atk">进攻方</div>
+          <div data-side="def">防守方</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">仓库</div>
+        <div class="stash">累计资金 <span id="stashMoney">0</span></div>
+        <div class="stash" style="margin-top:6px">战备值 <span id="stashGear">0</span></div>
+        <div class="stash" style="margin-top:6px">护甲 / 背包 <span id="stashGearName">—</span></div>
+        <div class="stash" style="margin-top:6px">行动次数 <span id="stashRuns">0</span></div>
+        <div class="stash" style="margin-top:6px">累计击杀 <span id="stashKills">0</span></div>
+      </div>
+
+      <button class="startbtn" id="startBtn">开 始 行 动</button>
+      <button class="btn" id="shopBtn" style="margin-top:8px;width:100%">装 备 商 店</button>
+    </div>
+
+    <div class="col mid">
+      <div class="panel" style="flex:1;display:flex;flex-direction:column">
+        <div class="ptitle">作战地图</div>
+        <div class="mapgrid" id="mapGrid"></div>
+        <div class="mapdesc" id="mapDesc">—</div>
+        <div class="ptitle" style="margin-top:18px">操作说明</div>
+        <div class="keys">
+          <div><b>W A S D</b> 移动</div><div><b>鼠标</b> 转动视角</div>
+          <div><b>左键</b> 射击（腰射）</div><div><b>右键</b> 开镜瞄准</div>
+          <div><b>Shift</b> 蹲下</div><div><b>Z</b> 趴下</div>
+          <div><b>Q / E</b> 左 / 右探头</div><div><b>Ctrl</b> 冲刺</div>
+          <div><b>空格</b> 跳跃</div><div><b>R</b> 换弹</div>
+          <div><b>1 / 2 / 3</b> 切换武器</div><div><b>Tab</b> 背包</div>
+          <div><b>F</b> 搜刮 / 撤离 / 安放</div><div><b>H</b> 使用医疗包</div>
+          <div><b>B</b> 购买（爆破）</div><div><b>Esc</b> 暂停</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col right">
+      <div class="panel" style="flex:1;display:flex;flex-direction:column">
+        <div class="ptitle">出战主武器</div>
+        <div class="wlist" id="wlist"></div>
+        <div class="panel" style="margin-top:12px;border-color:rgba(230,168,60,.25)">
+          <div class="ptitle">武器数据</div>
+          <div id="wstat" style="font-size:12px;line-height:1.8;color:#b9c2cb">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 暂停 ================= -->
+<div id="pause" class="overlay hidden">
+  <div class="obox">
+    <h2>行动暂停</h2>
+    <div class="sub">PAUSED</div>
+    <div class="slider">鼠标灵敏度 <input id="sens" type="range" min="0.3" max="3" step="0.05" value="1"><span id="sensv" class="mono">1.00</span></div>
+    <div class="slider">音量 <input id="vol" type="range" min="0" max="1" step="0.05" value="0.55"><span id="volv" class="mono">0.55</span></div>
+    <div class="slider">视野 FOV <input id="fov" type="range" min="70" max="105" step="1" value="78"><span id="fovv" class="mono">78</span></div>
+    <div class="slider">画质
+      <div class="qbtns">
+        <span data-q="high">高</span><span data-q="mid">中</span><span data-q="low">低</span>
+      </div>
+    </div>
+    <div class="slider">分辨率
+      <div class="qbtns">
+        <span data-r="1080">1080P</span><span data-r="4k">4K</span>
+      </div>
+    </div>
+    <button class="btn primary" id="resumeBtn">继 续 行 动</button>
+    <button class="btn" id="restartBtn">重新开始本局</button>
+    <button class="btn danger" id="quitBtn">返回大厅</button>
+  </div>
+</div>
+
+<!-- ================= 容器搜刮 ================= -->
+<div id="loot" class="overlay hidden">
+  <div class="obox" style="width:640px">
+    <h2 style="font-size:20px" id="lootTitle">旅行箱</h2>
+    <div class="sub">点击物品收入背包 · F / ESC 关闭</div>
+    <div id="lootGrid" class="lootGrid"></div>
+    <button class="btn primary" id="lootClose">关 闭</button>
+  </div>
+</div>
+
+<!-- ================= 装备商店 ================= -->
+<div id="shop" class="overlay hidden">
+  <div class="obox" style="width:860px">
+    <h2 style="font-size:20px">装 备 商 店</h2>
+    <div class="sub">资金 <span id="shopMoney" class="mono">0</span> · 当前战备值 <span id="shopGear" class="mono">0</span></div>
+    <div class="shoptabs">
+      <span data-tab="weapon" class="on">枪械</span>
+      <span data-tab="armor">护甲</span>
+      <span data-tab="helm">头盔</span>
+      <span data-tab="rig">胸挂</span>
+      <span data-tab="med">药品</span>
+      <span data-tab="pack">背包</span>
+      <span data-tab="mod">改枪</span>
+    </div>
+    <div id="shopBody" class="shopbody"></div>
+    <button class="btn primary" id="shopClose">离 开 商 店</button>
+  </div>
+</div>
+
+<!-- 撤离动画 -->
+<div id="exFade" class="hidden">
+  <div class="exInner">
+    <div class="exRing"></div>
+    <div class="exText">正在撤离</div>
+    <div class="exSub" id="exFadeSub">通往工厂的路</div>
+  </div>
+</div>
+
+<!-- ================= 背包 ================= -->
+<div id="inv" class="overlay hidden">
+  <div class="obox" style="width:600px">
+    <h2 style="font-size:20px">背 包</h2>
+    <div class="sub">TAB / ESC 关闭 · 查看期间行动暂停</div>
+    <div id="invBody"></div>
+    <button class="btn primary" id="invClose">返 回 战 斗</button>
+  </div>
+</div>
+
+<!-- ================= 商店 ================= -->
+<div id="buy" class="overlay hidden">
+  <div class="obox">
+    <div class="buyhead">
+      <div>
+        <h2 style="font-size:20px">装备商店</h2>
+        <div class="sub" style="margin-bottom:0">购买时间有限，按 B 关闭</div>
+      </div>
+      <div class="money" id="buyMoney">$800</div>
+    </div>
+    <div class="buygrid" id="buyGrid"></div>
+  </div>
+</div>
+
+<!-- ================= 结算 ================= -->
+<div id="result" class="overlay hidden">
+  <div class="obox">
+    <div class="bigres" id="resTitle">撤离成功</div>
+    <div id="resBody"></div>
+    <button class="btn primary" id="againBtn">再来一局</button>
+    <button class="btn" id="menuBtn">返回大厅</button>
+  </div>
+</div>
+
+<div id="loading"><div class="l1">黎明之前</div><div class="l2">正在构筑战场…</div></div>
+<div id="lockhint" class="hidden">点击画面 · 锁定鼠标</div>
+
+<script src="three.min.js"></script>
+<div id="medpanel" class="medpanel hidden"><h3>使 用 药 品 · 1-4 选择</h3><div id="medlist"></div><div class="durab" style="margin-top:8px">按 5 或 ESC 关闭</div></div>
+<script src="data.js"></script>
+<script src="maps.js"></script>
+<script src="engine.js"></script>
+<script src="bots.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
