@@ -1,4 +1,4 @@
-name: Sync liming site v3
+name: Sync liming site v4
 on:
   push:
     paths: ['.github/workflows/sync-liming-v2.yml']
@@ -14,7 +14,7 @@ jobs:
         run: |
           rm -f s.zip
           for i in $(seq 1 10); do
-            if wget -q -O s.zip --timeout=40 --tries=2 'https://aka.doubaocdn.com/s/UQXZaHvunn' && [ -s s.zip ]; then break; fi
+            if wget -q -O s.zip --timeout=40 --tries=2 'https://aka.doubaocdn.com/s/s01XFQKWiz' && [ -s s.zip ]; then break; fi
             sleep 6
           done
           ls -l s.zip
@@ -28,5 +28,5 @@ jobs:
           git config user.name 'xs-bot'
           git config user.email 'bot@users.noreply.github.com'
           git add -A liming
-          git commit -m 'deploy liming v1.0.9 (mouse lock fix)' || echo 'no changes'
+          git commit -m 'deploy liming v1.0.9' || echo 'no changes'
           git push
