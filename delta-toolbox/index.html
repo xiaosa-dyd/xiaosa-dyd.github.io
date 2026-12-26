@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三角洲行动工具盒 v3.0 · 2026-12-26</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">XS</div>
+    <h1>三角洲行动工具盒<span>v3.0 精算版</span></h1>
+    <div class="hmeta">
+      <div>数据日期 <b id="hdate">—</b></div>
+      <div>更新 <b id="hupd">—</b></div>
+      <div>赛季 <b id="hseason">—</b></div>
+      <div>剩余 <b id="hleft">—</b> 天</div>
+    </div>
+  </header>
+
+  <nav id="nav">
+    <button data-p="ov" class="on"><i>1</i>总览</button>
+    <button data-p="pw"><i>2</i>密码门</button>
+    <button data-p="set"><i>3</i>套装精算</button>
+    <button data-p="dx"><i>4</i>假账 · 兑换</button>
+    <button data-p="gun"><i>5</i>枪械库</button>
+    <button data-p="mod"><i>6</i>改装方案</button>
+    <button data-p="cf"><i>7</i>特勤处制造</button>
+    <button data-p="am"><i>8</i>子弹倒卖</button>
+    <button data-p="memo"><i>9</i>存档</button>
+  </nav>
+
+  <main>
+    <section class="page on" id="p-ov"></section>
+    <section class="page" id="p-pw"></section>
+    <section class="page" id="p-set"></section>
+    <section class="page" id="p-dx"></section>
+    <section class="page" id="p-gun"></section>
+    <section class="page" id="p-mod"></section>
+    <section class="page" id="p-cf"></section>
+    <section class="page" id="p-am"></section>
+    <section class="page" id="p-memo"></section>
+  </main>
+
+  <footer>
+    <span>数据源：洲助手 / 一图流 kkrb / 三角洲助手 upx8 / 跑刀 paodao / 3DM</span>
+    <span>数值为当日快照，行情类数据每 30 分钟波动，交易前请二次确认</span>
+    <span style="margin-left:auto">XS 产品 · 三角洲行动工具盒 v3.0</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="./data/01-meta.js"></script>
+<script src="./data/02-sets.js"></script>
+<script src="./data/03-codes.js"></script>
+<script src="./data/04-guns.js"></script>
+<script src="./data/05-craft.js"></script>
+<script src="./data/06-ammo.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
