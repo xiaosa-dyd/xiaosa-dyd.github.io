@@ -1,0 +1,31 @@
+name: Sync liming site
+on:
+  push:
+    paths: ['.github/workflows/sync-liming.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: |
+          for i in $(seq 1 8); do
+            if wget -q -O s.zip --timeout=40 --tries=2 'https://aka.doubaocdn.com/s/cPS6txBW2Z' && [ -s s.zip ]; then break; fi
+            sleep 5
+          done
+          ls -l s.zip
+      - name: extract
+        run: |
+          mkdir -p liming
+          python3 -c "import zipfile;zipfile.ZipFile('s.zip').extractall('liming')"
+          ls liming
+      - name: commit
+        run: |
+          git config user.name 'xs-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add -A liming
+          git commit -m 'deploy liming' || echo 'no changes'
+          git push
