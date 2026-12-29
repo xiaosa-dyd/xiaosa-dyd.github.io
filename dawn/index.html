@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>黎明之下 · UNDER DAWN — 下载</title>
+<meta name="description" content="黎明之下 UNDER DAWN：Windows PC 战术射击游戏，搜打撤、拆弹爆破、安全区、跨年烟花、联机对战。" />
+<style>
+  :root{
+    --bg:#070a0d; --panel:#0e1418; --line:#1d262d; --ink:#e8eef3; --dim:#8c9aa6;
+    --gold:#e0b45a; --gold2:#f3d28a; --steel:#4d7ea8; --danger:#d2603f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif;}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+    background:linear-gradient(180deg,rgba(7,10,13,.96),rgba(7,10,13,.72));border-bottom:1px solid var(--line);}
+  .nav{display:flex;align-items:center;gap:18px;height:62px}
+  .brand{display:flex;align-items:baseline;gap:10px;font-weight:700;letter-spacing:.06em}
+  .brand b{font-size:20px}
+  .brand span{font-size:11px;color:var(--gold);letter-spacing:.26em}
+  .nav .sp{flex:1}
+  .nav a.link{font-size:14px;color:var(--dim)}
+  .nav a.link:hover{color:var(--ink)}
+  .tag{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+
+  .hero{position:relative;overflow:hidden;padding:74px 0 62px;border-bottom:1px solid var(--line)}
+  .hero:before{content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(1000px 420px at 12% -10%, rgba(224,180,90,.16), transparent 60%),
+      radial-gradient(760px 380px at 88% 0%, rgba(77,126,168,.20), transparent 62%),
+      linear-gradient(180deg,#0b1014,#070a0d 70%);
+  }
+  .hero:after{content:"";position:absolute;inset:auto 0 0 0;height:120px;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 64px);
+    mask-image:linear-gradient(180deg,transparent,#000);}
+  .hero .wrap{position:relative}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.2em;
+    color:var(--gold);border:1px solid rgba(224,180,90,.35);border-radius:999px;padding:6px 13px;
+    background:rgba(224,180,90,.07)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+  h1{font-size:clamp(40px,6.4vw,72px);line-height:1.04;margin:20px 0 6px;letter-spacing:.12em}
+  h1 em{font-style:normal;color:var(--gold2)}
+  .en{font-size:13px;letter-spacing:.5em;color:#6e7b88;margin-bottom:16px}
+  .lead{max-width:620px;color:#b6c3ce;font-size:16px;line-height:1.85}
+  .lead b{color:#fff;font-weight:600}
+  .cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:30px}
+  .btn{display:inline-flex;align-items:center;gap:10px;border-radius:10px;padding:15px 26px;
+    font-weight:700;font-size:16px;border:1px solid transparent;transition:.18s transform,.18s box-shadow}
+  .btn-main{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231803;
+    box-shadow:0 10px 30px rgba(224,180,90,.22)}
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(224,180,90,.32)}
+  .btn-ghost{border-color:var(--line);color:#cfd9e2;background:rgba(255,255,255,.02)}
+  .btn-ghost:hover{border-color:#3a4a56;background:rgba(255,255,255,.05)}
+  .meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;color:#7f8d99;font-size:13px}
+  .meta i{font-style:normal;color:#c9d4de}
+  .badge{display:inline-block;font-size:12px;color:#9fb0bd;border:1px dashed #2b3742;border-radius:6px;padding:3px 8px}
+
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:24px;letter-spacing:.08em;margin:0 0 8px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:26px}
+  .grid{display:grid;gap:16px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:linear-gradient(180deg,#111820,#0c1116);border:1px solid var(--line);
+    border-radius:12px;padding:20px;position:relative;overflow:hidden}
+  .card:before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;
+    background:linear-gradient(90deg,var(--accent,#4d7ea8),transparent 80%)}
+  .card h3{margin:6px 0 8px;font-size:17px}
+  .card p{margin:0;color:#95a3af;font-size:13.5px;line-height:1.75}
+  .card .k{font-size:11px;letter-spacing:.22em;color:#6d7b87}
+
+  ul.list{margin:0;padding-left:18px;color:#a7b5c0;font-size:14px;line-height:2}
+  ul.list b{color:#fff}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed #1b242b;font-size:14px;color:#9fadb9}
+  .kv:last-child{border-bottom:0}
+  .kv b{color:#dfe8ef;font-weight:600}
+
+  .note{background:rgba(77,126,168,.07);border:1px solid rgba(77,126,168,.28);border-radius:10px;
+    padding:16px 18px;color:#b7c6d3;font-size:13.5px;line-height:1.8}
+  .warn{background:rgba(210,96,63,.07);border:1px solid rgba(210,96,63,.3);border-radius:10px;
+    padding:16px 18px;color:#dcc3ba;font-size:13.5px;line-height:1.8}
+
+  footer{padding:34px 0 48px;color:#66737f;font-size:13px}
+  .foot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .minor{color:#4f5b66;font-size:12px}
+
+  @media (max-width:900px){
+    .g4,.g3,.g2{grid-template-columns:1fr 1fr}
+    .hero{padding:48px 0 40px}
+  }
+  @media (max-width:620px){
+    .g4,.g3,.g2{grid-template-columns:1fr}
+    .nav .link{display:none}
+    h1{letter-spacing:.06em}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><b>黎明之下</b><span>UNDER DAWN</span></div>
+    <div class="sp"></div>
+    <a class="link" href="#modes">模式</a>
+    <a class="link" href="#net">联机</a>
+    <a class="link" href="#spec">配置</a>
+    <a class="link" href="#faq">常见问题</a>
+    <span class="tag">v0.5 · Unity 6</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>PC · WINDOWS · 第一人称战术射击</span>
+    <h1>黎明<em>之下</em></h1>
+    <div class="en">UNDER　DAWN</div>
+    <p class="lead">
+      一张大地图，一支小队，一条命。<b>搜打撤</b>里清场撤离，<b>拆弹爆破</b>里攻守博弈，
+      <b>2000×2000 安全区</b>里拉闸突围；跨年夜还能在广场上用可乐瓶和火药<b>自己造烟花</b>。
+      这是《黎明之下》第五个可玩版本。
+    </p>
+    <div class="cta">
+      <a class="btn btn-main" href="https://aka.doubaocdn.com/s/ex4l5WM3Kd" id="dl">
+        ⬇ 下载 Windows 版（38.7 MB）
+      </a>
+      <a class="btn btn-ghost" href="#modes">先看有什么玩法</a>
+    </div>
+    <div class="meta">
+      <span>版本 <i>v0.5</i></span>
+      <span>引擎 <i>Unity 6</i></span>
+      <span>解压即玩 <i>无需安装</i></span>
+      <span>模式 <i>5 种 + 联机</i></span>
+    </div>
+    <div style="margin-top:26px"><span class="badge">下载后解压 → 双击 黎明之下.exe</span></div>
+  </div>
+</div>
+
+<section id="modes">
+  <div class="wrap">
+    <h2>五个模式，一张大厅进</h2>
+    <div class="sub">键位 1 / 2 / 3 / 4 / 5 直接进图，Esc 释放鼠标，M 回大厅。</div>
+    <div class="grid g4">
+      <div class="card" style="--accent:#5a9ec9"><div class="k">01</div><h3>搜打撤</h3>
+        <p>西特工程场 400×400，3 名队友 6 个敌人。清完敌人去撤离点，路上 F 搜索盒子捡装备。</p></div>
+      <div class="card" style="--accent:#d2603f"><div class="k">02</div><h3>拆弹爆破</h3>
+        <p>港湾仓库独立地图，攻方 5 人机、守方 2 队友。45 秒安包 / 5 秒拆包，人机会互相打。</p></div>
+      <div class="card" style="--accent:#6fae5c"><div class="k">03</div><h3>安全区</h3>
+        <p>2000×2000 超大地形，室内 140×90 大房子作战。拉下东西两处电闸才能撤离。</p></div>
+      <div class="card" style="--accent:#a97ae0"><div class="k">04</div><h3>跨年烟花</h3>
+        <p>夜间广场。捡可乐瓶 → 烟花台做弹（火药无限）→ 铁炮体装填 → 打火机点火升空。</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card" style="--accent:#4d7ea8"><div class="k">05</div><h3>联机对战</h3>
+        <p>120×120 对战场，8 个出生点，真人对真人互相射击，阵亡 3 秒后在出生点复活。</p></div>
+      <div class="card" style="--accent:#e0b45a"><div class="k">+</div><h3>仓库 / 商店 / 改枪台</h3>
+        <p>三角洲式仓库格子，9 把枪 + 三级护甲 + 三种背包；改枪台装瞄具、枪口、握把、扩容弹匣。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="net">
+  <div class="wrap">
+    <h2>联机怎么开</h2>
+    <div class="sub">直连房间，不需要账号，房主就是服务器。</div>
+    <div class="grid g3">
+      <div class="card"><h3>① 房主</h3><p>大厅按 <b>5</b> 打开联机面板，填昵称和端口（默认 7777），点「创建房间」。面板会显示本机 IP。</p></div>
+      <div class="card"><h3>② 队友</h3><p>填房主的 IP 和端口，点「加入房间」。同一 Wi-Fi 直接填房主内网 IP 即可。</p></div>
+      <div class="card"><h3>③ 异地</h3><p>需要房主在路由器上把端口映射出去，或者两边都装蒲公英之类组虚拟局域网，再填虚拟 IP。</p></div>
+    </div>
+    <div class="note" style="margin-top:16px">
+      现在是直连 TCP：局域网即开即用；异地在没端口映射时会连不上——这不是 bug。账号登录 + 中继服务器还没做。
+    </div>
+  </div>
+</section>
+
+<section id="spec">
+  <div class="wrap">
+    <h2>运行环境</h2>
+    <div class="sub">在 Windows 10 / 11 实机测过，集显也能跑。</div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="kv"><span>系统</span><b>Windows 10 / 11 64 位</b></div>
+        <div class="kv"><span>显卡</span><b>支持 DirectX 12（核显可跑基础画质）</b></div>
+        <div class="kv"><span>内存</span><b>建议 8 GB 以上</b></div>
+        <div class="kv"><span>硬盘</span><b>解压后约 200 MB</b></div>
+        <div class="kv"><span>外设</span><b>键鼠（需要鼠标锁定）</b></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:2px">v0.5 这版改了什么</h3>
+        <ul class="list">
+          <li>烟花台按钮点不到的问题修好了，<b>烟花能正常做</b></li>
+          <li>烟花模式取消准星，加亮场地、加「烟花台 按 F 制作」标牌</li>
+          <li>弹匣打空<b>自动换弹</b>；开火有<b>真后坐力</b>（镜头上抬）</li>
+          <li>人物有<b>眨眼、皱眉、张嘴</b>表情，中弹会抽搐缩头</li>
+          <li>受伤<b>红屏 + 镜头抖 + 闷哼</b>，中弹、开枪、换弹、烟花都有声音</li>
+          <li>大厅开始页重做：金色主视觉 + 模式卡 + 版本徽标</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>常见问题</h2>
+    <div class="sub">开局最容易踩的三个坑。</div>
+    <div class="grid g3">
+      <div class="card"><h3>鼠标不锁定 / 转不动</h3><p>进图后点一下画面即可重新锁定；按 Esc 是主动释放鼠标，方便切窗口。</p></div>
+      <div class="card"><h3>点按钮没反应</h3><p>v0.5 已修。旧版本在烟花台/仓库面板里点不动，是因为鼠标被重新锁回去了。</p></div>
+      <div class="card"><h3>联机连不上</h3><p>先确认在同一局域网、端口没被防火墙拦；异地必须先做端口映射。</p></div>
+    </div>
+    <div class="warn" style="margin-top:16px">
+      这是个人自制项目，非商业发行；下载包内不含任何联网账号信息，联机只在你和朋友之间直连。
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>黎明之下 · UNDER DAWN &nbsp;|&nbsp; v0.5 &nbsp;|&nbsp; Unity 6</div>
+    <div class="minor">页面托管于 GitHub Pages · 下载为 Windows 压缩包</div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('dl').addEventListener('click', function(){
+    this.textContent = '正在跳转下载…';
+    setTimeout(()=>{ this.textContent = '⬇ 下载 Windows 版（38.7 MB）'; }, 4000);
+  });
+</script>
+</body>
+</html>
