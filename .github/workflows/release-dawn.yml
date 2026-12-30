@@ -40,27 +40,13 @@ jobs:
           echo DONE
       - name: Point site download buttons at the permanent release asset
         run: |
-          python3 - <<'PY'
-          import pathlib
-          dawn = 'https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.5/DawnAfter-Unity6-v0.5.zip'
-          tb = 'https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/toolbox-v3.0/DeltaToolbox-v3.0.exe'
-          mapping = [
-              ('dawn/index.html', 'https://aka.doubaocdn.com/s/ex4l5WM3Kd', dawn),
-              ('resources/index.html', 'https://aka.doubaocdn.com/s/ex4l5WM3Kd', dawn),
-              ('resources/index.html', 'https://aka.doubaocdn.com/s/QEiWeHhgLV', tb),
-              ('index.html', 'https://aka.doubaocdn.com/s/QEiWeHhgLV', tb),
-          ]
-          for rel, old, new in mapping:
-              p = pathlib.Path(rel)
-              if not p.exists():
-                  continue
-              s = p.read_text(encoding='utf-8')
-              if old in s:
-                  p.write_text(s.replace(old, new), encoding='utf-8')
-                  print('patched', rel, '->', new)
-              else:
-                  print('skip', rel)
-          PY
+          set -e
+          DAWN='https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.5/DawnAfter-Unity6-v0.5.zip'
+          TB='https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/toolbox-v3.0/DeltaToolbox-v3.0.exe'
+          sed -i "s#https://aka.doubaocdn.com/s/ex4l5WM3Kd#$DAWN#g" dawn/index.html resources/index.html
+          sed -i "s#https://aka.doubaocdn.com/s/QEiWeHhgLV#$TB#g" resources/index.html index.html
+          echo 'remaining temp links:'
+          grep -rho 'aka\.doubaocdn\.com/s/[A-Za-z0-9]*' --include='*.html' . | sort -u || true
           git config user.name 'xs-site-bot'
           git config user.email 'xs-site-bot@users.noreply.github.com'
           if git diff --quiet; then
