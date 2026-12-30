@@ -1,0 +1,37 @@
+name: Publish Dawn v0.5 release
+on:
+  push:
+    paths:
+      - '.github/workflows/release-dawn.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download zip from CDN mirror
+        run: |
+          set -e
+          URL='https://aka.doubaocdn.com/s/ex4l5WM3Kd'
+          for i in $(seq 1 8); do
+            if curl -fsSL --retry 2 --max-time 420 -o DawnAfter-Unity6-v0.5.zip "$URL" && [ -s DawnAfter-Unity6-v0.5.zip ]; then echo GOT; break; fi
+            sleep 10
+          done
+          ls -l DawnAfter-Unity6-v0.5.zip
+          python3 -c "import hashlib;print('SHA256', hashlib.sha256(open('DawnAfter-Unity6-v0.5.zip','rb').read()).hexdigest().upper())"
+          test "$(stat -c %s DawnAfter-Unity6-v0.5.zip)" -gt 30000000
+      - name: Create release and upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          REPO=xiaosa-dyd/xiaosa-dyd.github.io
+          gh release view dawn-v0.5 -R $REPO >/dev/null 2>&1 || gh release create dawn-v0.5 -R $REPO --title '黎明之下 v0.5（Unity 6 · Windows 64 位）' --notes '黎旀之下 v0.5 Unity 6 构建，Windows 10/11 64 位，解压后双击 黎旀之下.exe 即可。含搜打撐、拆弹爆破、安全区、跨年烟花与联机大厅（不含账号/中继联机、FSR、光影包系统）。
+
+SHA-256: 23DF90FBDA A3D0F5B257C99B8C6D47FB48884302EABA7968352B2A4C36700DF7（去空格）' --notes 'see body'
+          gh release upload dawn-v0.5 DawnAfter-Unity6-v0.5.zip --clobber -R $REPO
+          gh release view dawn-v0.5 -R $REPO --json assets -q '.assets[].name'
+          echo DONE
