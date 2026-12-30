@@ -29,8 +29,8 @@ jobs:
           NOTES: |
             UNDER DAWN v0.5 (Unity 6), Windows 10/11 x64.
             Unzip, then double click the exe inside to play.
-            SHA-256: 23DF90FBDA A3D0F5B257C99B8C6D47FB48884302EABA7968352B2A4C36700DF7
             Size: 40611919 bytes
+            SHA-256: 23df90fbdaa3d0f5b257c99b8c6d47fb48884302eaba7968352b2a4c36700df7
         run: |
           set -e
           REPO=xiaosa-dyd/xiaosa-dyd.github.io
@@ -38,3 +38,35 @@ jobs:
           gh release upload dawn-v0.5 DawnAfter-Unity6-v0.5.zip --clobber -R $REPO
           gh release view dawn-v0.5 -R $REPO --json assets -q '.assets[].name'
           echo DONE
+      - name: Point site download buttons at the permanent release asset
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          dawn = 'https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.5/DawnAfter-Unity6-v0.5.zip'
+          tb = 'https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/toolbox-v3.0/DeltaToolbox-v3.0.exe'
+          mapping = [
+              ('dawn/index.html', 'https://aka.doubaocdn.com/s/ex4l5WM3Kd', dawn),
+              ('resources/index.html', 'https://aka.doubaocdn.com/s/ex4l5WM3Kd', dawn),
+              ('resources/index.html', 'https://aka.doubaocdn.com/s/QEiWeHhgLV', tb),
+              ('index.html', 'https://aka.doubaocdn.com/s/QEiWeHhgLV', tb),
+          ]
+          for rel, old, new in mapping:
+              p = pathlib.Path(rel)
+              if not p.exists():
+                  continue
+              s = p.read_text(encoding='utf-8')
+              if old in s:
+                  p.write_text(s.replace(old, new), encoding='utf-8')
+                  print('patched', rel, '->', new)
+              else:
+                  print('skip', rel)
+          PY
+          git config user.name 'xs-site-bot'
+          git config user.email 'xs-site-bot@users.noreply.github.com'
+          if git diff --quiet; then
+            echo 'site links already permanent'
+          else
+            git add -A
+            git commit -m 'chore: point all download buttons at permanent GitHub release assets'
+            git push
+          fi
