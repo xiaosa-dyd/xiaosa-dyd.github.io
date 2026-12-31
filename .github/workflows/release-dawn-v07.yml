@@ -1,0 +1,42 @@
+name: Publish Dawn v0.7 release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-dawn-v07.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download v0.7 zip from mirror
+        run: |
+          set -e
+          URL='https://aka.doubaocdn.com/s/LAPqjIVWMS'
+          for i in $(seq 1 8); do
+            if curl -fsSL --retry 2 --max-time 420 -o DawnAfter-Unity6-v0.7.zip "$URL" && [ -s DawnAfter-Unity6-v0.7.zip ]; then echo GOT; break; fi
+            sleep 10
+          done
+          ls -l DawnAfter-Unity6-v0.7.zip
+          python3 -c "import hashlib;print('SHA256', hashlib.sha256(open('DawnAfter-Unity6-v0.7.zip','rb').read()).hexdigest().upper())"
+          test "$(stat -c %s DawnAfter-Unity6-v0.7.zip)" -gt 30000000
+
+      - name: Create release and upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          REPO=xiaosa-dyd/xiaosa-dyd.github.io
+          gh release view dawn-v0.7 -R $REPO >/dev/null 2>&1 || gh release create dawn-v0.7 -R $REPO \
+            --title 'Dawn After v0.7 (Unity 6, Windows x64)' \
+            --notes 'UNDER DAWN v0.7 (Unity 6), Windows 10/11 x64. Unzip, then double click the exe inside to play.\nSize: 38,565,943 bytes\nSHA-256: 17AB99DE87CFA988778F68BEF262394AB4267255457815B895B431B01AFA8CA5'
+          gh release upload dawn-v0.7 DawnAfter-Unity6-v0.7.zip --clobber -R $REPO
+          gh release view dawn-v0.7 -R $REPO --json assets -q '.assets[].name'
+          echo DONE
