@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>黎明之下 · UNDER DAWN — XS 工作室</title>
-<meta name="description" content="黎明之下 UNDER DAWN：搜打撤 / 拆弹 / 安全区撤离 / 跨年烟花，Windows PC 战术射击，支持局域网联机。">
+<meta name="description" content="黎明之下 UNDER DAWN：搜打撤 / 拆弹 / 安全区撤离 / 跨年烟花 / 核电站辐射区 / 联机对战，Windows PC 战术射击，18 把枪、商店仓库特勤处、键位可自定义。">
 <style>
 :root{
   --ink:#05070a; --ink2:#0a0e13; --panel:#0e141a; --line:rgba(229,194,135,.16);
-  --gold:#e5c287; --gold2:#f6dfb2; --text:#eae3d5; --muted:#8b93a1; --red:#c8452f;
+  --gold:#e5c287; --gold2:#f6dfb2; --text:#eae3d5; --muted:#8b93a1; --red:#c8452f; --rad:#7fbf6a;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -47,6 +47,7 @@ header{
   background:
     radial-gradient(120% 80% at 50% 108%, rgba(200,69,47,.34) 0%, rgba(200,69,47,0) 55%),
     radial-gradient(90% 60% at 18% 12%, rgba(69,109,160,.24) 0%, rgba(69,109,160,0) 60%),
+    radial-gradient(70% 50% at 82% 20%, rgba(127,191,106,.14) 0%, rgba(127,191,106,0) 60%),
     linear-gradient(180deg,#05070a 0%,#080c12 46%,#0d1319 74%,#14181c 100%);
 }
 header:after{
@@ -91,7 +92,7 @@ section{padding:96px 0;position:relative}
 section.alt{background:linear-gradient(180deg,#070a0e,#0a0f15)}
 .hr{height:1px;background:linear-gradient(90deg,transparent,rgba(229,194,135,.24),transparent)}
 
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
 .mode{
   position:relative;padding:26px 22px 24px;border:1px solid var(--line);border-radius:3px;
   background:linear-gradient(180deg,rgba(229,194,135,.055),rgba(255,255,255,.012));
@@ -102,7 +103,10 @@ section.alt{background:linear-gradient(180deg,#070a0e,#0a0f15)}
 .mode h3{font-size:20px;letter-spacing:.1em;margin:12px 0 8px;font-weight:800}
 .mode p{font-size:13px;color:var(--muted);line-height:1.8}
 .mode .bar{position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),transparent)}
+.mode.rad .bar{background:linear-gradient(180deg,var(--rad),transparent)}
+.mode .tag-line{margin-top:auto;padding-top:14px;font-size:11.5px;letter-spacing:.18em;color:var(--rad)}
 @media(max-width:980px){.modes{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.modes{grid-template-columns:1fr}}
 
 .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:44px;background:rgba(229,194,135,.14);border:1px solid rgba(229,194,135,.14)}
 .feat{background:var(--ink2);padding:30px 26px}
@@ -117,6 +121,12 @@ section.alt{background:linear-gradient(180deg,#070a0e,#0a0f15)}
 .step h5{margin:10px 0 6px;font-size:16px}
 .step p{font-size:13px;color:var(--muted)}
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:34px}
+.type{border:1px solid var(--line);border-radius:3px;padding:16px 18px;background:rgba(229,194,135,.04)}
+.type b{font-size:14px;letter-spacing:.08em}
+.type p{font-size:12.5px;color:var(--muted);margin-top:4px}
+@media(max-width:900px){.types{grid-template-columns:1fr}}
 
 .keys{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 40px;margin-top:34px}
 .key{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px dashed rgba(229,194,135,.14);font-size:13.5px;color:#c6ccd6}
@@ -164,7 +174,7 @@ footer a{color:var(--gold)}
       <li><a href="#keys">操作</a></li>
       <li><a href="#download">下载</a></li>
     </ul>
-    <a class="nav-btn" id="navDl" href="https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.5/DawnAfter-Unity6-v0.5.zip" target="_blank" rel="noopener">下载</a>
+    <a class="nav-btn" id="navDl" href="https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.7/DawnAfter-Unity6-v0.7.zip" target="_blank" rel="noopener">下载</a>
   </div>
 </nav>
 
@@ -182,23 +192,23 @@ footer a{color:var(--gold)}
     <span style="left:87%;width:11%;height:42%"></span>
   </div>
   <div class="wrap hero">
-    <span class="tag"><b>Windows x64 · 免安装</b> 版本 v0.6</span>
+    <span class="tag"><b>Windows x64 · 免安装</b> 版本 v0.7</span>
     <h1>黎明之下</h1>
     <div class="en">U N D E R &nbsp; D A W N</div>
     <p class="slogan">
-      废墟还没天亮，枪声先醒了。<em>搜打撤</em>、<em>拆弹爆破</em>、<em>拉闸撤离</em>，
-      还有一座永远在放烟花的跨年广场 —— 四个模式，一个客户端。
+      废墟还没天亮，枪声先醒了。<em>搜打撤</em>、<em>拆弹爆破</em>、<em>拉闸撤离</em>、<em>核电站辐射区</em>，
+      还有一座永远在放烟花的跨年广场 —— 六个模式，一个客户端。
     </p>
     <div class="cta">
-      <a class="btn btn-main" id="heroDl" href="https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.5/DawnAfter-Unity6-v0.5.zip" target="_blank" rel="noopener">下载 Windows 版</a>
+      <a class="btn btn-main" id="heroDl" href="https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.7/DawnAfter-Unity6-v0.7.zip" target="_blank" rel="noopener">下载 Windows 版</a>
       <a class="btn btn-ghost" href="#fireworks">看看跨年烟花</a>
     </div>
     <div class="meta">
-      <div>版本<b>v0.6</b></div>
+      <div>版本<b>v0.7</b></div>
       <div>引擎<b>UNITY 6 · URP</b></div>
       <div>平台<b>WIN 10 / 11 · x64</b></div>
       <div>联机<b>局域网 / 直连</b></div>
-      <div>体积<b>约 39 MB</b></div>
+      <div>体积<b>约 38.6 MB</b></div>
     </div>
   </div>
   <div class="scroll">S C R O L L</div>
@@ -209,7 +219,7 @@ footer a{color:var(--gold)}
 <section id="modes" class="alt">
   <div class="wrap">
     <div class="eyebrow">01 / 模式</div>
-    <h2>四个模式，一套枪感</h2>
+    <h2>六个模式，一套枪感</h2>
     <p class="lead">每个地图都是运行时构建的大场地：视野开阔、掩体成排，人机真的会走动、掩护、对射。</p>
     <div class="modes">
       <div class="mode"><span class="bar"></span>
@@ -224,9 +234,18 @@ footer a{color:var(--gold)}
         <div class="no">03</div><h3>安全区</h3>
         <p>2000×2000 超大地形，140×90 室内主楼。拉下东西两处电闸，撤离点才会亮。</p>
       </div>
+      <div class="mode rad"><span class="bar"></span>
+        <div class="no">04</div><h3>核电站</h3>
+        <p>600×600 巨型厂区：反应堆穹顶、控制楼、两座冷却塔、汽轮机房与储罐区。分区辐射，护甲越好抗辐越强。</p>
+        <span class="tag-line">辐射计量 · 分区伤害 · 重型掩体</span>
+      </div>
       <div class="mode"><span class="bar"></span>
-        <div class="no">04</div><h3>跨年烟花</h3>
-        <p>240×240 夜场广场。拿可乐瓶、灌火药、架铁炮体，点着打火机，满天都是自己造的烟花。</p>
+        <div class="no">05</div><h3>跨年烟花</h3>
+        <p>240×240 夜场广场。六座铁炮体、二十个可乐瓶，六种弹型、主副双色、1–9 档火药，满天都是自己造的烟花。</p>
+      </div>
+      <div class="mode"><span class="bar"></span>
+        <div class="no">06</div><h3>联机对战</h3>
+        <p>主界面开房 / 进房，局域网填 IP 就能进；无人时派发会互相交火的人机，命令行 <code>-host</code> / <code>-join</code> 也可以。</p>
       </div>
     </div>
   </div>
@@ -236,14 +255,17 @@ footer a{color:var(--gold)}
   <div class="wrap">
     <div class="eyebrow">02 / 特性</div>
     <h2>这一版加了什么</h2>
-    <p class="lead">v0.6 把上一版的联机、商店、仓库、搜索全都留下来了，又补了一批手感和表现。</p>
+    <p class="lead">v0.7 保留联机、商店、仓库、搜索，又补上了核电站辐射、枪械扩充、特勤处和自定义键位。</p>
     <div class="feats">
       <div class="feat"><i>◈</i><h4>联机直连</h4><p>主界面开房 / 进房，局域网填 IP 就能进；命令行 <kbd>-host</kbd> / <kbd>-join</kbd> 也行。</p></div>
-      <div class="feat"><i>▣</i><h4>商店与仓库</h4><p>9 把枪、3 级护甲、三档背包、药品，买完进配装，仓库 4 列格子随时整理。</p></div>
-      <div class="feat"><i>⌕</i><h4>搜索与掉落</h4><p>打死的敌人变成可搜盒子，按 F 搜刮，物资直接进背包，真人还会吐出自己带的东西。</p></div>
+      <div class="feat"><i>▣</i><h4>18 把枪械 · 七大类</h4><p>突击步枪、冲锋枪、霰弹、精确射手、狙击、手枪、轻机枪，每把带伤害 / 射速 / 弹匣数据，商店按类别成列。</p></div>
+      <div class="feat"><i>▤</i><h4>商店 · 背包 · 仓库</h4><p>买完进配装，仓库武器库与主副装备双列整理；护甲分三级，背包三档，药品补给齐全。</p></div>
+      <div class="feat"><i>☰</i><h4>特勤处</h4><p>今日任务累计击杀 10 人可领奖金；后勤补给包随时购；练枪房入口，接任务、领奖励一站完成。</p></div>
+      <div class="feat"><i>☢</i><h4>核电站辐射系统</h4><p>堆芯、厂房、储罐、冷却塔五个辐射区，进区累积辐射、出区衰减；三级护甲防护最好，辐射满格会持续掉血。HUD 有辐射计量表与变色提示。</p></div>
+      <div class="feat"><i>⌕</i><h4>搜索与掉落</h4><p>打死的敌人变成可搜盒子，按交互键搜刮，物资直接进背包，真人还会吐出自己带的东西。</p></div>
       <div class="feat"><i>☺</i><h4>人形与表情</h4><p>脸、五官、眨眼、皱眉、张嘴都在；走路摆臂，中枪会抽一下，还会出声。</p></div>
       <div class="feat"><i>◎</i><h4>后坐与受击</h4><p>开火有上跳和横摆，打空自动换弹；自己挨枪会全屏红闪 + 镜头抖 + 闷哼。</p></div>
-      <div class="feat"><i>✦</i><h4>烟花工坊</h4><p>可乐瓶 + 无限火药 + 铁炮体 + 打火机，四种颜色随便调，跨年平时都能放。</p></div>
+      <div class="feat"><i>⚙</i><h4>键位自定义</h4><p>大厅「键位设置」里逐动作改键，捕获下一个按键即可，Esc 取消，可一键恢复默认；设置本地存档。</p></div>
     </div>
   </div>
 </section>
@@ -252,12 +274,20 @@ footer a{color:var(--gold)}
   <div class="wrap">
     <div class="eyebrow">03 / 跨年广场</div>
     <h2>自己造的烟花，自己点</h2>
-    <p class="lead">走进夜场，正对着一座木制烟花台。台上写着「烟花台 按 F 制作」，脚下丢着十来个空可乐瓶。</p>
+    <p class="lead">走进夜场，正对着一座木制烟花台。台上写着「烟花台 按交互键制作」，前后两排共六座铁炮体，脚下摆着二十个空可乐瓶。</p>
     <div class="steps">
-      <div class="step"><b>STEP 01</b><h5>捡可乐瓶</h5><p>广场地上的红色瓶子就是炮筒，走近按 F 拿起来。</p></div>
+      <div class="step"><b>STEP 01</b><h5>捡可乐瓶</h5><p>广场地上的红色瓶子就是炮筒，走近按交互键拿起来。</p></div>
       <div class="step"><b>STEP 02</b><h5>灌火药</h5><p>火药不限量。装多少决定炸多大，1 到 9 档随你压。</p></div>
-      <div class="step"><b>STEP 03</b><h5>架铁炮体</h5><p>广场北侧三座铁炮体，把瓶子架进去，调红金绿蓝紫五种颜色。</p></div>
+      <div class="step"><b>STEP 03</b><h5>选弹型与颜色</h5><p>六种弹型任选，主色可换，双色环还能再配一团副色。</p></div>
       <div class="step"><b>STEP 04</b><h5>打火机点火</h5><p>点着引线，退两步抬头看。新年和平常都能放，联机时全房间都能看见。</p></div>
+    </div>
+    <div class="types">
+      <div class="type"><b>球形牡丹</b><p>圆润饱满的一团火星，炸开后缓缓散开，最经典的礼花形态。</p></div>
+      <div class="type"><b>菊花拖尾</b><p>弹射后拖着细长金尾下坠，像菊花花瓣一层层展开。</p></div>
+      <div class="type"><b>金色垂柳</b><p>金色长丝低垂，随风轻摆，停留时间最长。</p></div>
+      <div class="type"><b>双色同心环</b><p>主色外圈 + 副色内圈，两个同心圆环同时亮起。</p></div>
+      <div class="type"><b>爆裂雨</b><p>密集火星像雨点一样砸落，覆盖面最广。</p></div>
+      <div class="type"><b>礼花巨弹</b><p>大口径巨弹，光团最大、轰鸣最响，压轴专用。</p></div>
     </div>
   </div>
 </section>
@@ -265,8 +295,8 @@ footer a{color:var(--gold)}
 <section id="keys">
   <div class="wrap">
     <div class="eyebrow">04 / 操作</div>
-    <h2>键位</h2>
-    <p class="lead">Esc 释放鼠标，M 回大厅。所有键位在游戏里都能重设。</p>
+    <h2>键位（游戏内可重设）</h2>
+    <p class="lead">默认键位如下，进游戏大厅「键位设置」可逐键修改；Esc 释放鼠标，M 回大厅。</p>
     <div class="keys">
       <div class="key"><span>移动 / 冲刺 / 蹲 / 跳</span><kbd>WASD · Shift · C · Space</kbd></div>
       <div class="key"><span>开火 / 开镜</span><kbd>左键 · 右键</kbd></div>
@@ -281,16 +311,16 @@ footer a{color:var(--gold)}
 <section id="download" class="alt">
   <div class="wrap">
     <div class="eyebrow">05 / 下载</div>
-    <h2>下载 · v0.6</h2>
+    <h2>下载 · v0.7</h2>
     <p class="lead">压缩包免安装，解压到任意目录，双击 <b style="color:var(--gold2)">黎明之下.exe</b> 就能进。</p>
     <div class="dl">
       <div class="dl-top">
         <div>
-          <h3>公开版本 v0.5 · Windows x64</h3>
-          <p>托管在 GitHub Releases，永久直链，不走任何中转站。v0.6 构建正在替换上传。</p>
+          <h3>公开版本 v0.7 · Windows x64</h3>
+          <p>托管在 GitHub Releases，永久直链，不走任何中转站。38,565,943 字节，SHA-256 17AB99DE87CFA988778F68BEF262394AB4267255457815B895B431B01AFA8CA5。</p>
         </div>
         <div class="cta" style="margin:0">
-          <a class="btn btn-main" id="bigDl" href="https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.5/DawnAfter-Unity6-v0.5.zip" target="_blank" rel="noopener">下载安装包</a>
+          <a class="btn btn-main" id="bigDl" href="https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.7/DawnAfter-Unity6-v0.7.zip" target="_blank" rel="noopener">下载安装包</a>
           <a class="btn btn-ghost" href="https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases" target="_blank" rel="noopener">全部版本</a>
         </div>
       </div>
@@ -304,7 +334,8 @@ footer a{color:var(--gold)}
     </div>
     <p class="note">
       首次运行如果被系统拦下，点「更多信息 → 仍要运行」即可（个人作品，无数字签名）。<br>
-      联机：主机在游戏里选「开房」，好友选「进房」填主机 IP；也可以带参数启动 <code>-host 7801</code> / <code>-join 192.168.1.5:7801</code>。
+      联机：主机在游戏里选「开房」，好友选「进房」填主机 IP；也可以带参数启动 <code>-host 7801</code> / <code>-join 192.168.1.5:7801</code>。<br>
+      若 v0.7 包正在归档中，可先从「全部版本」下载 v0.5 旧包。
     </p>
   </div>
 </section>
@@ -314,6 +345,8 @@ footer a{color:var(--gold)}
     <div class="eyebrow">06 / 更新</div>
     <h2>更新日志</h2>
     <div class="logs">
+      <div class="log"><h5>v0.7 <span>2026.12.31</span></h5>
+        <p>新增 600×600 核电站地图与五区分层辐射系统；枪械扩到 18 把七大类；烟花扩充六种弹型、六座炮体、主副双色与 1–9 档火药；商店 / 背包 / 仓库 / 特勤处完善；新增键位自定义；血条与枪械信息居中重排，HUD 加入辐射计量表。</p></div>
       <div class="log"><h5>v0.6 <span>2026.12.31</span></h5>
         <p>烟花改成带光晕的球形火星 + 拖尾，夜里真的会亮；宣传片与 CG 过场同步放出；官网整站重做，下载改走 GitHub Releases。</p></div>
       <div class="log"><h5>v0.5 <span>2026.12.30</span></h5>
@@ -332,7 +365,8 @@ footer a{color:var(--gold)}
 </footer>
 
 <script>
-var DOWNLOAD_URL = "https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.5/DawnAfter-Unity6-v0.5.zip";
+// 统一下载入口：改这里一处，全站三个按钮一起变
+var DOWNLOAD_URL = "https://github.com/xiaosa-dyd/xiaosa-dyd.github.io/releases/download/dawn-v0.7/DawnAfter-Unity6-v0.7.zip";
 ["navDl","heroDl","bigDl"].forEach(function(id){
   var el = document.getElementById(id);
   if (el) el.href = DOWNLOAD_URL;
