@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>不列 AI — бесплатный ИИ-ассистент на базе DeepSeek</title>
+<style>
+:root{
+  --bg:#ffffff; --bg-side:#f7f7f8; --bg-input:#f2f3f5; --bg-hover:#ececee;
+  --text:#2b2b2f; --text-2:#86868b; --text-3:#b1b1b6; --border:#e7e7ea;
+  --accent:#4d6bfe; --accent-2:#3b5bdb; --accent-light:#eef2ff; --user-bubble:#e9f0ff;
+  --code-bg:#f6f6f8; --code-head:#ebebef; --think-bg:#f7f8fc; --think-border:#e3e8f7;
+  --shadow:0 4px 24px rgba(0,0,0,.08); --danger:#e5484d;
+}
+body.dark{
+  --bg:#1e1f23; --bg-side:#151619; --bg-input:#2a2b30; --bg-hover:#2f3035;
+  --text:#ececef; --text-2:#9b9ba2; --text-3:#66666d; --border:#2e2f34;
+  --accent:#6f8bff; --accent-2:#8fa4ff; --accent-light:#232c4a; --user-bubble:#2a3a6e;
+  --code-bg:#131417; --code-head:#1f2024; --think-bg:#1b1f2b; --think-border:#2b3246;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);font-size:var(--fs,15px);line-height:1.7;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+.hidden{display:none!important}
+#app{display:flex;height:100vh;width:100vw}
+#sidebar{width:248px;flex:0 0 248px;background:var(--bg-side);display:flex;flex-direction:column;border-right:1px solid var(--border);transition:margin-left .2s ease}
+#sidebar.collapsed{margin-left:-248px}
+.side-head{padding:12px 12px 8px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 12px}
+.brand-name{font-weight:700;font-size:17px;letter-spacing:.3px}
+.brand-badge{font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-light);padding:1px 7px;border-radius:10px;letter-spacing:.5px}
+.new-chat-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-weight:500;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:.15s}
+.new-chat-btn:hover{background:var(--bg-hover)}
+.new-chat-btn svg{width:16px;height:16px}
+.search-wrap{position:relative;margin:10px 0 4px}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-2)}
+#chatSearch{width:100%;padding:8px 10px 8px 32px;border-radius:10px;border:1px solid transparent;background:var(--bg-input);font-size:13px;outline:none}
+#chatSearch:focus{border-color:var(--accent);background:var(--bg)}
+.chat-list{flex:1;overflow-y:auto;padding:6px 8px}
+.chat-group{font-size:11px;color:var(--text-3);padding:12px 8px 4px;font-weight:600;letter-spacing:.5px}
+.chat-item{display:flex;align-items:center;padding:8px 8px 8px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--text);position:relative;min-height:36px}
+.chat-item:hover{background:var(--bg-hover)}
+.chat-item.active{background:var(--bg-input);font-weight:500}
+.chat-item .title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item .ops{display:none;gap:2px}
+.chat-item:hover .ops,.chat-item.active .ops{display:flex}
+.chat-item .ops button{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2)}
+.chat-item .ops button:hover{background:var(--border);color:var(--text)}
+.chat-item .ops svg{width:14px;height:14px}
+.empty-list{color:var(--text-3);font-size:13px;text-align:center;padding:30px 10px;line-height:1.9}
+.side-foot{padding:8px;border-top:1px solid var(--border)}
+.foot-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;font-size:13.5px;color:var(--text);transition:.15s}
+.foot-btn:hover{background:var(--bg-hover)}
+.foot-btn svg{width:17px;height:17px;color:var(--text-2)}
+.free-tag{margin-left:auto;font-size:10.5px;color:var(--accent);background:var(--accent-light);padding:1px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg);position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;height:52px;flex:0 0 52px}
+.topbar-left{display:flex;align-items:center;gap:6px}
+.icon-btn{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:var(--text-2);transition:.15s}
+.icon-btn:hover{background:var(--bg-hover);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.model-picker{position:relative}
+.model-btn{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:10px;font-weight:600;font-size:15px}
+.model-btn:hover{background:var(--bg-hover)}
+.model-btn .dot{width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
+.model-btn .chev{width:14px;height:14px;color:var(--text-2);transition:.2s}
+.model-picker.open .chev{transform:rotate(180deg)}
+.model-menu{position:absolute;top:calc(100% + 6px);left:0;width:320px;background:var(--bg);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:30;display:none}
+.model-picker.open .model-menu{display:block}
+.model-opt{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px;border-radius:10px;text-align:left}
+.model-opt:hover{background:var(--bg-hover)}
+.model-opt .r{width:16px;height:16px;border:2px solid var(--text-3);border-radius:50%;margin-top:3px;flex:0 0 16px}
+.model-opt.selected .r{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 45%,transparent 50%)}
+.model-opt b{display:block;font-size:14px}
+.model-opt span{font-size:12px;color:var(--text-2)}
+.topbar-right{display:flex;align-items:center;gap:4px}
+#chatScroll{flex:1;overflow-y:auto}
+.chat-inner{max-width:800px;margin:0 auto;padding:16px 22px 24px}
+.welcome{min-height:calc(100vh - 210px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 0}
+.welcome .logo{width:60px;height:60px;border-radius:18px;box-shadow:0 10px 30px rgba(77,107,254,.3);margin-bottom:16px}
+.welcome h1{font-size:26px;font-weight:700;letter-spacing:.3px}
+.welcome p{color:var(--text-2);margin-top:8px;font-size:14px}
+.welcome p b{color:var(--accent);font-weight:600}
+.suggests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:640px;margin-top:26px}
+.suggest{background:var(--bg-side);border:1px solid var(--border);border-radius:14px;padding:13px 15px;text-align:left;transition:.15s}
+.suggest:hover{background:var(--bg-hover);transform:translateY(-1px)}
+.suggest b{display:block;font-size:14px;margin-bottom:3px}
+.suggest span{font-size:12.5px;color:var(--text-2);line-height:1.5;display:block}
+.msg{display:flex;gap:14px;margin:22px 0}
+.msg.user{justify-content:flex-end}
+.msg.user .bubble{background:var(--user-bubble);padding:10px 16px;border-radius:16px 16px 4px 16px;max-width:80%;white-space:pre-wrap;word-break:break-word}
+.avatar{width:32px;height:32px;flex:0 0 32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.avatar.ai svg{width:32px;height:32px}
+.msg-body{flex:1;min-width:0;max-width:100%}
+.msg.user .avatar{display:none}
+.think{margin:0 0 10px;border:1px solid var(--think-border);background:var(--think-bg);border-radius:12px;overflow:hidden}
+.think-head{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;font-size:13px;color:var(--text-2);font-weight:500}
+.think-head:hover{color:var(--text)}
+.think-head .arrow{width:12px;height:12px;transition:.2s}
+.think.open .arrow{transform:rotate(90deg)}
+.think-head .spin{width:13px;height:13px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.think-body{display:none;padding:4px 14px 12px;font-size:13.5px;color:var(--text-2);white-space:pre-wrap;word-break:break-word;max-height:400px;overflow-y:auto;line-height:1.65}
+.think.open .think-body{display:block}
+.content{word-break:break-word}
+.content p{margin:0 0 10px}
+.content p:last-child{margin-bottom:0}
+.content h1,.content h2,.content h3,.content h4{margin:16px 0 8px;line-height:1.4}
+.content h1{font-size:1.5em}.content h2{font-size:1.3em}.content h3{font-size:1.15em}.content h4{font-size:1em}
+.content ul,.content ol{margin:0 0 10px;padding-left:24px}
+.content li{margin:3px 0}
+.content blockquote{border-left:3px solid var(--accent);padding:2px 14px;margin:10px 0;color:var(--text-2);background:var(--accent-light);border-radius:0 8px 8px 0}
+.content hr{border:0;border-top:1px solid var(--border);margin:16px 0}
+.content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-size:.9em;background:var(--bg-input);padding:2px 6px;border-radius:6px}
+.content pre code{background:none;padding:0;font-size:13px}
+.content table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95em;display:block;overflow-x:auto}
+.content th,.content td{border:1px solid var(--border);padding:7px 12px;text-align:left}
+.content th{background:var(--bg-side);font-weight:600}
+.content img{max-width:100%;border-radius:10px}
+.codeblock{margin:10px 0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--code-bg)}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--code-head);font-size:12px;color:var(--text-2)}
+.code-head button{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;font-size:12px;color:var(--text-2)}
+.code-head button:hover{background:var(--bg-hover);color:var(--text)}
+.code-head svg{width:13px;height:13px}
+.codeblock pre{padding:12px 14px;overflow-x:auto;line-height:1.6}
+.tok-c{color:#8a8a8e;font-style:italic}
+.tok-s{color:#c18401}
+.tok-k{color:#a626a4}
+.tok-n{color:#b45309}
+body.dark .tok-c{color:#7d7d85}
+body.dark .tok-s{color:#d9a441}
+body.dark .tok-k{color:#c678dd}
+body.dark .tok-n{color:#d19a66}
+.cursor{display:inline-block;width:7px;height:1em;background:var(--accent);vertical-align:-2px;margin-left:2px;border-radius:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.typing{display:inline-flex;gap:5px;padding:6px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--text-3);animation:jump 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes jump{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.msg-ops{display:flex;align-items:center;gap:2px;margin-top:8px;opacity:0;transition:.15s}
+.msg:hover .msg-ops{opacity:1}
+.msg-ops button{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:7px;font-size:12px;color:var(--text-2)}
+.msg-ops button:hover{background:var(--bg-hover);color:var(--text)}
+.msg-ops svg{width:14px;height:14px}
+.msg-ops .meta{margin-left:8px;font-size:11.5px;color:var(--text-3)}
+.err{background:rgba(229,72,77,.08);border:1px solid rgba(229,72,77,.35);color:var(--danger);padding:10px 14px;border-radius:10px;font-size:13.5px;margin-bottom:8px}
+.err b{display:block;margin-bottom:2px}
+#composer{flex:0 0 auto;padding:6px 22px 10px}
+.composer-inner{max-width:800px;margin:0 auto}
+.composer-box{background:var(--bg-side);border:1px solid var(--border);border-radius:22px;padding:10px 12px 8px;transition:.15s}
+.composer-box:focus-within{border-color:var(--accent);background:var(--bg);box-shadow:0 0 0 3px var(--accent-light)}
+#input{width:100%;min-height:26px;max-height:200px;border:0;background:transparent;resize:none;outline:none;font-size:15px;line-height:1.6;padding:2px 6px}
+#input::placeholder{color:var(--text-3)}
+.composer-bar{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.bar-left{display:flex;align-items:center;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;font-size:12.5px;color:var(--text-2);border:1px solid transparent;transition:.15s}
+.pill:hover{background:var(--bg-hover)}
+.pill.on{background:var(--accent-light);color:var(--accent);border-color:var(--accent-light);font-weight:500}
+.pill svg{width:14px;height:14px}
+.pill.rec{color:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.send-btn{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;transition:.15s;box-shadow:0 2px 8px rgba(77,107,254,.35)}
+.send-btn:hover{background:var(--accent-2);transform:scale(1.04)}
+.send-btn:disabled{background:var(--text-3);box-shadow:none;cursor:not-allowed;transform:none}
+.send-btn.stop{background:var(--text);box-shadow:none}
+.send-btn svg{width:17px;height:17px}
+.hint{text-align:center;font-size:11.5px;color:var(--text-3);margin-top:8px}
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.modal{background:var(--bg);border-radius:18px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .18s}
+@keyframes pop{from{transform:translateY(12px) scale(.98);opacity:0}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 10px}
+.modal-head h2{font-size:18px}
+.modal-body{padding:8px 22px 22px}
+.field{margin-top:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field .desc{font-size:12px;color:var(--text-2);margin-top:5px;line-height:1.5}
+.field input[type=text],.field input[type=password],.field textarea,.field select{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-side);outline:none;font-size:14px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);background:var(--bg)}
+.field textarea{min-height:84px;resize:vertical}
+.key-wrap{position:relative}
+.key-wrap input{padding-right:44px}
+.key-wrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:7px;color:var(--text-2);display:flex;align-items:center;justify-content:center}
+.key-wrap button:hover{background:var(--bg-hover);color:var(--text)}
+.key-wrap svg{width:16px;height:16px}
+.range-row{display:flex;align-items:center;gap:12px}
+.range-row input[type=range]{flex:1;accent-color:var(--accent)}
+.range-row output{font-size:13px;min-width:36px;text-align:right;color:var(--text-2)}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.switch:last-child{border-bottom:0}
+.switch .t b{display:block;font-size:14px}
+.switch .t span{font-size:12px;color:var(--text-2)}
+.toggle{width:40px;height:22px;border-radius:22px;background:var(--text-3);position:relative;transition:.2s;flex:0 0 40px}
+.toggle::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{left:21px}
+.modal-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 18px;gap:10px}
+.btn{padding:9px 18px;border-radius:10px;font-weight:600;font-size:14px;transition:.15s}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-2)}
+.btn.ghost{border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--bg-hover)}
+.btn.danger{color:var(--danger);border:1px solid var(--border)}
+.btn.danger:hover{background:rgba(229,72,77,.08);border-color:var(--danger)}
+.seg{display:flex;background:var(--bg-input);border-radius:10px;padding:3px}
+.seg button{flex:1;padding:6px 8px;border-radius:8px;font-size:13px;color:var(--text-2)}
+.seg button.on{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:9px 18px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:80vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:700px){
+  #sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;box-shadow:var(--shadow)}
+  .suggests{grid-template-columns:1fr}
+  .chat-inner{padding:10px 14px 20px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6bfe"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M8.5 11A3 3 0 0 1 11.5 8h9a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-6.2l-4.3 3.6a.6.6 0 0 1-1-.46V20.5h-.5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="13.3" cy="14.2" r="1.5" fill="#4d6bfe"/><circle cx="18.7" cy="14.2" r="1.5" fill="#4d6bfe"/></svg>
+        <span class="brand-name">不列 AI</span>
+        <span class="brand-badge" data-i18n="freeBadge"></span>
+      </div>
+      <button class="new-chat-btn" id="newChatBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i18n="newChat"></span>
+      </button>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="chatSearch" autocomplete="off">
+      </div>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="side-foot">
+      <button class="foot-btn" id="themeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span id="themeLabel"></span>
+      </button>
+      <button class="foot-btn" id="settingsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span data-i18n="settings"></span>
+        <span class="free-tag" data-i18n="freeAll"></span>
+      </button>
+    </div>
+  </aside>
+  <main id="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="sideToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+        <div class="model-picker" id="modelPicker">
+          <button class="model-btn" id="modelBtn"><span class="dot"></span><span id="modelName"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="model-menu" id="modelMenu"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="exportBtn" data-i18n-title="exportTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
+        <button class="icon-btn" id="clearChatBtn" data-i18n-title="clearTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>
+        <button class="icon-btn" id="topSettingsBtn" data-i18n-title="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1 7 17m10-10 2.1-2.1"/></svg></button>
+      </div>
+    </div>
+    <div id="chatScroll"><div class="chat-inner" id="chatInner"></div></div>
+    <div id="composer">
+      <div class="composer-inner">
+        <div class="composer-box">
+          <textarea id="input" rows="1"></textarea>
+          <div class="composer-bar">
+            <div class="bar-left">
+              <button class="pill" id="thinkPill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span data-i18n="think"></span></button>
+              <button class="pill" id="voiceBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><span data-i18n="voice"></span></button>
+            </div>
+            <button class="send-btn" id="sendBtn" disabled></button>
+          </div>
+        </div>
+        <div class="hint" id="hint"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="modal-mask hidden" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head"><h2 data-i18n="settings"></h2><button class="icon-btn" id="closeSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>DeepSeek API Key</label>
+        <div class="key-wrap">
+          <input type="password" id="setKey" placeholder="sk-xxxxxxxxxxxxxxxx" autocomplete="off">
+          <button id="toggleKey" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="desc" id="keyDesc"></div>
+      </div>
+      <div class="field">
+        <label data-i18n="baseUrl"></label>
+        <input type="text" id="setBaseUrl" placeholder="https://api.deepseek.com">
+        <div class="desc" data-i18n="baseUrlDesc"></div>
+      </div>
+      <div class="field">
+        <label data-i18n="defaultModel"></label>
+        <div class="seg" id="setModelSeg">
+          <button data-m="deepseek-chat"></button>
+          <button data-m="deepseek-reasoner"></button>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="temperature"></label>
+        <div class="range-row"><input type="range" id="setTemp" min="0" max="2" step="0.1"><output id="tempOut">1.0</output></div>
+        <div class="desc" data-i18n="tempDesc"></div>
+      </div>
+      <div class="field">
+        <label data-i18n="prompt"></label>
+        <textarea id="setPrompt"></textarea>
+      </div>
+      <div class="field">
+        <label data-i18n="language"></label>
+        <select id="setLang">
+          <option value="ru">Русский</option>
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="fontSize"></label>
+        <div class="range-row"><input type="range" id="setFs" min="13" max="19" step="1"><output id="fsOut">15</output></div>
+      </div>
+      <div class="switch"><div class="t"><b data-i18n="enterSend"></b><span data-i18n="enterDesc"></span></div><button class="toggle" id="setEnter"></button></div>
+      <div class="switch"><div class="t"><b data-i18n="autoTitle"></b><span data-i18n="autoTitleDesc"></span></div><button class="toggle" id="setTitle"></button></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" id="wipeBtn" data-i18n="wipe"></button>
+      <div style="display:flex;gap:8px"><button class="btn ghost" id="cancelSettings" data-i18n="cancel"></button><button class="btn primary" id="saveSettings" data-i18n="save"></button></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+const I18N = {
+  ru: {
+    freeBadge:'Бесплатно', newChat:'Новый чат', searchPh:'Поиск чатов (Ctrl+K)', darkMode:'Тёмная тема', lightMode:'Светлая тема',
+    settings:'Настройки', freeAll:'Всё бесплатно', exportTitle:'Экспорт чата в Markdown', clearTitle:'Очистить текущий чат',
+    inputPh:'Напишите сообщение 不列 AI', think:'Глубокое мышление (R1)', voice:'Голосовой ввод',
+    hint:'Ответы создаёт ИИ — проверяйте их · 不列 AI работает на модели DeepSeek · Все функции бесплатны навсегда',
+    welcomeTitle:'Привет, я 不列 AI', welcomeSub:'Работает на большой модели <b>DeepSeek</b> · Все функции <b>бесплатны навсегда</b> · Данные хранятся только в вашем браузере',
+    suggests:[['✍️ Написать текст','Напиши научно-популярный текст на 600 слов: почему небо голубое'],
+              ['🧮 Решить задачу','Стороны прямоугольного параллелепипеда относятся как 3:2:1, а сумма всех рёбер равна 48. Найди его объём'],
+              ['💻 Написать код','Напиши на Python скрипт, который переименовывает все картинки в папке по порядку'],
+              ['📖 Перевести','Переведи на китайский язык: «Век живи — век учись»']],
+    today:'Сегодня', yesterday:'Вчера', week:'За 7 дней', older:'Ранее',
+    emptyList:'Пока нет диалогов<br>Нажмите «Новый чат», чтобы начать', emptySearch:'Ничего не найдено', newChatTitle:'Новый чат',
+    delConfirm:'Удалить диалог «{t}»? Это действие нельзя отменить.', renamePrompt:'Переименовать диалог', stopFirst:'Дождитесь окончания ответа или нажмите «Стоп»',
+    copied:'Скопировано', codeCopied:'Код скопирован', exported:'Диалог экспортирован в Markdown', noExport:'Нет диалога для экспорта',
+    needKey:'Сначала укажите DeepSeek API Key в настройках', switched:'Выбрана модель: {m}', listening:'Слушаю… говорите', voiceFail:'Распознавание речи недоступно, проверьте доступ к микрофону', voiceNo:'Не удалось запустить распознавание речи',
+    saved:'Настройки сохранены', wiped:'Все данные удалены', wipeConfirm:'Удалить все диалоги и настройки (включая API Key)? Действие необратимо.', wipeConfirm2:'Удалить точно всё?',
+    clearConfirm:'Очистить все сообщения в текущем диалоге?',
+    thinking:'Думает…', thought:'Глубокое мышление', thoughtSec:'Глубокое мышление ({s} с)',
+    copy:'Копировать', regen:'Повторить', del:'Удалить', errTitle:'Ошибка запроса', noContent:'Модель не вернула ответ, попробуйте ещё раз', stopped:'(Генерация остановлена)',
+    network:'Ошибка сети или запрос заблокирован. Проверьте подключение к интернету.',
+    exportMeta:'Экспортировано', exportBy:'создано в 不列 AI', exportMe:'Я:', exportAi:'不列 AI',
+    modelV3:'不列 AI (V3 — универсальная)', modelV3d:'Диалоги, тексты, перевод, код — быстрый ответ',
+    modelR1:'不列 AI (R1 — глубокое мышление)', modelR1d:'Сначала размышляет, потом отвечает — математика, логика, сложные задачи',
+    keyDesc:'Укажите свой ключ DeepSeek — он хранится только в вашем браузере и никому не передаётся. Нет ключа? <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Зарегистрируйтесь бесплатно →</a>',
+    baseUrl:'Адрес API', baseUrlDesc:'По умолчанию — официальный API DeepSeek; можно указать любой совместимый с OpenAI адрес.',
+    defaultModel:'Модель по умолчанию', temperature:'Температура (случайность ответа)', tempDesc:'Ниже — стабильнее, выше — разнообразнее. Модель R1 игнорирует это значение.',
+    prompt:'Системный запрос (характер)', language:'Язык интерфейса', fontSize:'Размер шрифта',
+    enterSend:'Отправлять по Enter', enterDesc:'Если выключено — Enter переносит строку, отправка по Ctrl+Enter',
+    autoTitle:'Автоматические заголовки', autoTitleDesc:'После первого сообщения ИИ сам придумает название диалога (дополнительный запрос)',
+    wipe:'Удалить все данные', cancel:'Отмена', save:'Сохранить',
+    defaultPrompt:'Ты — «不列 AI», бесплатный ИИ-ассистент на базе большой модели DeepSeek. Отвечай на языке пользователя (по умолчанию — на русском), точно, структурированно и дружелюбно; для кода давай полный работающий блок кода, для инструкций используй нумерованные списки.',
+    titleSystem:'Сформулируй тему диалога не более чем в 12 словах. Выведи только заголовок, без кавычек и знаков препинания.'
+  },
+  zh: {
+    freeBadge:'免费', newChat:'开启新对话', searchPh:'搜索对话 (Ctrl+K)', darkMode:'深色模式', lightMode:'浅色模式',
+    settings:'设置', freeAll:'全部功能免费', exportTitle:'导出当前对话为 Markdown', clearTitle:'清空当前对话',
+    inputPh:'给 不列 AI 发送消息', think:'深度思考 (R1)', voice:'语音输入',
+    hint:'内容由 AI 生成，请仔细甄别 · 不列 AI 由 DeepSeek 大模型驱动 · 全部功能永久免费',
+    welcomeTitle:'你好，我是不列 AI', welcomeSub:'由 <b>DeepSeek</b> 大模型驱动 · 全部功能 <b>永久免费</b> · 数据只存在你的浏览器里',
+    suggests:[['✍️ 帮我写一篇文章','写一篇 600 字的科普短文：为什么天空是蓝色的'],
+              ['🧮 解一道数学题','一个长方体长宽高之比为 3:2:1，棱长总和 48，求体积'],
+              ['💻 写一段代码','用 Python 写一个批量重命名文件夹内图片的脚本'],
+              ['📖 翻译','把这句话翻译成俄语：学而不思则罔，思而不学则殆']],
+    today:'今天', yesterday:'昨天', week:'7 天内', older:'更早',
+    emptyList:'还没有对话<br>点击上方「开启新对话」开始', emptySearch:'没有找到相关对话', newChatTitle:'新对话',
+    delConfirm:'删除对话「{t}」？此操作不可恢复。', renamePrompt:'重命名对话', stopFirst:'正在生成回答，请先停止',
+    copied:'已复制', codeCopied:'代码已复制', exported:'已导出为 Markdown 文件', noExport:'当前没有可导出的对话',
+    needKey:'请先在设置中填写 DeepSeek API Key', switched:'已切换为 {m}', listening:'正在聆听，请说话…', voiceFail:'语音识别不可用，请检查麦克风权限', voiceNo:'无法启动语音识别',
+    saved:'设置已保存', wiped:'已清除全部数据', wipeConfirm:'确定要清除全部对话与设置（包括 API Key）吗？此操作不可恢复。', wipeConfirm2:'再次确认：真的要全部清除吗？',
+    clearConfirm:'清空当前对话的所有消息？',
+    thinking:'正在深度思考…', thought:'已深度思考', thoughtSec:'已深度思考（{s} 秒）',
+    copy:'复制', regen:'重新生成', del:'删除', errTitle:'请求出错了', noContent:'模型没有返回内容，请重试', stopped:'（已停止生成）',
+    network:'网络连接失败或请求被拦截，请检查网络。',
+    exportMeta:'导出时间', exportBy:'由 不列 AI 生成', exportMe:'我：', exportAi:'不列 AI',
+    modelV3:'不列 AI（V3 通用）', modelV3d:'日常对话、写作、翻译、代码，响应速度快',
+    modelR1:'不列 AI（R1 深度思考）', modelR1d:'先深度思考再回答，擅长数学、逻辑与复杂推理',
+    keyDesc:'在不列 AI 中填写你自己的 Key 即可使用，Key 只保存在本机浏览器，不会上传到任何第三方。还没有 Key？<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">点这里免费注册获取 →</a>',
+    baseUrl:'接口地址', baseUrlDesc:'默认连接 DeepSeek 官方接口，也可填写任意 OpenAI 格式兼容的接口地址。',
+    defaultModel:'默认模型', temperature:'回答随机性（温度）', tempDesc:'数值越低回答越稳定，越高越发散。深度思考模型会忽略此项。',
+    prompt:'系统提示词（人设）', language:'界面语言', fontSize:'正文字号',
+    enterSend:'按 Enter 发送', enterDesc:'关闭后 Enter 换行，Ctrl+Enter 发送',
+    autoTitle:'自动生成对话标题', autoTitleDesc:'发送第一条消息后让 AI 自动起标题（会多一次请求）',
+    wipe:'清除全部数据', cancel:'取消', save:'保存设置',
+    defaultPrompt:'你是“不列 AI”，一款由 DeepSeek 大模型驱动的免费智能助手。请用简体中文回答（除非用户使用其他语言），回答准确、条理清晰、友好自然；涉及代码时给出完整可运行的代码块，涉及步骤时使用有序列表。',
+    titleSystem:'用不超过12个字概括这段对话的主题，只输出标题，不要引号和标点。'
+  },
+  en: {
+    freeBadge:'Free', newChat:'New chat', searchPh:'Search chats (Ctrl+K)', darkMode:'Dark mode', lightMode:'Light mode',
+    settings:'Settings', freeAll:'All free', exportTitle:'Export chat as Markdown', clearTitle:'Clear current chat',
+    inputPh:'Message 不列 AI', think:'Deep thinking (R1)', voice:'Voice input',
+    hint:'AI-generated content, please verify · 不列 AI is powered by DeepSeek · All features are free forever',
+    welcomeTitle:'Hi, I am 不列 AI', welcomeSub:'Powered by <b>DeepSeek</b> · Every feature is <b>free forever</b> · Your data stays in your browser',
+    suggests:[['✍️ Write a text','Write a 600-word popular science article: why is the sky blue'],
+              ['🧮 Solve a problem','The edges of a cuboid are in ratio 3:2:1 and their total length is 48. Find the volume'],
+              ['💻 Write code','Write a Python script that renames all images in a folder sequentially'],
+              ['📖 Translate','Translate into Russian: "Live and learn"']],
+    today:'Today', yesterday:'Yesterday', week:'Last 7 days', older:'Earlier',
+    emptyList:'No chats yet<br>Click "New chat" to start', emptySearch:'Nothing found', newChatTitle:'New chat',
+    delConfirm:'Delete chat "{t}"? This cannot be undone.', renamePrompt:'Rename chat', stopFirst:'Please wait for the answer or press Stop',
+    copied:'Copied', codeCopied:'Code copied', exported:'Chat exported as Markdown', noExport:'Nothing to export',
+    needKey:'Please enter your DeepSeek API Key in Settings first', switched:'Switched to {m}', listening:'Listening… speak now', voiceFail:'Speech recognition unavailable, check microphone permission', voiceNo:'Could not start speech recognition',
+    saved:'Settings saved', wiped:'All data deleted', wipeConfirm:'Delete all chats and settings (including API Key)? This cannot be undone.', wipeConfirm2:'Really delete everything?',
+    clearConfirm:'Clear all messages in this chat?',
+    thinking:'Thinking…', thought:'Deep thinking', thoughtSec:'Deep thinking ({s}s)',
+    copy:'Copy', regen:'Regenerate', del:'Delete', errTitle:'Request failed', noContent:'The model returned no content, please try again', stopped:'(Generation stopped)',
+    network:'Network error or request blocked. Please check your connection.',
+    exportMeta:'Exported', exportBy:'created with 不列 AI', exportMe:'Me:', exportAi:'不列 AI',
+    modelV3:'不列 AI (V3 — general)', modelV3d:'Chat, writing, translation, code — fast responses',
+    modelR1:'不列 AI (R1 — deep thinking)', modelR1d:'Thinks first, then answers — math, logic, complex tasks',
+    keyDesc:'Enter your own DeepSeek key — it is stored only in this browser and never shared. No key yet? <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Register for free →</a>',
+    baseUrl:'API address', baseUrlDesc:'Defaults to the official DeepSeek API; any OpenAI-compatible endpoint works.',
+    defaultModel:'Default model', temperature:'Temperature (randomness)', tempDesc:'Lower is more stable, higher is more varied. Ignored by R1.',
+    prompt:'System prompt (persona)', language:'Interface language', fontSize:'Font size',
+    enterSend:'Send with Enter', enterDesc:'When off, Enter adds a new line and Ctrl+Enter sends',
+    autoTitle:'Auto chat titles', autoTitleDesc:'AI names the chat after the first message (one extra request)',
+    wipe:'Delete all data', cancel:'Cancel', save:'Save',
+    defaultPrompt:'You are "不列 AI", a free AI assistant powered by the DeepSeek model. Answer in the user\'s language (Russian by default), accurately, clearly and in a friendly way; give complete runnable code blocks for code and numbered lists for instructions.',
+    titleSystem:'Summarize the topic of this conversation in at most 12 words. Output only the title, no quotes or punctuation.'
+  }
+};
+const MODELS = {
+  'deepseek-chat':     { label:'modelV3', desc:'modelV3d', tag:'DeepSeek-V3' },
+  'deepseek-reasoner': { label:'modelR1', desc:'modelR1d', tag:'DeepSeek-R1' }
+};
+const LS_KEY = 'bulie_ai_state_v2';
+const LOGO = '<svg viewBox="0 0 32 32"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6bfe"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg2)"/><path d="M8.5 11A3 3 0 0 1 11.5 8h9a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-6.2l-4.3 3.6a.6.6 0 0 1-1-.46V20.5h-.5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="13.3" cy="14.2" r="1.5" fill="#4d6bfe"/><circle cx="18.7" cy="14.2" r="1.5" fill="#4d6bfe"/></svg>';
+function defaultState(){
+  return { settings: { apiKey:'', baseUrl:'https://api.deepseek.com', model:'deepseek-chat', temperature:1.0,
+                       systemPrompt: I18N.ru.defaultPrompt, theme:'light', sendOnEnter:true, autoTitle:true, fontSize:15, lang:'ru' },
+           chats: [], currentId: null };
+}
+let S = loadState();
+function loadState(){
+  try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if (d && d.settings){ return { settings: Object.assign(defaultState().settings, d.settings), chats: d.chats || [], currentId: d.currentId || null }; } }catch(e){}
+  return defaultState();
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function currentChat(){ return S.chats.find(c => c.id === S.currentId) || null; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function T(){ return I18N[S.settings.lang] || I18N.ru; }
+function t(k, vars){ let s = T()[k]; if (s === undefined) s = I18N.ru[k]; if (s === undefined) return k; if (vars) for (const v in vars) s = s.replace('{' + v + '}', vars[v]); return s; }
+
+const $ = id => document.getElementById(id);
+const chatScroll = $('chatScroll'), chatInner = $('chatInner'), input = $('input'), sendBtn = $('sendBtn');
+let generating = false, aborter = null, searchKW = '';
+
+function applyI18n(){
+  document.documentElement.lang = S.settings.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => el.title = t(el.dataset.i18nTitle));
+  $('chatSearch').placeholder = t('searchPh'); input.placeholder = t('inputPh');
+  $('keyDesc').innerHTML = t('keyDesc'); $('hint').textContent = t('hint');
+  document.querySelectorAll('#setModelSeg button').forEach(b => b.textContent = t(MODELS[b.dataset.m].label));
+  $('setLang').value = S.settings.lang;
+  $('themeLabel').textContent = document.body.classList.contains('dark') ? t('lightMode') : t('darkMode');
+  renderModelMenu(); renderSidebar(); renderChat(); setSendState();
+}
+
+function md(src){
+  if(!src) return '';
+  const blocks = [];
+  src = src.replace(/```([\w+#-]*)\n?([\s\S]*?)(?:```|$)/g, (m, lang, code) => { blocks.push({ lang:(lang||'').trim(), code: code.replace(/\n$/,'') }); return '\u0000B' + (blocks.length-1) + '\u0000'; });
+  src = esc(src);
+  src = src.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  src = src.replace(/(^|\n)((?:\|[^\n]*\|\s*)+)\n?/g, (m, pre, tbl) => {
+    const rows = tbl.trim().split('\n').filter(r => r.trim()); if (rows.length < 2) return m;
+    const cells = r => r.replace(/^\||\|$/g,'').split('|').map(c => c.trim());
+    if (!/^[\s:|-]+$/.test(rows[1].replace(/\|/g,''))) return m;
+    let html = pre + '<table><thead><tr>' + cells(rows[0]).map(h => '<th>' + inline(h) + '</th>').join('') + '</tr></thead><tbody>';
+    rows.slice(2).forEach(r => { html += '<tr>' + cells(r).map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>'; });
+    return html + '</tbody></table>\n';
+  });
+  const lines = src.split('\n'); let out = [], para = [], listType = null, listItems = [], quote = [];
+  const flushPara = () => { if (para.length){ out.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; } };
+  const flushList = () => { if (listItems.length){ out.push('<' + listType + '>' + listItems.map(i => '<li>' + inline(i) + '</li>').join('') + '</' + listType + '>'); listItems = []; listType = null; } };
+  const flushQuote = () => { if (quote.length){ out.push('<blockquote>' + quote.map(inline).join('<br>') + '</blockquote>'); quote = []; } };
+  const flushAll = () => { flushPara(); flushList(); flushQuote(); };
+  for (const raw of lines){
+    const line = raw.replace(/\s+$/,'');
+    if (/^\u0000B\d+\u0000\s*$/.test(line.trim())){ flushAll(); out.push(line.trim()); continue; }
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h){ flushAll(); out.push('<h' + h[1].length + '>' + inline(h[2]) + '</h' + h[1].length + '>'); continue; }
+    if (/^\s*(---+|\*\*\*+)\s*$/.test(line)){ flushAll(); out.push('<hr>'); continue; }
+    if (/^&gt;\s?/.test(line)){ flushPara(); flushList(); quote.push(line.replace(/^&gt;\s?/,'')); continue; }
+    const ul = line.match(/^\s*[-*+]\s+(.*)$/), ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (ul || ol){ flushPara(); flushQuote(); const ty = ul ? 'ul' : 'ol'; if (listType && listType !== ty) flushList(); listType = ty; listItems.push((ul||ol)[1]); continue; }
+    if (line.trim() === ''){ flushAll(); continue; }
+    flushList(); flushQuote(); para.push(line);
+  }
+  flushAll(); src = out.join('\n');
+  src = src.replace(/\u0000B(\d+)\u0000/g, (m, i) => { const b = blocks[+i];
+    return '<div class="codeblock"><div class="code-head"><span>' + esc(b.lang || 'code') + '</span><button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>' + t('copy') + '</button></div><pre><code>' + hl(b.code) + '</code></pre></div>'; });
+  return src;
+}
+function inline(s){
+  return s.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img src="$2" alt="$1">')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+    .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>');
+}
+const KW = 'function|return|if|else|elif|for|while|const|let|var|class|import|from|export|default|def|print|async|await|new|typeof|instanceof|null|undefined|true|false|this|super|extends|try|catch|finally|throw|switch|case|break|continue|public|private|static|void|int|float|double|string|bool|struct|except|with|as|yield|lambda|not|and|or|in|is|None|True|False|self|package|func|range|select|insert|update|delete|where|echo|set|REM';
+function hl(code){
+  const re = new RegExp('(\\/\\*[\\s\\S]*?\\*\\/|(?<![:\\w])\\/\\/[^\\n]*|(?<![:\\w\\d&])#[^\\n]*)|("(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)|\\b(\\d+(?:\\.\\d+)?)\\b|\\b(' + KW + ')\\b', 'g');
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))){
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += '<span class="tok-c">' + esc(m[1]) + '</span>'; else if (m[2]) out += '<span class="tok-s">' + esc(m[2]) + '</span>';
+    else if (m[3]) out += '<span class="tok-n">' + esc(m[3]) + '</span>'; else out += '<span class="tok-k">' + esc(m[4]) + '</span>';
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+function renderSidebar(){
+  const kw = searchKW.trim().toLowerCase();
+  let chats = S.chats.slice().sort((a,b) => b.updatedAt - a.updatedAt);
+  if (kw) chats = chats.filter(c => c.title.toLowerCase().includes(kw) || c.messages.some(m => m.content.toLowerCase().includes(kw)));
+  const list = $('chatList');
+  if (!chats.length){ list.innerHTML = '<div class="empty-list">' + (kw ? t('emptySearch') : t('emptyList')) + '</div>'; return; }
+  const groups = { today:[], yesterday:[], week:[], older:[] };
+  const now = new Date(); now.setHours(0,0,0,0);
+  chats.forEach(c => { const d = new Date(c.updatedAt); d.setHours(0,0,0,0); const diff = (now - d) / 86400000;
+    if (diff < 1) groups.today.push(c); else if (diff < 2) groups.yesterday.push(c); else if (diff < 7) groups.week.push(c); else groups.older.push(c); });
+  const names = { today:t('today'), yesterday:t('yesterday'), week:t('week'), older:t('older') };
+  let html = '';
+  for (const k in groups){ if (!groups[k].length) continue; html += '<div class="chat-group">' + names[k] + '</div>';
+    for (const c of groups[k]) html += '<div class="chat-item' + (c.id === S.currentId ? ' active' : '') + '" data-id="' + c.id + '"><span class="title">' + esc(c.title || t('newChatTitle')) + '</span><span class="ops"><button data-act="rename" title="' + t('renamePrompt') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button data-act="del" title="' + t('del') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button></span></div>'; }
+  list.innerHTML = html;
+}
+$('chatList').addEventListener('click', e => {
+  const item = e.target.closest('.chat-item'); if (!item) return;
+  const id = item.dataset.id; const act = e.target.closest('button[data-act]');
+  const c = S.chats.find(x => x.id === id);
+  if (act && act.dataset.act === 'del'){ e.stopPropagation(); if (confirm(t('delConfirm', { t: c.title || t('newChatTitle') }))){ S.chats = S.chats.filter(x => x.id !== id); if (S.currentId === id) S.currentId = null; save(); renderSidebar(); renderChat(); } return; }
+  if (act && act.dataset.act === 'rename'){ e.stopPropagation(); const n = prompt(t('renamePrompt'), c.title || ''); if (n !== null){ c.title = n.trim() || t('newChatTitle'); save(); renderSidebar(); } return; }
+  if (generating){ toast(t('stopFirst')); return; }
+  S.currentId = id; save(); renderSidebar(); renderChat(); $('sidebar').classList.remove('mobile-open');
+});
+
+function isNearBottom(){ return chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight < 90; }
+function scrollToBottom(force){ if (force || isNearBottom()) chatScroll.scrollTop = chatScroll.scrollHeight; }
+function renderChat(){
+  const c = currentChat();
+  if (!c || !c.messages.length){ renderWelcome(); return; }
+  chatInner.innerHTML = c.messages.map((m, i) => renderMessage(m, i)).join('');
+  scrollToBottom(true);
+}
+function renderWelcome(){
+  chatInner.innerHTML = '<div class="welcome">' + LOGO.replace('<svg ', '<svg class="logo" ') + '<h1>' + t('welcomeTitle') + '</h1><p>' + t('welcomeSub') + '</p><div class="suggests">' +
+    T().suggests.map(s => '<button class="suggest" data-q="' + esc(s[1]) + '"><b>' + s[0] + '</b><span>' + esc(s[1]) + '</span></button>').join('') + '</div></div>';
+}
+function fmtTime(ts){ const d = new Date(ts); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+function renderMessage(m, idx){
+  if (m.role === 'user') return '<div class="msg user" data-idx="' + idx + '"><div class="bubble">' + esc(m.content) + '</div></div>';
+  const tag = MODELS[m.model] ? MODELS[m.model].tag : (m.model || '');
+  let h = '<div class="msg assistant" data-idx="' + idx + '"><div class="avatar ai">' + LOGO + '</div><div class="msg-body">';
+  if (m.reasoning || (m.streaming && m.thinking)){
+    const open = m.streaming && !m.content;
+    h += '<div class="think' + (open ? ' open' : '') + '"><button class="think-head" type="button">' +
+      (m.streaming && m.thinking ? '<span class="spin"></span>' + t('thinking') : '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>' + (m.thinkingMs ? t('thoughtSec', { s: (m.thinkingMs/1000).toFixed(1) }) : t('thought'))) + '</button><div class="think-body">' + esc(m.reasoning) + '</div></div>';
+  }
+  if (m.error) h += '<div class="err"><b>' + t('errTitle') + '</b>' + esc(m.error) + '</div>';
+  const body = m.streaming && !m.content && !m.reasoning ? '<span class="typing"><i></i><i></i><i></i></span>' : md(m.content) + (m.streaming ? '<span class="cursor"></span>' : '');
+  h += '<div class="content">' + body + '</div>';
+  if (!m.streaming){
+    h += '<div class="msg-ops"><button data-op="copy" title="' + t('copy') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>' + t('copy') + '</button>' +
+      '<button data-op="regen" title="' + t('regen') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16m0 5v-5h5"/></svg>' + t('regen') + '</button>' +
+      '<button data-op="del" title="' + t('del') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>' + t('del') + '</button>' +
+      '<span class="meta">' + esc(tag) + (m.thinkingMs ? ' · ' + (m.thinkingMs/1000).toFixed(1) + 's' : '') + ' · ' + fmtTime(m.time) + '</span></div>';
+  }
+  return h + '</div></div>';
+}
+function updateStreaming(){
+  const c = currentChat(); if (!c) return;
+  const idx = c.messages.length - 1; const m = c.messages[idx];
+  const el = chatInner.querySelector('.msg.assistant[data-idx="' + idx + '"]');
+  const wrap = document.createElement('div'); wrap.innerHTML = renderMessage(m, idx);
+  if (el) el.replaceWith(wrap.firstElementChild); else chatInner.appendChild(wrap.firstElementChild);
+  scrollToBottom(false);
+}
+chatInner.addEventListener('click', e => {
+  const sug = e.target.closest('.suggest'); if (sug){ input.value = sug.dataset.q; onInput(); send(); return; }
+  const th = e.target.closest('.think-head'); if (th){ th.parentElement.classList.toggle('open'); return; }
+  const cc = e.target.closest('.code-copy'); if (cc){ copyText(cc.closest('.codeblock').querySelector('pre').textContent); toast(t('codeCopied')); return; }
+  const op = e.target.closest('[data-op]'); if (!op) return;
+  const idx = +op.closest('.msg').dataset.idx; const c = currentChat(); if (!c) return;
+  const m = c.messages[idx];
+  if (op.dataset.op === 'copy'){ copyText(m.content); toast(t('copied')); }
+  if (op.dataset.op === 'del'){ c.messages.splice(idx,1); save(); renderChat(); renderSidebar(); }
+  if (op.dataset.op === 'regen'){ if (generating) return; let u = idx - 1; while (u >= 0 && c.messages[u].role !== 'user') u--; if (u < 0) return; c.messages.splice(u + 1); save(); renderChat(); requestStream(c); }
+});
+function copyText(txt){ navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); }
+
+function newChat(){ const c = { id: uid(), title: t('newChatTitle'), createdAt: Date.now(), updatedAt: Date.now(), messages: [] }; S.chats.push(c); S.currentId = c.id; save(); renderSidebar(); renderChat(); return c; }
+function buildMessages(c){ const msgs = []; if (S.settings.systemPrompt.trim()) msgs.push({ role:'system', content: S.settings.systemPrompt.trim() }); c.messages.forEach(m => { if (m.role === 'user' || (m.role === 'assistant' && m.content && !m.error)) msgs.push({ role: m.role, content: m.content }); }); return msgs; }
+function apiUrl(){ return (S.settings.baseUrl || 'https://api.deepseek.com').replace(/\/+$/,'') + '/chat/completions'; }
+
+async function send(){
+  const text = input.value.trim(); if (!text || generating) return;
+  if (!S.settings.apiKey.trim()){ openSettings(); toast(t('needKey')); return; }
+  let c = currentChat() || newChat();
+  c.messages.push({ role:'user', content:text, time:Date.now() });
+  if (c.messages.filter(m => m.role === 'user').length === 1 && (!c.autoTitled)) c.title = text.slice(0, 30) || t('newChatTitle');
+  c.updatedAt = Date.now(); input.value = ''; onInput(); save(); renderChat(); renderSidebar();
+  await requestStream(c);
+}
+async function streamRequest({ url, headers, body, signal, onLine }){
+  const res = await fetch(url, { method:'POST', headers, body, signal });
+  if (!res.ok){ let em = 'HTTP ' + res.status; try{ const j = await res.json(); em = (j.error && j.error.message) || em; }catch(_){} throw new Error(em); }
+  const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
+  while (true){ const { done, value } = await reader.read(); if (done) break; buf += dec.decode(value, { stream:true }); const lines = buf.split('\n'); buf = lines.pop(); for (const l of lines) onLine(l); }
+  if (buf) onLine(buf);
+}
+async function requestStream(c){
+  const model = S.settings.model;
+  const msg = { role:'assistant', content:'', reasoning:'', model, time: Date.now(), thinkingMs:0, streaming:true, thinking: model === 'deepseek-reasoner' };
+  c.messages.push(msg); save();
+  generating = true; aborter = new AbortController(); setSendState();
+  renderChat(); scrollToBottom(true);
+  const t0 = performance.now(); let thinkEnd = 0, lastRender = 0;
+  const body = { model, messages: buildMessages(c), stream:true };
+  if (model === 'deepseek-chat') body.temperature = Number(S.settings.temperature) || 1;
+  const headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + S.settings.apiKey.trim() };
+  const handleLine = line => {
+    const s = line.trim(); if (!s.startsWith('data:')) return;
+    const d = s.slice(5).trim(); if (!d || d === '[DONE]') return;
+    try{ const j = JSON.parse(d); const delta = (j.choices && j.choices[0] && j.choices[0].delta) || {};
+      if (delta.reasoning_content){ msg.reasoning += delta.reasoning_content; msg.thinking = true; }
+      if (delta.content){ if (!msg.content && thinkEnd === 0) thinkEnd = performance.now(); msg.content += delta.content; msg.thinking = false; }
+    }catch(_){}
+  };
+  try{
+    await streamRequest({ url: apiUrl(), headers, body: JSON.stringify(body), signal: aborter.signal, onLine: l => { handleLine(l); const now = performance.now(); if (now - lastRender > 60){ updateStreaming(); lastRender = now; } } });
+    if (!msg.content && !msg.reasoning) msg.error = t('noContent');
+  }catch(e){
+    if (e.name === 'AbortError'){ if (!msg.content && !msg.reasoning) msg.content = t('stopped'); }
+    else if (e instanceof TypeError){ msg.error = t('network'); }
+    else { msg.error = e.message || String(e); }
+  }
+  msg.thinkingMs = Math.max(0, Math.round((msg.content ? thinkEnd : performance.now()) - t0));
+  msg.streaming = false; msg.thinking = false; c.updatedAt = Date.now();
+  generating = false; aborter = null; setSendState(); save(); renderChat(); renderSidebar();
+  if (S.settings.autoTitle && !c.autoTitled && c.messages.length >= 2 && !msg.error) autoTitle(c);
+}
+async function autoTitle(c){
+  try{
+    const body = JSON.stringify({ model:'deepseek-chat', temperature:0.3, max_tokens:24, messages:[{ role:'system', content: t('titleSystem') },{ role:'user', content: c.messages[0].content.slice(0,300) }] });
+    const headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + S.settings.apiKey.trim() };
+    const r = await fetch(apiUrl(), { method:'POST', headers, body }); const j = await r.json();
+    const title = ((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').trim().replace(/["“”'«»]/g,'');
+    if (title){ c.title = title.slice(0, 40); c.autoTitled = true; save(); renderSidebar(); }
+  }catch(_){}
+}
+function setSendState(){
+  sendBtn.disabled = !generating && !input.value.trim();
+  sendBtn.classList.toggle('stop', generating);
+  sendBtn.title = generating ? '■' : '↵';
+  sendBtn.innerHTML = generating ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>';
+}
+sendBtn.addEventListener('click', () => { if (generating) aborter && aborter.abort(); else send(); });
+function onInput(){ input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 200) + 'px'; setSendState(); }
+input.addEventListener('input', onInput);
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && (S.settings.sendOnEnter ? !e.ctrlKey : e.ctrlKey)){ e.preventDefault(); send(); } });
+$('newChatBtn').addEventListener('click', () => { if (generating) aborter && aborter.abort(); S.currentId = null; save(); renderSidebar(); renderChat(); input.focus(); $('sidebar').classList.remove('mobile-open'); });
+$('clearChatBtn').addEventListener('click', () => { const c = currentChat(); if (c && confirm(t('clearConfirm'))){ c.messages = []; save(); renderChat(); renderSidebar(); } });
+$('exportBtn').addEventListener('click', () => {
+  const c = currentChat(); if (!c || !c.messages.length){ toast(t('noExport')); return; }
+  let out = '# ' + (c.title || '不列 AI') + '\n\n> ' + t('exportMeta') + ': ' + new Date().toLocaleString() + ' · ' + t('exportBy') + '\n\n---\n\n';
+  c.messages.forEach(m => { if (m.role === 'user') out += '**' + t('exportMe') + '**\n\n' + m.content + '\n\n';
+    else { if (m.reasoning) out += '<details><summary>' + t('thought') + '</summary>\n\n' + m.reasoning + '\n\n</details>\n\n'; out += '**' + t('exportAi') + ' (' + (MODELS[m.model] ? MODELS[m.model].tag : m.model) + '):**\n\n' + m.content + '\n\n'; } });
+  const blob = new Blob([out], { type:'text/markdown;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = (c.title || 'bulie-ai').replace(/[\\/:*?"<>|]/g,'_') + '.md'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(t('exported'));
+});
+$('chatSearch').addEventListener('input', e => { searchKW = e.target.value; renderSidebar(); });
+
+function renderModelMenu(){
+  $('modelName').textContent = t(MODELS[S.settings.model].label);
+  $('modelMenu').innerHTML = Object.keys(MODELS).map(k => '<button class="model-opt' + (k === S.settings.model ? ' selected' : '') + '" data-m="' + k + '"><span class="r"></span><span><b>' + t(MODELS[k].label) + '</b><span>' + t(MODELS[k].desc) + '</span></span></button>').join('');
+  $('thinkPill').classList.toggle('on', S.settings.model === 'deepseek-reasoner');
+}
+$('modelBtn').addEventListener('click', e => { e.stopPropagation(); $('modelPicker').classList.toggle('open'); });
+$('modelMenu').addEventListener('click', e => { const o = e.target.closest('.model-opt'); if (!o) return; S.settings.model = o.dataset.m; save(); renderModelMenu(); $('modelPicker').classList.remove('open'); toast(t('switched', { m: t(MODELS[S.settings.model].label) })); });
+$('thinkPill').addEventListener('click', () => { S.settings.model = S.settings.model === 'deepseek-reasoner' ? 'deepseek-chat' : 'deepseek-reasoner'; save(); renderModelMenu(); });
+
+function applyTheme(){ const dark = S.settings.theme === 'dark'; document.body.classList.toggle('dark', dark); $('themeLabel').textContent = dark ? t('lightMode') : t('darkMode'); }
+$('themeBtn').addEventListener('click', () => { S.settings.theme = document.body.classList.contains('dark') ? 'light' : 'dark'; save(); applyTheme(); });
+$('sideToggle').addEventListener('click', () => { if (innerWidth <= 700) $('sidebar').classList.toggle('mobile-open'); else $('sidebar').classList.toggle('collapsed'); });
+document.addEventListener('click', e => { if (!e.target.closest('.model-picker')) $('modelPicker').classList.remove('open'); });
+let toastTimer;
+function toast(txt){ const el = $('toast'); el.textContent = txt; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); $('chatSearch').focus(); $('sidebar').classList.remove('collapsed'); }
+  if (e.altKey && e.key.toLowerCase() === 'n'){ e.preventDefault(); $('newChatBtn').click(); }
+  if (e.key === 'Escape' && generating) aborter && aborter.abort();
+});
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, recogOn = false;
+if (!SR) $('voiceBtn').classList.add('hidden');
+$('voiceBtn').addEventListener('click', () => {
+  if (recogOn){ recog && recog.stop(); return; }
+  recog = new SR(); recog.lang = S.settings.lang === 'ru' ? 'ru-RU' : S.settings.lang === 'en' ? 'en-US' : 'zh-CN'; recog.interimResults = true; recog.continuous = false;
+  recog.onresult = e => { let txt = ''; for (const r of e.results) txt += r[0].transcript; input.value = txt; onInput(); };
+  recog.onend = () => { recogOn = false; $('voiceBtn').classList.remove('rec'); input.focus(); };
+  recog.onerror = () => { recogOn = false; $('voiceBtn').classList.remove('rec'); toast(t('voiceFail')); };
+  try{ recog.start(); recogOn = true; $('voiceBtn').classList.add('rec'); toast(t('listening')); }catch(_){ toast(t('voiceNo')); }
+});
+
+function openSettings(){
+  const s = S.settings;
+  $('setKey').value = s.apiKey; $('setBaseUrl').value = s.baseUrl; $('setTemp').value = s.temperature; $('tempOut').textContent = Number(s.temperature).toFixed(1);
+  $('setPrompt').value = s.systemPrompt; $('setFs').value = s.fontSize; $('fsOut').textContent = s.fontSize; $('setLang').value = s.lang;
+  $('setEnter').classList.toggle('on', s.sendOnEnter); $('setTitle').classList.toggle('on', s.autoTitle);
+  document.querySelectorAll('#setModelSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === s.model));
+  $('settingsModal').classList.remove('hidden');
+}
+function closeSettings(){ $('settingsModal').classList.add('hidden'); }
+$('settingsBtn').addEventListener('click', openSettings);
+$('topSettingsBtn').addEventListener('click', openSettings);
+$('closeSettings').addEventListener('click', closeSettings);
+$('cancelSettings').addEventListener('click', closeSettings);
+$('settingsModal').addEventListener('click', e => { if (e.target === $('settingsModal')) closeSettings(); });
+$('toggleKey').addEventListener('click', () => { const i = $('setKey'); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('setTemp').addEventListener('input', e => $('tempOut').textContent = Number(e.target.value).toFixed(1));
+$('setFs').addEventListener('input', e => $('fsOut').textContent = e.target.value);
+$('setEnter').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
+$('setTitle').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
+$('setModelSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#setModelSeg button').forEach(x => x.classList.toggle('on', x === b)); });
+$('saveSettings').addEventListener('click', () => {
+  const prevLang = S.settings.lang;
+  S.settings.apiKey = $('setKey').value.trim();
+  S.settings.baseUrl = $('setBaseUrl').value.trim() || 'https://api.deepseek.com';
+  S.settings.temperature = Number($('setTemp').value);
+  S.settings.systemPrompt = $('setPrompt').value;
+  S.settings.fontSize = Number($('setFs').value);
+  S.settings.sendOnEnter = $('setEnter').classList.contains('on');
+  S.settings.autoTitle = $('setTitle').classList.contains('on');
+  S.settings.model = (document.querySelector('#setModelSeg button.on') || {}).dataset.m || S.settings.model;
+  S.settings.lang = $('setLang').value;
+  if (prevLang !== S.settings.lang && !$('setPrompt').value.trim()) S.settings.systemPrompt = I18N[S.settings.lang].defaultPrompt;
+  save(); applySettings(); closeSettings(); toast(t('saved'));
+});
+$('wipeBtn').addEventListener('click', () => {
+  if (!confirm(t('wipeConfirm'))) return;
+  if (confirm(t('wipeConfirm2'))){ S = defaultState(); save(); applySettings(); renderSidebar(); renderChat(); closeSettings(); toast(t('wiped')); }
+});
+function applySettings(){ document.documentElement.style.setProperty('--fs', S.settings.fontSize + 'px'); applyTheme(); applyI18n(); }
+
+applySettings(); renderSidebar(); renderChat(); setSendState(); input.focus();
+</script>
+</body>
+</html>
