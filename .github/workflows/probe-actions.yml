@@ -1,0 +1,23 @@
+name: Actions probe
+on:
+  push:
+    paths:
+      - '.github/workflows/probe-actions.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write marker and commit
+        run: |
+          set -e
+          echo ok > .actions-probe-ok.txt
+          git config user.name 'xs-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add .actions-probe-ok.txt
+          git commit -m 'probe: actions runner alive' || echo 'no changes'
+          git push
