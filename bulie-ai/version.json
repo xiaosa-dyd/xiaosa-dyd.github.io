@@ -1,11 +1,12 @@
 {
-  "version": "9.9.9",
-  "notes": "（测试用临时版本号，验证完马上还原为 1.0.6）",
-  "size": 81729012,
+  "version": "1.0.7",
+  "notes": "v1.0.7：打开时自动检查更新，确认后多连接加速下载（约 1 分钟），装好自动重新打开新版本。",
+  "size": 81729293,
+  "sha256": "223fd468f613d4f4e9e5bfe25cf6d30ce9fa0de013e813c7c749c74efc12cc7a",
   "parts": [
-    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.6.part1", "size": 20432253},
-    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.6.part2", "size": 20432253},
-    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.6.part3", "size": 20432253},
-    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.6.part4", "size": 20432253}
+    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.7.part1", "size": 20432324},
+    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.7.part2", "size": 20432324},
+    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.7.part3", "size": 20432324},
+    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.7.part4", "size": 20432321}
   ]
 }
