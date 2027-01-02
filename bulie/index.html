@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>不列 AI · 官网 — 基于 DeepSeek 技术的 AI 智能工具</title>
+<meta name="description" content="不列 AI —— 基于 DeepSeek 技术的 AI 智能工具。写作、翻译、编程、学习、答疑，一句话就能开始。Windows 桌面版免费下载。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235B5BD6'/%3E%3Crect x='16' y='18' width='32' height='25' rx='7' fill='%23fff'/%3E%3Cpath d='M23 42 L29 42 L22 51 Z' fill='%23fff'/%3E%3Ccircle cx='25.5' cy='30.5' r='2.6' fill='%235B5BD6'/%3E%3Ccircle cx='38.5' cy='30.5' r='2.6' fill='%235B5BD6'/%3E%3C/svg%3E">
+<style>
+  :root{ --p:#5B5BD6; --p-soft:#eeeefd; --p-line:#d6d6f8; --ink:#161622; --gray:#6c6e80; --lgray:#9c9eb2; --line:#e9e9f3; --soft:#f6f6fb; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{ font-family: system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif; background:#fff; color:var(--ink); line-height:1.65; -webkit-font-smoothing:antialiased; }
+  a{ color:inherit; text-decoration:none; }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+  /* ---------- 顶栏 ---------- */
+  header{ position:sticky; top:0; z-index:20; background:rgba(255,255,255,.86); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  .nav{ display:flex; align-items:center; gap:26px; height:64px; }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:.2px; }
+  .logo{ width:34px; height:34px; flex:none; }
+  .nav .links{ margin-left:auto; display:flex; gap:24px; font-size:15px; color:var(--gray); }
+  .nav .links a:hover{ color:var(--ink); }
+  .nav .mini-dl{ background:var(--p); color:#fff; padding:8px 16px; border-radius:999px; font-size:14px; font-weight:600; }
+  .nav .mini-dl:hover{ filter:brightness(1.06); }
+  @media(max-width:720px){ .nav .links{ display:none; } }
+  /* ---------- 主视觉 ---------- */
+  .hero{ padding:76px 0 30px; text-align:center; }
+  .badge{ display:inline-flex; align-items:center; gap:8px; background:var(--p-soft); color:var(--p); font-size:13.5px; font-weight:600; padding:6px 14px; border-radius:999px; }
+  .badge i{ width:7px; height:7px; border-radius:50%; background:var(--p); display:inline-block; }
+  .hero h1{ font-size:66px; line-height:1.15; letter-spacing:.5px; margin:22px 0 10px; font-weight:800; }
+  .hero .tag{ font-size:25px; color:#3c3e55; font-weight:600; }
+  .hero .sub{ max-width:600px; margin:16px auto 0; color:var(--gray); font-size:17px; }
+  .cta{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:34px; }
+  .btn{ display:inline-flex; align-items:center; gap:10px; border-radius:999px; padding:15px 34px; font-size:17px; font-weight:700; cursor:pointer; border:0; font-family:inherit; transition:.15s; }
+  .btn-primary{ background:var(--p); color:#fff; box-shadow:0 10px 26px -10px rgba(91,91,214,.65); }
+  .btn-primary:hover{ transform:translateY(-1px); filter:brightness(1.05); }
+  .btn-primary:disabled{ opacity:.65; cursor:default; transform:none; }
+  .btn-ghost{ background:#fff; color:var(--ink); border:1.5px solid var(--line); }
+  .btn-ghost:hover{ border-color:var(--p-line); color:var(--p); }
+  .meta{ margin-top:16px; font-size:13.5px; color:var(--lgray); }
+  /* 下载进度面板 */
+  .dlbox{ display:none; max-width:560px; margin:22px auto 0; background:var(--soft); border:1px solid var(--line); border-radius:18px; padding:18px 22px; text-align:left; }
+  .dlbox.show{ display:block; }
+  .dlbox .row{ display:flex; justify-content:space-between; font-size:14.5px; color:#3c3e55; gap:12px; }
+  .dlbox .row b{ font-weight:700; }
+  .bar{ height:8px; border-radius:99px; background:#e4e4f0; margin-top:10px; overflow:hidden; }
+  .bar i{ display:block; height:100%; width:0%; border-radius:99px; background:var(--p); transition:width .2s; }
+  .dlbox .note{ font-size:12.5px; color:var(--lgray); margin-top:8px; }
+  .dlbox .ok{ color:#1e9e63; font-weight:700; margin-top:8px; font-size:14.5px; display:none; }
+  .dlbox .err{ color:#c0392b; font-size:13.5px; margin-top:8px; display:none; word-break:break-all; }
+  .dlbox .save{ display:none; margin-top:10px; font-size:13.5px; }
+  .dlbox .save a{ color:var(--p); text-decoration:underline; cursor:pointer; }
+  /* ---------- 界面预览（纯 CSS 绘制） ---------- */
+  .mockwrap{ padding:26px 0 20px; }
+  .mock{ max-width:900px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:22px; box-shadow:0 30px 70px -34px rgba(40,40,110,.35); overflow:hidden; }
+  .mock .bar-top{ height:44px; display:flex; align-items:center; gap:7px; padding:0 18px; border-bottom:1px solid var(--line); background:#fbfbfe; }
+  .mock .dot{ width:11px; height:11px; border-radius:50%; background:#e3e3ee; }
+  .mock .addr{ margin-left:12px; flex:1; height:24px; border-radius:99px; background:#f0f0f7; font-size:12px; color:var(--lgray); display:flex; align-items:center; justify-content:center; }
+  .mock .chat{ padding:30px 34px 22px; display:flex; flex-direction:column; gap:16px; }
+  .bub{ max-width:78%; padding:12px 16px; border-radius:16px; font-size:15px; white-space:pre-line; }
+  .bub.me{ align-self:flex-end; background:#e9eaff; }
+  .bub.ai{ align-self:flex-start; background:#f4f4f8; border:1px solid #ececf3; display:flex; gap:12px; }
+  .bub.ai .av{ width:30px; height:30px; flex:none; }
+  .mock .inputbar{ margin:4px 34px 26px; border:1.5px solid #c9c9f3; border-radius:16px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; color:var(--lgray); font-size:14px; }
+  .mock .send{ width:34px; height:34px; border-radius:50%; background:var(--p); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  @media(max-width:720px){ .hero h1{ font-size:44px; } .hero .tag{ font-size:19px; } .mock .chat{ padding:20px 16px 14px; } .mock .inputbar{ margin:4px 16px 18px; } .bub{ max-width:92%; font-size:13.5px; } .mock .addr{ display:none; } }
+  /* ---------- 通用 section ---------- */
+  section{ padding:70px 0; }
+  .sec-head{ text-align:center; margin-bottom:40px; }
+  .sec-head h2{ font-size:36px; font-weight:800; letter-spacing:.3px; }
+  .sec-head p{ color:var(--gray); margin-top:8px; font-size:16px; }
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:24px 22px; transition:.18s; }
+  .card:hover{ border-color:var(--p-line); box-shadow:0 16px 40px -26px rgba(70,70,160,.35); transform:translateY(-2px); }
+  .card .ico{ width:42px; height:42px; border-radius:12px; background:var(--p-soft); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .card h3{ font-size:18px; margin:14px 0 6px; font-weight:700; }
+  .card p{ color:var(--gray); font-size:14.5px; }
+  @media(max-width:860px){ .grid{ grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:560px){ .grid{ grid-template-columns:1fr; } section{ padding:52px 0; } .sec-head h2{ font-size:28px; } }
+  /* ---------- 更新日志 ---------- */
+  .logs{ max-width:760px; margin:0 auto; }
+  .log{ display:flex; gap:20px; padding:20px 0; border-bottom:1px solid var(--line); }
+  .log:last-child{ border-bottom:0; }
+  .log .v{ flex:none; width:132px; }
+  .vtag{ display:inline-block; font-weight:800; font-size:15px; color:var(--p); background:var(--p-soft); border-radius:10px; padding:3px 10px; white-space:nowrap; }
+  .vtag.latest::after{ content:" · 最新"; font-weight:600; font-size:12px; }
+  .log .content{ font-size:15px; color:#3c3e55; }
+  .log .date{ font-size:12.5px; color:var(--lgray); margin-top:2px; }
+  /* ---------- 下载区 ---------- */
+  .download{ background:var(--soft); border:1px solid var(--line); border-radius:26px; padding:52px 30px; text-align:center; }
+  .download h2{ font-size:34px; font-weight:800; }
+  .download p{ color:var(--gray); margin-top:8px; }
+  .steps{ display:flex; justify-content:center; gap:26px; flex-wrap:wrap; margin-top:30px; }
+  .step{ width:210px; text-align:left; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px; }
+  .step b{ display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--p); color:#fff; align-items:center; justify-content:center; font-size:13px; margin-right:8px; }
+  .step span{ font-weight:700; font-size:15px; }
+  .step p{ font-size:13.5px; color:var(--gray); margin-top:6px; }
+  footer{ padding:34px 0 46px; text-align:center; color:var(--lgray); font-size:13.5px; border-top:1px solid var(--line); margin-top:70px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <svg class="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#5B5BD6"/><rect x="16" y="18" width="32" height="25" rx="7" fill="#fff"/><path d="M23 42 L29 42 L22 51 Z" fill="#fff"/><circle cx="25.5" cy="30.5" r="2.6" fill="#5B5BD6"/><circle cx="38.5" cy="30.5" r="2.6" fill="#5B5BD6"/></svg>
+      不列 AI
+    </a>
+    <nav class="links">
+      <a href="#features">功能</a>
+      <a href="#logs">更新日志</a>
+      <a href="#download">下载</a>
+    </nav>
+    <a class="mini-dl" href="#download">下载桌面版</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ---------- 主视觉 ---------- -->
+  <section class="hero wrap" style="padding-bottom:10px">
+    <span class="badge"><i></i><span id="vBadge">Windows 桌面版 · v1.3.0</span></span>
+    <h1>不列 AI</h1>
+    <div class="tag">基于 DeepSeek 技术的 AI 智能工具</div>
+    <p class="sub">写作、翻译、编程、学习、答疑 —— 打开就能用。对话默认只存在你自己的电脑里，干净、快、不打扰。</p>
+    <div class="cta">
+      <button class="btn btn-primary" id="dlBtn">⬇ 下载 Windows 版</button>
+      <a class="btn btn-ghost" href="#features">看看能做什么</a>
+    </div>
+    <div class="meta" id="dlMeta">Windows 10 / 11 · 64 位 · 约 78 MB · 免费</div>
+    <div class="dlbox" id="dlBox">
+      <div class="row"><span id="dlStep">准备下载…</span><b id="dlPct">0%</b></div>
+      <div class="bar"><i id="dlBar"></i></div>
+      <div class="note" id="dlNote">安装包正在下载到浏览器，完成后会自动保存为 BulieAI-Setup.exe，双击即可安装。</div>
+      <div class="save" id="dlSave">如果没有自动弹出保存，<a id="dlSaveLink">点这里保存安装包</a></div>
+      <div class="ok" id="dlOk">✓ 下载完成，请到浏览器的「下载」里双击安装包安装。</div>
+      <div class="err" id="dlErr"></div>
+    </div>
+  </section>
+
+  <!-- ---------- 界面预览 ---------- -->
+  <section class="mockwrap wrap" style="padding-top:26px">
+    <div class="mock">
+      <div class="bar-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="addr">不列 AI · 桌面版</div></div>
+      <div class="chat">
+        <div class="bub me">帮我把「新年快乐」翻译成俄语、英语和日语</div>
+        <div class="bub ai">
+          <svg class="av" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#5B5BD6"/><rect x="16" y="18" width="32" height="25" rx="7" fill="#fff"/><path d="M23 42 L29 42 L22 51 Z" fill="#fff"/><circle cx="25.5" cy="30.5" r="2.6" fill="#5B5BD6"/><circle cx="38.5" cy="30.5" r="2.6" fill="#5B5BD6"/></svg>
+          <div>俄语：С Новым годом!
+英语：Happy New Year!
+日语：明けましておめでとうございます！</div>
+        </div>
+        <div class="bub me">再用三句话讲讲：什么是 DeepSeek？</div>
+        <div class="bub ai">
+          <svg class="av" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#5B5BD6"/><rect x="16" y="18" width="32" height="25" rx="7" fill="#fff"/><path d="M23 42 L29 42 L22 51 Z" fill="#fff"/><circle cx="25.5" cy="30.5" r="2.6" fill="#5B5BD6"/><circle cx="38.5" cy="30.5" r="2.6" fill="#5B5BD6"/></svg>
+          <div>DeepSeek 是一家专注大模型的中国 AI 公司，模型以「聪明又便宜」出名。
+它既有秒回的 V3 模型，也有会一步步推理的 R1 深度思考模型。
+不列 AI 正是基于 DeepSeek 技术打造的免费智能助手 —— 写作、翻译、编程、学习都能帮上忙。</div>
+        </div>
+      </div>
+      <div class="inputbar"><span>给 不列 AI 发送消息…</span><span class="send">↑</span></div>
+    </div>
+  </section>
+
+  <!-- ---------- 功能 ---------- -->
+  <section id="features" class="wrap">
+    <div class="sec-head">
+      <h2>一个人人都会用的 AI 助手</h2>
+      <p>不用懂技术，打开、登录、提问，就这么简单</p>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="ico">✍️</div><h3>写作</h3><p>文章、邮件、总结、文案，说出要求就能成稿，还能接着改。</p></div>
+      <div class="card"><div class="ico">🌐</div><h3>翻译</h3><p>中、英、俄、日……整段翻译不失原意，还能解释用法差别。</p></div>
+      <div class="card"><div class="ico">💻</div><h3>编程</h3><p>写代码、读代码、找 Bug，从入门脚本到完整功能都能帮。</p></div>
+      <div class="card"><div class="ico">📚</div><h3>学习与答疑</h3><p>解数学题、讲知识点、写提纲，一步步把难题讲明白。</p></div>
+      <div class="card"><div class="ico">🧠</div><h3>深度思考（R1）</h3><p>遇到复杂问题，打开深度思考，让它先推理再回答。</p></div>
+      <div class="card"><div class="ico">☁️</div><h3>云端对话</h3><p>同意后可把对话存到云端，换设备登录也能接着看；不同意就只留在本机。</p></div>
+      <div class="card"><div class="ico">🧩</div><h3>AI 总会</h3><p>在控制端「版本工坊」里新建的专属 AI，会自动出现在 AI 总会，一点就能打开。</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>只属于你的空间</h3><p>登录一次长期在线，不用反复登录；聊天记录默认保存在你自己的电脑里。</p></div>
+      <div class="card"><div class="ico">🔄</div><h3>自动更新</h3><p>有新版本时，旧版打开就会提示更新，总是用上最新的不列 AI。</p></div>
+    </div>
+  </section>
+
+  <!-- ---------- 更新日志 ---------- -->
+  <section id="logs" class="wrap">
+    <div class="sec-head">
+      <h2>更新日志</h2>
+      <p>一直在变得更好</p>
+    </div>
+    <div class="logs">
+      <div class="log">
+        <div class="v"><span class="vtag latest">v1.3.0</span><div class="date">2027-01-02</div></div>
+        <div class="content">新增「AI 总会」：控制端「版本工坊」里新创建的不列 AI 会自动出现在列表里，点「打开」就能用；登录后长期保持在线；对话体验更流畅。</div>
+      </div>
+      <div class="log">
+        <div class="v"><span class="vtag">v1.2.0</span><div class="date">2027-01-02</div></div>
+        <div class="content">报错全面中文化：余额不足、Key 无效、请求太频繁等一眼看懂，还能一键去充值；设置里新增「报错提示」，出错记录可上传云端查看；用户与点数系统上线。</div>
+      </div>
+      <div class="log">
+        <div class="v"><span class="vtag">v1.0.x</span><div class="date">更早</div></div>
+        <div class="content">登录注册、云端同步与对话列表、设置面板、多语言界面、每日额度等基础功能陆续上线。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- 下载 ---------- -->
+  <section id="download" class="wrap">
+    <div class="download">
+      <h2>下载 不列 AI 桌面版</h2>
+      <p id="dlSub">最新版本 v1.3.0 · Windows 10 / 11 · 免费</p>
+      <div class="cta">
+        <button class="btn btn-primary" id="dlBtn2">⬇ 立即下载 Windows 版</button>
+      </div>
+      <div id="dlBoxSlot"></div>
+      <div class="steps">
+        <div class="step"><b>1</b><span>下载安装包</span><p>点上面的按钮，等进度条走完，安装包会自动保存。</p></div>
+        <div class="step"><b>2</b><span>双击安装</span><p>运行 BulieAI-Setup.exe，按提示点「下一步」直到完成。</p></div>
+        <div class="step"><b>3</b><span>登录就能用</span><p>打开不列 AI，用邮箱注册 / 登录，直接开始对话。</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>不列 AI · 基于 DeepSeek 技术的 AI 智能工具</div>
+</footer>
+
+<script>
+(function(){
+  /* 如果 version.json 读取失败时的兜底（与最新发布保持一致） */
+  var FALLBACK = {
+    version: '1.3.0', size: 81733895,
+    parts: [
+      { url: 'https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.3.0.part1', size: 20433474 },
+      { url: 'https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.3.0.part2', size: 20433474 },
+      { url: 'https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.3.0.part3', size: 20433474 },
+      { url: 'https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.3.0.part4', size: 20433473 }
+    ]
+  };
+  var latest = null, busy = false;
+  function fmtSize(n){ if(!n) return ''; var mb = n / 1048576; return mb >= 10 ? Math.round(mb) + ' MB' : mb.toFixed(1) + ' MB'; }
+  function setInfo(v){
+    latest = v;
+    var s = fmtSize(v.size || 0);
+    var vb = document.getElementById('vBadge');
+    if (vb) vb.textContent = 'Windows 桌面版 · v' + v.version;
+    var sub = document.getElementById('dlSub');
+    if (sub) sub.textContent = '最新版本 v' + v.version + ' · Windows 10 / 11 · 免费' + (s ? ' · 约 ' + s : '');
+    var meta = document.getElementById('dlMeta');
+    if (meta) meta.textContent = 'Windows 10 / 11 · 64 位' + (s ? ' · 约 ' + s : '') + ' · 免费';
+  }
+  function loadLatest(){
+    var urls = ['https://xiaosa-dyd.github.io/bulie-ai/version.json', '../bulie-ai/version.json'];
+    function tryNext(i){
+      if (i >= urls.length) return Promise.resolve(FALLBACK);
+      return fetch(urls[i], { cache: 'no-store' }).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+        if (j && j.version && Array.isArray(j.parts) && j.parts.length) { setInfo(j); return j; }
+        throw 0;
+      }).catch(function(){ return tryNext(i + 1); });
+    }
+    return tryNext(0);
+  }
+  loadLatest();
+
+  /* 把下载进度面板挪到实际点击的按钮下面 */
+  var dlBox = document.getElementById('dlBox');
+  function placeBox(slot){
+    if (slot && dlBox.parentNode !== slot) slot.appendChild(dlBox);
+    else if (!slot) { var hero = document.querySelector('.hero'); if (dlBox.parentNode !== hero) hero.appendChild(dlBox); }
+    dlBox.classList.add('show');
+  }
+  function ui(step, pct, pctText){
+    document.getElementById('dlStep').textContent = step;
+    document.getElementById('dlPct').textContent = pctText != null ? pctText : (Math.round(pct) + '%');
+    document.getElementById('dlBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+  function resetUI(){
+    document.getElementById('dlOk').style.display = 'none';
+    document.getElementById('dlErr').style.display = 'none';
+    document.getElementById('dlSave').style.display = 'none';
+    document.getElementById('dlNote').style.display = 'block';
+    document.getElementById('dlBar').style.width = '0%';
+  }
+  function setBusy(b){ busy = b; var a = document.getElementById('dlBtn'), c = document.getElementById('dlBtn2'); if(a) a.disabled = b; if(c) c.disabled = b; }
+
+  function downloadBlob(blob, name){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} }, 1500);
+    var link = document.getElementById('dlSaveLink');
+    link.onclick = function(){ var b = document.createElement('a'); b.href = url; b.download = name; b.click(); };
+    document.getElementById('dlSave').style.display = 'block';
+  }
+
+  function startDownload(slot){
+    if (busy) { placeBox(slot); return; }
+    setBusy(true); resetUI(); placeBox(slot);
+    var v = latest;
+    var pLoad = v ? Promise.resolve(v) : loadLatest();
+    pLoad.then(function(v){
+      latest = v;
+      var parts = v.parts, total = v.size || parts.reduce(function(a, p){ return a + (p.size || 0); }, 0);
+      var fname = 'BulieAI-Setup-' + v.version + '.exe';
+      var chunks = [], got = 0, pi = 0;
+      document.getElementById('dlNote').textContent = '安装包共 ' + fmtSize(total) + '，正在下载到浏览器（请保持页面打开），完成后自动保存为 ' + fname + '。';
+      function nextPart(){
+        if (pi >= parts.length) return Promise.resolve();
+        var p = parts[pi];
+        ui('正在下载第 ' + (pi + 1) + ' / ' + parts.length + ' 部分…', total ? got / total * 100 : 0);
+        return fetch(p.url, { cache: 'no-store' }).then(function(res){
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.body || !res.body.getReader) {
+            return res.blob().then(function(b){ chunks.push(b); got += b.size; ui('正在下载第 ' + (pi + 1) + ' / ' + parts.length + ' 部分…', got / total * 100); pi++; return nextPart(); });
+          }
+          var reader = res.body.getReader();
+          function pump(){
+            return reader.read().then(function(r){
+              if (r.done) { pi++; return nextPart(); }
+              chunks.push(r.value); got += r.value.length;
+              ui('正在下载第 ' + (pi + 1) + ' / ' + parts.length + ' 部分…', got / total * 100);
+              return pump();
+            });
+          }
+          return pump();
+        });
+      }
+      return nextPart().then(function(){
+        ui('正在整理安装包…', 100, '100%');
+        var blob = new Blob(chunks, { type: 'application/octet-stream' });
+        downloadBlob(blob, fname);
+        document.getElementById('dlNote').style.display = 'none';
+        document.getElementById('dlOk').style.display = 'block';
+        document.getElementById('dlOk').textContent = '✓ ' + fname + ' 下载完成（' + fmtSize(blob.size) + '），请到浏览器的「下载」里双击安装。';
+        ui('下载完成', 100, '100%');
+      });
+    }).catch(function(e){
+      document.getElementById('dlNote').style.display = 'none';
+      var err = document.getElementById('dlErr'); err.style.display = 'block';
+      err.textContent = '下载中断了：' + (e && e.message ? e.message : e) + '。请检查网络后重新点一次下载。';
+      ui('下载失败', 0, '—');
+    }).then(function(){ setBusy(false); });
+  }
+
+  document.getElementById('dlBtn').addEventListener('click', function(){ startDownload(null); });
+  document.getElementById('dlBtn2').addEventListener('click', function(){ startDownload(document.getElementById('dlBoxSlot')); });
+})();
+</script>
+</body>
+</html>
