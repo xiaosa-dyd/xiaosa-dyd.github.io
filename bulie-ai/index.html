@@ -153,6 +153,10 @@ body.dark .tok-n{color:#d19a66}
 .msg-ops .meta{margin-left:8px;font-size:11.5px;color:var(--text-3)}
 .err{background:rgba(229,72,77,.08);border:1px solid rgba(229,72,77,.35);color:var(--danger);padding:10px 14px;border-radius:10px;font-size:13.5px;margin-bottom:8px}
 .err b{display:block;margin-bottom:2px}
+.cost-line{margin-top:6px;font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.cost-line b{color:var(--accent);font-weight:600}
+.credit-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 4px;font-size:12.5px;color:var(--text-2)}
+.credit-row b{color:var(--accent);font-weight:700;font-size:14px}
 #composer{flex:0 0 auto;padding:6px 22px 10px}
 .composer-inner{max-width:800px;margin:0 auto}
 .composer-box{background:var(--bg-side);border:1px solid var(--border);border-radius:22px;padding:10px 12px 8px;transition:.15s}
@@ -242,6 +246,7 @@ body.dark .tok-n{color:#d19a66}
     </div>
     <div class="chat-list" id="chatList"></div>
     <div class="side-foot">
+      <div class="credit-row"><span id="creditLabel"></span><b id="creditUsed"></b></div>
       <audio id="bgm" src="https://music.163.com/song/media/outer/url?id=1853136708.mp3" loop preload="auto"></audio>
       <button class="foot-btn" id="musicBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -379,6 +384,7 @@ const I18N = {
     autoTitle:'Автоматические заголовки', autoTitleDesc:'После первого сообщения ИИ сам придумает название диалога (дополнительный запрос)',
     wipe:'Удалить все данные', cancel:'Отмена', save:'Сохранить',
     musicOn:'Музыка: вкл', musicOff:'Музыка: выкл',
+    costLine:'Эта генерация израсходовала', costUnit:'不列制作', creditLabel:'Истречено 不列:',
     defaultPrompt:'Ты — «不列 AI», бесплатный ИИ-ассистент на базе большой модели DeepSeek. Отвечай на языке пользователя (по умолчанию — на русском), точно, структурированно и дружелюбно; для кода давай полный работающий блок кода, для инструкций используй нумерованные списки.',
     titleSystem:'Сформулируй тему диалога не более чем в 12 словах. Выведи только заголовок, без кавычек и знаков препинания.'
   },
@@ -413,6 +419,7 @@ const I18N = {
     autoTitle:'自动生成对话标题', autoTitleDesc:'发送第一条消息后让 AI 自动起标题（会多一次请求）',
     wipe:'清除全部数据', cancel:'取消', save:'保存设置',
     musicOn:'背景音乐：开', musicOff:'背景音乐：关',
+    costLine:'本内容已消耗', costUnit:'个不列制作', creditLabel:'累计已用不列：',
     defaultPrompt:'你是“不列 AI”，一款由 DeepSeek 大模型驱动的免费智能助手。请用简体中文回答（除非用户使用其他语言），回答准确、条理清晰、友好自然；涉及代码时给出完整可运行的代码块，涉及步骤时使用有序列表。',
     titleSystem:'用不超过12个字概括这段对话的主题，只输出标题，不要引号和标点。'
   },
@@ -447,6 +454,7 @@ const I18N = {
     autoTitle:'Auto chat titles', autoTitleDesc:'AI names the chat after the first message (one extra request)',
     wipe:'Delete all data', cancel:'Cancel', save:'Save',
     musicOn:'Music: on', musicOff:'Music: off',
+    costLine:'This generation used', costUnit:'不列', creditLabel:'不列 used:',
     defaultPrompt:'You are "不列 AI", a free AI assistant powered by the DeepSeek model. Answer in the user\'s language (Russian by default), accurately, clearly and in a friendly way; give complete runnable code blocks for code and numbered lists for instructions.',
     titleSystem:'Summarize the topic of this conversation in at most 12 words. Output only the title, no quotes or punctuation.'
   }
@@ -459,7 +467,7 @@ const LS_KEY = 'bulie_ai_state_v2';
 const LOGO = '<svg viewBox="0 0 32 32"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6bfe"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg2)"/><path d="M8.5 11A3 3 0 0 1 11.5 8h9a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-6.2l-4.3 3.6a.6.6 0 0 1-1-.46V20.5h-.5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="13.3" cy="14.2" r="1.5" fill="#4d6bfe"/><circle cx="18.7" cy="14.2" r="1.5" fill="#4d6bfe"/></svg>';
 function defaultState(){
   return { settings: { apiKey:'', baseUrl:'https://api.deepseek.com', model:'deepseek-chat', temperature:1.0,
-                       systemPrompt: I18N.ru.defaultPrompt, theme:'light', sendOnEnter:true, autoTitle:true, fontSize:15, lang:'ru', music:true },
+                       systemPrompt: I18N.ru.defaultPrompt, theme:'light', sendOnEnter:true, autoTitle:true, fontSize:15, lang:'ru', music:true, usedBulie:0 },
            chats: [], currentId: null };
 }
 let S = loadState();
@@ -487,8 +495,11 @@ function applyI18n(){
   document.querySelectorAll('#setModelSeg button').forEach(b => b.textContent = t(MODELS[b.dataset.m].label));
   $('setLang').value = S.settings.lang;
   $('themeLabel').textContent = document.body.classList.contains('dark') ? t('lightMode') : t('darkMode');
-  renderModelMenu(); renderSidebar(); renderChat(); setSendState(); renderMusicLabel();
+  renderModelMenu(); renderSidebar(); renderChat(); setSendState(); renderMusicLabel(); renderCredit();
 }
+function fmtBulie(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+function renderCredit(){ $('creditLabel').textContent = t('creditLabel'); $('creditUsed').textContent = fmtBulie(S.settings.usedBulie || 0); }
+function calcCost(m){ const n = (m.reasoning || '').length + (m.content || '').length; return Math.max(0.1, Math.round(n / 100) / 10); }
 
 function md(src){
   if(!src) return '';
@@ -598,6 +609,7 @@ function renderMessage(m, idx){
   if (m.error) h += '<div class="err"><b>' + t('errTitle') + '</b>' + esc(m.error) + '</div>';
   const body = m.streaming && !m.content && !m.reasoning ? '<span class="typing"><i></i><i></i><i></i></span>' : md(m.content) + (m.streaming ? '<span class="cursor"></span>' : '');
   h += '<div class="content">' + body + '</div>';
+  if (!m.streaming && m.cost != null && !m.error) h += '<div class="cost-line"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + t('costLine') + ' <b>' + fmtBulie(m.cost) + '</b> ' + t('costUnit') + '</div>';
   if (!m.streaming){
     h += '<div class="msg-ops"><button data-op="copy" title="' + t('copy') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>' + t('copy') + '</button>' +
       '<button data-op="regen" title="' + t('regen') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16m0 5v-5h5"/></svg>' + t('regen') + '</button>' +
@@ -675,7 +687,8 @@ async function requestStream(c){
   }
   msg.thinkingMs = Math.max(0, Math.round((msg.content ? thinkEnd : performance.now()) - t0));
   msg.streaming = false; msg.thinking = false; c.updatedAt = Date.now();
-  generating = false; aborter = null; setSendState(); save(); renderChat(); renderSidebar();
+  if (!msg.error && (msg.content || msg.reasoning)){ msg.cost = calcCost(msg); S.settings.usedBulie = Math.round(((S.settings.usedBulie || 0) + msg.cost) * 10) / 10; }
+  generating = false; aborter = null; setSendState(); save(); renderChat(); renderSidebar(); renderCredit();
   if (S.settings.autoTitle && !c.autoTitled && c.messages.length >= 2 && !msg.error) autoTitle(c);
 }
 async function autoTitle(c){
