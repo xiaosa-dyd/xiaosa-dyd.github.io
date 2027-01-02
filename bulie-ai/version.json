@@ -1,8 +1,7 @@
 {
-  "version": "1.0.4",
-  "notes": "v1.0.4：打开时自动检查更新；含永久登录、新手引导、云端对话。",
+  "version": "9.9.9",
+  "notes": "（测试用临时版本号，稍后还原）",
   "size": 81728447,
-  "sha256": "02445d096a46b0a3d34c375f9f7912250d84e9002beaec37d51bd02d9fd21502",
   "parts": [
     "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.4.part1",
     "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.4.part2"
