@@ -242,6 +242,11 @@ body.dark .tok-n{color:#d19a66}
     </div>
     <div class="chat-list" id="chatList"></div>
     <div class="side-foot">
+      <audio id="bgm" src="https://music.163.com/song/media/outer/url?id=1853136708.mp3" loop preload="auto"></audio>
+      <button class="foot-btn" id="musicBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span id="musicLabel"></span>
+      </button>
       <button class="foot-btn" id="themeBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <span id="themeLabel"></span>
@@ -373,6 +378,7 @@ const I18N = {
     enterSend:'Отправлять по Enter', enterDesc:'Если выключено — Enter переносит строку, отправка по Ctrl+Enter',
     autoTitle:'Автоматические заголовки', autoTitleDesc:'После первого сообщения ИИ сам придумает название диалога (дополнительный запрос)',
     wipe:'Удалить все данные', cancel:'Отмена', save:'Сохранить',
+    musicOn:'Музыка: вкл', musicOff:'Музыка: выкл',
     defaultPrompt:'Ты — «不列 AI», бесплатный ИИ-ассистент на базе большой модели DeepSeek. Отвечай на языке пользователя (по умолчанию — на русском), точно, структурированно и дружелюбно; для кода давай полный работающий блок кода, для инструкций используй нумерованные списки.',
     titleSystem:'Сформулируй тему диалога не более чем в 12 словах. Выведи только заголовок, без кавычек и знаков препинания.'
   },
@@ -406,6 +412,7 @@ const I18N = {
     enterSend:'按 Enter 发送', enterDesc:'关闭后 Enter 换行，Ctrl+Enter 发送',
     autoTitle:'自动生成对话标题', autoTitleDesc:'发送第一条消息后让 AI 自动起标题（会多一次请求）',
     wipe:'清除全部数据', cancel:'取消', save:'保存设置',
+    musicOn:'背景音乐：开', musicOff:'背景音乐：关',
     defaultPrompt:'你是“不列 AI”，一款由 DeepSeek 大模型驱动的免费智能助手。请用简体中文回答（除非用户使用其他语言），回答准确、条理清晰、友好自然；涉及代码时给出完整可运行的代码块，涉及步骤时使用有序列表。',
     titleSystem:'用不超过12个字概括这段对话的主题，只输出标题，不要引号和标点。'
   },
@@ -439,6 +446,7 @@ const I18N = {
     enterSend:'Send with Enter', enterDesc:'When off, Enter adds a new line and Ctrl+Enter sends',
     autoTitle:'Auto chat titles', autoTitleDesc:'AI names the chat after the first message (one extra request)',
     wipe:'Delete all data', cancel:'Cancel', save:'Save',
+    musicOn:'Music: on', musicOff:'Music: off',
     defaultPrompt:'You are "不列 AI", a free AI assistant powered by the DeepSeek model. Answer in the user\'s language (Russian by default), accurately, clearly and in a friendly way; give complete runnable code blocks for code and numbered lists for instructions.',
     titleSystem:'Summarize the topic of this conversation in at most 12 words. Output only the title, no quotes or punctuation.'
   }
@@ -451,7 +459,7 @@ const LS_KEY = 'bulie_ai_state_v2';
 const LOGO = '<svg viewBox="0 0 32 32"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6bfe"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg2)"/><path d="M8.5 11A3 3 0 0 1 11.5 8h9a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-6.2l-4.3 3.6a.6.6 0 0 1-1-.46V20.5h-.5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="13.3" cy="14.2" r="1.5" fill="#4d6bfe"/><circle cx="18.7" cy="14.2" r="1.5" fill="#4d6bfe"/></svg>';
 function defaultState(){
   return { settings: { apiKey:'', baseUrl:'https://api.deepseek.com', model:'deepseek-chat', temperature:1.0,
-                       systemPrompt: I18N.ru.defaultPrompt, theme:'light', sendOnEnter:true, autoTitle:true, fontSize:15, lang:'ru' },
+                       systemPrompt: I18N.ru.defaultPrompt, theme:'light', sendOnEnter:true, autoTitle:true, fontSize:15, lang:'ru', music:true },
            chats: [], currentId: null };
 }
 let S = loadState();
@@ -479,7 +487,7 @@ function applyI18n(){
   document.querySelectorAll('#setModelSeg button').forEach(b => b.textContent = t(MODELS[b.dataset.m].label));
   $('setLang').value = S.settings.lang;
   $('themeLabel').textContent = document.body.classList.contains('dark') ? t('lightMode') : t('darkMode');
-  renderModelMenu(); renderSidebar(); renderChat(); setSendState();
+  renderModelMenu(); renderSidebar(); renderChat(); setSendState(); renderMusicLabel();
 }
 
 function md(src){
@@ -710,6 +718,23 @@ function renderModelMenu(){
 $('modelBtn').addEventListener('click', e => { e.stopPropagation(); $('modelPicker').classList.toggle('open'); });
 $('modelMenu').addEventListener('click', e => { const o = e.target.closest('.model-opt'); if (!o) return; S.settings.model = o.dataset.m; save(); renderModelMenu(); $('modelPicker').classList.remove('open'); toast(t('switched', { m: t(MODELS[S.settings.model].label) })); });
 $('thinkPill').addEventListener('click', () => { S.settings.model = S.settings.model === 'deepseek-reasoner' ? 'deepseek-chat' : 'deepseek-reasoner'; save(); renderModelMenu(); });
+
+const bgm = $('bgm');
+bgm.volume = 0.35;
+function renderMusicLabel(){ $('musicLabel').textContent = S.settings.music ? t('musicOn') : t('musicOff'); $('musicBtn').style.opacity = S.settings.music ? '1' : '.55'; }
+function tryPlayMusic(){
+  if (!S.settings.music) { bgm.pause(); return; }
+  const p = bgm.play();
+  if (p && p.catch) p.catch(() => {
+    const once = () => { if (S.settings.music) bgm.play().catch(() => {}); document.removeEventListener('pointerdown', once); document.removeEventListener('keydown', once); };
+    document.addEventListener('pointerdown', once); document.addEventListener('keydown', once);
+  });
+}
+$('musicBtn').addEventListener('click', () => {
+  S.settings.music = !S.settings.music; save(); renderMusicLabel();
+  if (S.settings.music) tryPlayMusic(); else bgm.pause();
+});
+renderMusicLabel(); tryPlayMusic();
 
 function applyTheme(){ const dark = S.settings.theme === 'dark'; document.body.classList.toggle('dark', dark); $('themeLabel').textContent = dark ? t('lightMode') : t('darkMode'); }
 $('themeBtn').addEventListener('click', () => { S.settings.theme = document.body.classList.contains('dark') ? 'light' : 'dark'; save(); applyTheme(); });
