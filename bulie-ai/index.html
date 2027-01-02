@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Буле AI — бесплатный ИИ-ассистент на базе DeepSeek</title>
+<title>Буле AI</title>
 <style>
 :root{
   --bg:#ffffff; --bg-side:#f7f7f8; --bg-input:#f2f3f5; --bg-hover:#ececee;
@@ -31,6 +31,7 @@ a:hover{text-decoration:underline}
 ::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
 .hidden{display:none!important}
 #app{display:flex;height:100vh;width:100vw}
+
 #sidebar{width:248px;flex:0 0 248px;background:var(--bg-side);display:flex;flex-direction:column;border-right:1px solid var(--border);transition:margin-left .2s ease}
 #sidebar.collapsed{margin-left:-248px}
 .side-head{padding:12px 12px 8px}
@@ -61,6 +62,7 @@ a:hover{text-decoration:underline}
 .foot-btn:hover{background:var(--bg-hover)}
 .foot-btn svg{width:17px;height:17px;color:var(--text-2)}
 .free-tag{margin-left:auto;font-size:10.5px;color:var(--accent);background:var(--accent-light);padding:1px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
+
 #main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg);position:relative}
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;height:52px;flex:0 0 52px}
 .topbar-left{display:flex;align-items:center;gap:6px}
@@ -82,6 +84,7 @@ a:hover{text-decoration:underline}
 .model-opt b{display:block;font-size:14px}
 .model-opt span{font-size:12px;color:var(--text-2)}
 .topbar-right{display:flex;align-items:center;gap:4px}
+
 #chatScroll{flex:1;overflow-y:auto}
 .chat-inner{max-width:800px;margin:0 auto;padding:16px 22px 24px}
 .welcome{min-height:calc(100vh - 210px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 0}
@@ -94,6 +97,7 @@ a:hover{text-decoration:underline}
 .suggest:hover{background:var(--bg-hover);transform:translateY(-1px)}
 .suggest b{display:block;font-size:14px;margin-bottom:3px}
 .suggest span{font-size:12.5px;color:var(--text-2);line-height:1.5;display:block}
+
 .msg{display:flex;gap:14px;margin:22px 0}
 .msg.user{justify-content:flex-end}
 .msg.user .bubble{background:var(--user-bubble);padding:10px 16px;border-radius:16px 16px 4px 16px;max-width:80%;white-space:pre-wrap;word-break:break-word}
@@ -157,6 +161,7 @@ body.dark .tok-n{color:#d19a66}
 .cost-line b{color:var(--accent);font-weight:600}
 .credit-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 4px;font-size:12.5px;color:var(--text-2)}
 .credit-row b{color:var(--accent);font-weight:700;font-size:14px}
+
 #composer{flex:0 0 auto;padding:6px 22px 10px}
 .composer-inner{max-width:800px;margin:0 auto}
 .composer-box{background:var(--bg-side);border:1px solid var(--border);border-radius:22px;padding:10px 12px 8px;transition:.15s}
@@ -177,6 +182,7 @@ body.dark .tok-n{color:#d19a66}
 .send-btn.stop{background:var(--text);box-shadow:none}
 .send-btn svg{width:17px;height:17px}
 .hint{text-align:center;font-size:11.5px;color:var(--text-3);margin-top:8px}
+
 .modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;animation:fade .15s}
 @keyframes fade{from{opacity:0}}
 .modal{background:var(--bg);border-radius:18px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .18s}
@@ -217,6 +223,22 @@ body.dark .tok-n{color:#d19a66}
 .seg{display:flex;background:var(--bg-input);border-radius:10px;padding:3px}
 .seg button{flex:1;padding:6px 8px;border-radius:8px;font-size:13px;color:var(--text-2)}
 .seg button.on{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.quota-card{margin:2px 2px 8px;padding:9px 11px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
+.quota-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-2)}
+.quota-top b{font-size:15px;color:var(--accent)}
+.quota-track{height:6px;border-radius:6px;background:var(--bg-input);margin:7px 0 6px;overflow:hidden}
+.quota-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4d6bfe,#7a5cff);border-radius:6px;transition:width .3s}
+.quota-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--text-3)}
+.quota-foot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quota-topup{color:var(--accent);font-weight:600;cursor:pointer;white-space:nowrap}
+.auth-sub{font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:14px}
+.auth-go{width:100%;margin-top:14px}
+.demo-box{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--accent-light);color:var(--accent);font-size:12.5px;line-height:1.6}
+.demo-box b{font-size:17px;letter-spacing:4px}
+.account-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--border);margin-top:14px}
+.account-row .who b{display:block;font-size:13.5px;word-break:break-all}
+.account-row .who span{font-size:11.5px;color:var(--text-2)}
+.account-row .btn{padding:6px 12px;font-size:12.5px;flex:0 0 auto}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:9px 18px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:80vw}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:700px){
@@ -246,7 +268,11 @@ body.dark .tok-n{color:#d19a66}
     </div>
     <div class="chat-list" id="chatList"></div>
     <div class="side-foot">
-      <div class="credit-row"><span id="creditLabel"></span><b id="creditUsed"></b></div>
+      <div class="quota-card">
+        <div class="quota-top"><span id="quotaLabel"></span><b id="quotaLeft"></b></div>
+        <div class="quota-track"><i id="quotaFill"></i></div>
+        <div class="quota-foot"><span id="quotaUsedLabel"></span><span class="quota-topup" id="topUpBtn"></span></div>
+      </div>
       <audio id="bgm" src="https://music.163.com/song/media/outer/url?id=1853136708.mp3" loop preload="auto"></audio>
       <button class="foot-btn" id="musicBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -263,10 +289,13 @@ body.dark .tok-n{color:#d19a66}
       </button>
     </div>
   </aside>
+
   <main id="main">
     <div class="topbar">
       <div class="topbar-left">
-        <button class="icon-btn" id="sideToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+        <button class="icon-btn" id="sideToggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+        </button>
         <div class="model-picker" id="modelPicker">
           <button class="model-btn" id="modelBtn"><span class="dot"></span><span id="modelName"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
           <div class="model-menu" id="modelMenu"></div>
@@ -296,6 +325,7 @@ body.dark .tok-n{color:#d19a66}
     </div>
   </main>
 </div>
+
 <div class="modal-mask hidden" id="settingsModal">
   <div class="modal">
     <div class="modal-head"><h2 data-i18n="settings"></h2><button class="icon-btn" id="closeSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -343,6 +373,13 @@ body.dark .tok-n{color:#d19a66}
       </div>
       <div class="switch"><div class="t"><b data-i18n="enterSend"></b><span data-i18n="enterDesc"></span></div><button class="toggle" id="setEnter"></button></div>
       <div class="switch"><div class="t"><b data-i18n="autoTitle"></b><span data-i18n="autoTitleDesc"></span></div><button class="toggle" id="setTitle"></button></div>
+      <div class="account-row">
+        <div class="who"><b id="accountWho"></b><span id="accountMeta"></span></div>
+        <button class="btn ghost" id="accountBtn"></button>
+      </div>
+      <div class="account-row" style="border-top:0;padding-top:0">
+        <div class="who"><b data-i18n="publisher"></b><span data-i18n="publisherDesc"></span></div>
+      </div>
     </div>
     <div class="modal-foot">
       <button class="btn danger" id="wipeBtn" data-i18n="wipe"></button>
@@ -350,15 +387,46 @@ body.dark .tok-n{color:#d19a66}
     </div>
   </div>
 </div>
+<div class="modal-mask hidden" id="authModal">
+  <div class="modal">
+    <div class="modal-head"><h2 data-i18n="authTitle"></h2></div>
+    <div class="modal-body">
+      <p class="auth-sub" data-i18n="authSub"></p>
+      <div class="seg" id="authSeg">
+        <button data-m="email" class="on" data-i18n="authEmail"></button>
+        <button data-m="phone" data-i18n="authPhone"></button>
+      </div>
+      <div id="authStep1">
+        <div class="field">
+          <label data-i18n="authIdentifier"></label>
+          <input type="text" id="authInput" autocomplete="off" placeholder="you@example.com">
+        </div>
+        <button class="btn primary auth-go" id="authSendBtn" data-i18n="authSendCode"></button>
+      </div>
+      <div id="authStep2" class="hidden">
+        <div class="field">
+          <label data-i18n="authCode"></label>
+          <input type="text" id="authCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+          <div class="desc" id="authSentToBox"></div>
+        </div>
+        <div class="demo-box hidden" id="demoBox"><span data-i18n="authDemoHint"></span> <b id="demoCode"></b></div>
+        <button class="btn primary auth-go" id="authVerifyBtn" data-i18n="authLogin"></button>
+        <button class="btn ghost auth-go" id="authBackBtn" data-i18n="authBack"></button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
+
 <script>
+/* ===================== 多语言（默认俄语） ===================== */
 const I18N = {
   ru: {
     brandName:'Буле AI', freeBadge:'Бесплатно', newChat:'Новый чат', searchPh:'Поиск чатов (Ctrl+K)', darkMode:'Тёмная тема', lightMode:'Светлая тема',
     settings:'Настройки', freeAll:'Всё бесплатно', exportTitle:'Экспорт чата в Markdown', clearTitle:'Очистить текущий чат',
     inputPh:'Напишите сообщение Буле AI', think:'Глубокое мышление (R1)', voice:'Голосовой ввод',
     hint:'Ответы создаёт ИИ — проверяйте их · Буле AI работает на модели DeepSeek · Все функции бесплатны навсегда',
-    welcomeTitle:'Привет, я Буле AI', welcomeSub:'Работает на большой модели <b>DeepSeek</b> · Все функции <b>бесплатны навсегда</b> · Данные хранятся только в вашем браузере',
+    welcomeTitle:'Привет, я Буле AI', welcomeSub:'Работает на большой модели <b>DeepSeek</b> · Все функции <b>бесплатны навсегда</b> · Данные хранятся только на вашем компьютере',
     suggests:[['✍️ Написать текст','Напиши научно-популярный текст на 600 слов: почему небо голубое'],
               ['🧮 Решить задачу','Стороны прямоугольного параллелепипеда относятся как 3:2:1, а сумма всех рёбер равна 48. Найди его объём'],
               ['💻 Написать код','Напиши на Python скрипт, который переименовывает все картинки в папке по порядку'],
@@ -376,7 +444,7 @@ const I18N = {
     exportMeta:'Экспортировано', exportBy:'создано в Буле AI', exportMe:'Я:', exportAi:'Буле AI',
     modelV3:'Буле AI (V3 — универсальная)', modelV3d:'Диалоги, тексты, перевод, код — быстрый ответ',
     modelR1:'Буле AI (R1 — глубокое мышление)', modelR1d:'Сначала размышляет, потом отвечает — математика, логика, сложные задачи',
-    keyDesc:'Укажите свой ключ DeepSeek — он хранится только в вашем браузере и никому не передаётся. Нет ключа? <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Зарегистрируйтесь бесплатно →</a>',
+    keyDesc:'Укажите свой ключ DeepSeek — он хранится только на этом компьютере и никому не передаётся. Нет ключа? <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Зарегистрируйтесь бесплатно →</a>',
     baseUrl:'Адрес API', baseUrlDesc:'По умолчанию — официальный API DeepSeek; можно указать любой совместимый с OpenAI адрес.',
     defaultModel:'Модель по умолчанию', temperature:'Температура (случайность ответа)', tempDesc:'Ниже — стабильнее, выше — разнообразнее. Модель R1 игнорирует это значение.',
     prompt:'Системный запрос (характер)', language:'Язык интерфейса', fontSize:'Размер шрифта',
@@ -384,7 +452,19 @@ const I18N = {
     autoTitle:'Автоматические заголовки', autoTitleDesc:'После первого сообщения ИИ сам придумает название диалога (дополнительный запрос)',
     wipe:'Удалить все данные', cancel:'Отмена', save:'Сохранить',
     musicOn:'Музыка: вкл', musicOff:'Музыка: выкл',
-    costLine:'Эта генерация израсходовала', costUnit:'Булие', creditLabel:'Израсходовано Булие:',
+    costLine:'Эта генерация израсходовала', costUnit:'Булие',
+    intLabel:'нагрузка', intLight:'лёгкая', intMid:'средняя', intHeavy:'высокая',
+    quotaLabel:'Осталось сегодня', quotaOf:'из 20', quotaUsed:'Израсходовано сегодня',
+    quotaOut:'Дневная квота 20 Булие исчерпана — возвращайтесь завтра', quotaDay:'Квота: 20 Булие каждый день бесплатно',
+    topUp:'Пополнить', topUpSoon:'Пополнение появится позже — пока каждый день дарим 20 Булие',
+    authTitle:'Вход в Буле AI', authSub:'Войдите по электронной почте или номеру телефона — мы отправим код подтверждения. Это настоящая проверка, а не имитация.',
+    authEmail:'Почта', authPhone:'Телефон', authIdentifier:'Почта или телефон', authSendCode:'Получить код',
+    authCode:'Код подтверждения', authSentTo:'Код отправлен на', authDemoHint:'Тестовый режим (сервер кодов не подключён): ваш код —',
+    authLogin:'Войти', authBack:'Изменить адрес', authSent:'Код отправлен', authFail:'Не удалось отправить код',
+    authBadEmail:'Введите корректный адрес почты', authBadPhone:'Введите номер в формате +79991234567', authBadCode:'Неверный код',
+    authCooldown:'Подождите немного перед повторной отправкой', needLogin:'Сначала войдите в аккаунт Буле AI',
+    signedAs:'Вы вошли как', logout:'Выйти', login:'Войти', account:'Аккаунт', guest:'Гость',
+    publisher:'Издатель: Буле', publisherDesc:'Буле AI — бесплатный ИИ-ассистент на модели DeepSeek',
     defaultPrompt:'Ты — «Буле AI», бесплатный ИИ-ассистент на базе большой модели DeepSeek. Отвечай на языке пользователя (по умолчанию — на русском), точно, структурированно и дружелюбно; для кода давай полный работающий блок кода, для инструкций используй нумерованные списки.',
     titleSystem:'Сформулируй тему диалога не более чем в 12 словах. Выведи только заголовок, без кавычек и знаков препинания.'
   },
@@ -393,7 +473,7 @@ const I18N = {
     settings:'设置', freeAll:'全部功能免费', exportTitle:'导出当前对话为 Markdown', clearTitle:'清空当前对话',
     inputPh:'给 不列 AI 发送消息', think:'深度思考 (R1)', voice:'语音输入',
     hint:'内容由 AI 生成，请仔细甄别 · 不列 AI 由 DeepSeek 大模型驱动 · 全部功能永久免费',
-    welcomeTitle:'你好，我是不列 AI', welcomeSub:'由 <b>DeepSeek</b> 大模型驱动 · 全部功能 <b>永久免费</b> · 数据只存在你的浏览器里',
+    welcomeTitle:'你好，我是不列 AI', welcomeSub:'由 <b>DeepSeek</b> 大模型驱动 · 全部功能 <b>永久免费</b> · 数据只存在你的电脑里',
     suggests:[['✍️ 帮我写一篇文章','写一篇 600 字的科普短文：为什么天空是蓝色的'],
               ['🧮 解一道数学题','一个长方体长宽高之比为 3:2:1，棱长总和 48，求体积'],
               ['💻 写一段代码','用 Python 写一个批量重命名文件夹内图片的脚本'],
@@ -411,7 +491,7 @@ const I18N = {
     exportMeta:'导出时间', exportBy:'由 不列 AI 生成', exportMe:'我：', exportAi:'不列 AI',
     modelV3:'不列 AI（V3 通用）', modelV3d:'日常对话、写作、翻译、代码，响应速度快',
     modelR1:'不列 AI（R1 深度思考）', modelR1d:'先深度思考再回答，擅长数学、逻辑与复杂推理',
-    keyDesc:'在不列 AI 中填写你自己的 Key 即可使用，Key 只保存在本机浏览器，不会上传到任何第三方。还没有 Key？<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">点这里免费注册获取 →</a>',
+    keyDesc:'在不列 AI 中填写你自己的 Key 即可使用，Key 只保存在本机，不会上传到任何第三方。还没有 Key？<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">点这里免费注册获取 →</a>',
     baseUrl:'接口地址', baseUrlDesc:'默认连接 DeepSeek 官方接口，也可填写任意 OpenAI 格式兼容的接口地址。',
     defaultModel:'默认模型', temperature:'回答随机性（温度）', tempDesc:'数值越低回答越稳定，越高越发散。深度思考模型会忽略此项。',
     prompt:'系统提示词（人设）', language:'界面语言', fontSize:'正文字号',
@@ -419,7 +499,19 @@ const I18N = {
     autoTitle:'自动生成对话标题', autoTitleDesc:'发送第一条消息后让 AI 自动起标题（会多一次请求）',
     wipe:'清除全部数据', cancel:'取消', save:'保存设置',
     musicOn:'背景音乐：开', musicOff:'背景音乐：关',
-    costLine:'本内容已消耗', costUnit:'个不列制作', creditLabel:'累计已用不列：',
+    costLine:'本内容已消耗', costUnit:'个不列',
+    intLabel:'强度', intLight:'轻度', intMid:'中度', intHeavy:'重度',
+    quotaLabel:'今日剩余', quotaOf:'共 20', quotaUsed:'今日已用',
+    quotaOut:'今日 20 个不列额度已用完，明天再来', quotaDay:'每天免费赠送 20 个不列',
+    topUp:'充值', topUpSoon:'充值功能稍后开放，目前每天免费送 20 个不列',
+    authTitle:'登录不列 AI', authSub:'用邮箱或手机号登录，我们会发送真实验证码进行验证。',
+    authEmail:'邮箱', authPhone:'手机号', authIdentifier:'邮箱或手机号', authSendCode:'获取验证码',
+    authCode:'验证码', authSentTo:'验证码已发送至', authDemoHint:'测试模式（未接入验证码服务器）：本次验证码为',
+    authLogin:'登录', authBack:'换个账号', authSent:'验证码已发送', authFail:'验证码发送失败',
+    authBadEmail:'请输入正确的邮箱地址', authBadPhone:'请输入手机号，如 +8613800138000', authBadCode:'验证码不正确',
+    authCooldown:'发送太频繁，请稍后再试', needLogin:'请先登录不列 AI 账号',
+    signedAs:'已登录', logout:'退出登录', login:'登录', account:'账号', guest:'未登录',
+    publisher:'发布者：Буле', publisherDesc:'不列 AI — 由 DeepSeek 大模型驱动的免费智能助手',
     defaultPrompt:'你是“不列 AI”，一款由 DeepSeek 大模型驱动的免费智能助手。请用简体中文回答（除非用户使用其他语言），回答准确、条理清晰、友好自然；涉及代码时给出完整可运行的代码块，涉及步骤时使用有序列表。',
     titleSystem:'用不超过12个字概括这段对话的主题，只输出标题，不要引号和标点。'
   },
@@ -428,7 +520,7 @@ const I18N = {
     settings:'Settings', freeAll:'All free', exportTitle:'Export chat as Markdown', clearTitle:'Clear current chat',
     inputPh:'Message 不列 AI', think:'Deep thinking (R1)', voice:'Voice input',
     hint:'AI-generated content, please verify · 不列 AI is powered by DeepSeek · All features are free forever',
-    welcomeTitle:'Hi, I am 不列 AI', welcomeSub:'Powered by <b>DeepSeek</b> · Every feature is <b>free forever</b> · Your data stays in your browser',
+    welcomeTitle:'Hi, I am 不列 AI', welcomeSub:'Powered by <b>DeepSeek</b> · Every feature is <b>free forever</b> · Your data stays on your device',
     suggests:[['✍️ Write a text','Write a 600-word popular science article: why is the sky blue'],
               ['🧮 Solve a problem','The edges of a cuboid are in ratio 3:2:1 and their total length is 48. Find the volume'],
               ['💻 Write code','Write a Python script that renames all images in a folder sequentially'],
@@ -446,7 +538,7 @@ const I18N = {
     exportMeta:'Exported', exportBy:'created with 不列 AI', exportMe:'Me:', exportAi:'不列 AI',
     modelV3:'不列 AI (V3 — general)', modelV3d:'Chat, writing, translation, code — fast responses',
     modelR1:'不列 AI (R1 — deep thinking)', modelR1d:'Thinks first, then answers — math, logic, complex tasks',
-    keyDesc:'Enter your own DeepSeek key — it is stored only in this browser and never shared. No key yet? <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Register for free →</a>',
+    keyDesc:'Enter your own DeepSeek key — it is stored only on this computer and never shared. No key yet? <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Register for free →</a>',
     baseUrl:'API address', baseUrlDesc:'Defaults to the official DeepSeek API; any OpenAI-compatible endpoint works.',
     defaultModel:'Default model', temperature:'Temperature (randomness)', tempDesc:'Lower is more stable, higher is more varied. Ignored by R1.',
     prompt:'System prompt (persona)', language:'Interface language', fontSize:'Font size',
@@ -454,7 +546,19 @@ const I18N = {
     autoTitle:'Auto chat titles', autoTitleDesc:'AI names the chat after the first message (one extra request)',
     wipe:'Delete all data', cancel:'Cancel', save:'Save',
     musicOn:'Music: on', musicOff:'Music: off',
-    costLine:'This generation used', costUnit:'不列', creditLabel:'不列 used:',
+    costLine:'This generation used', costUnit:'Bulie',
+    intLabel:'load', intLight:'light', intMid:'medium', intHeavy:'heavy',
+    quotaLabel:'Left today', quotaOf:'of 20', quotaUsed:'Used today',
+    quotaOut:'Your daily 20 Bulie quota is used up — come back tomorrow', quotaDay:'20 Bulie free every day',
+    topUp:'Top up', topUpSoon:'Top-ups open later — for now 20 Bulie are free every day',
+    authTitle:'Sign in to Bulie AI', authSub:'Sign in with your email or phone number — we will send a real verification code.',
+    authEmail:'Email', authPhone:'Phone', authIdentifier:'Email or phone', authSendCode:'Send code',
+    authCode:'Verification code', authSentTo:'Code sent to', authDemoHint:'Test mode (no code server connected): your code is',
+    authLogin:'Sign in', authBack:'Change address', authSent:'Code sent', authFail:'Could not send the code',
+    authBadEmail:'Enter a valid email address', authBadPhone:'Enter a phone number like +79991234567', authBadCode:'Wrong code',
+    authCooldown:'Please wait before requesting another code', needLogin:'Sign in to your Bulie AI account first',
+    signedAs:'Signed in as', logout:'Sign out', login:'Sign in', account:'Account', guest:'Guest',
+    publisher:'Publisher: Буле', publisherDesc:'Bulie AI — a free AI assistant powered by DeepSeek',
     defaultPrompt:'You are "不列 AI", a free AI assistant powered by the DeepSeek model. Answer in the user\'s language (Russian by default), accurately, clearly and in a friendly way; give complete runnable code blocks for code and numbered lists for instructions.',
     titleSystem:'Summarize the topic of this conversation in at most 12 words. Output only the title, no quotes or punctuation.'
   }
@@ -463,11 +567,17 @@ const MODELS = {
   'deepseek-chat':     { label:'modelV3', desc:'modelV3d', tag:'DeepSeek-V3' },
   'deepseek-reasoner': { label:'modelR1', desc:'modelR1d', tag:'DeepSeek-R1' }
 };
+
+/* ===================== 状态 ===================== */
 const LS_KEY = 'bulie_ai_state_v2';
+/* 验证码服务：填上 Supabase 项目的 URL 与 anon key 后即为「真实验证码」登录；
+   留空时页面进入测试模式，验证码直接显示在弹窗里。 */
+const AUTH = { url:'', anonKey:'' };
 const LOGO = '<svg viewBox="0 0 32 32"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6bfe"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg2)"/><path d="M8.5 11A3 3 0 0 1 11.5 8h9a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-6.2l-4.3 3.6a.6.6 0 0 1-1-.46V20.5h-.5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="13.3" cy="14.2" r="1.5" fill="#4d6bfe"/><circle cx="18.7" cy="14.2" r="1.5" fill="#4d6bfe"/></svg>';
 function defaultState(){
   return { settings: { apiKey:'', baseUrl:'https://api.deepseek.com', model:'deepseek-chat', temperature:1.0,
-                       systemPrompt: I18N.ru.defaultPrompt, theme:'light', sendOnEnter:true, autoTitle:true, fontSize:15, lang:'ru', music:true, usedBulie:0 },
+                       systemPrompt: I18N.ru.defaultPrompt, theme:'light', sendOnEnter:true, autoTitle:true, fontSize:15, lang:'ru', music:true,
+                       account:null, quotaDate:'', dailyUsed:0 },
            chats: [], currentId: null };
 }
 let S = loadState();
@@ -496,11 +606,40 @@ function applyI18n(){
   $('setLang').value = S.settings.lang;
   $('themeLabel').textContent = document.body.classList.contains('dark') ? t('lightMode') : t('darkMode');
   renderModelMenu(); renderSidebar(); renderChat(); setSendState(); renderMusicLabel(); renderCredit();
+  const am = (document.querySelector('#authSeg button.on') || { dataset:{ m:'email' } }).dataset.m;
+  $('authInput').placeholder = am === 'phone' ? '+79991234567' : 'you@example.com';
+  renderAuthSentTo();
 }
 function fmtBulie(n){ return (Math.round(n * 10) / 10).toFixed(1); }
-function renderCredit(){ $('creditLabel').textContent = t('creditLabel'); $('creditUsed').textContent = fmtBulie(S.settings.usedBulie || 0); }
-function calcCost(m){ const n = (m.reasoning || '').length + (m.content || '').length; return Math.max(0.1, Math.round(n / 100) / 10); }
+const DAILY_QUOTA = 20;
+function todayKey(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function ensureQuota(){ const s = S.settings; if (s.quotaDate !== todayKey()){ s.quotaDate = todayKey(); s.dailyUsed = 0; save(); } }
+function quotaLeft(){ ensureQuota(); return Math.max(0, Math.round((DAILY_QUOTA - (S.settings.dailyUsed || 0)) * 10) / 10); }
+function renderCredit(){
+  ensureQuota();
+  const left = quotaLeft(), used = Math.round((S.settings.dailyUsed || 0) * 10) / 10;
+  $('quotaLabel').textContent = t('quotaLabel');
+  $('quotaLeft').textContent = fmtBulie(left) + ' / ' + DAILY_QUOTA + ' ' + t('costUnit');
+  $('quotaFill').style.width = Math.max(0, Math.min(100, left / DAILY_QUOTA * 100)) + '%';
+  $('quotaUsedLabel').textContent = t('quotaUsed') + ': ' + fmtBulie(used);
+  $('topUpBtn').textContent = t('topUp');
+  renderAccount();
+}
+function renderAccount(){
+  const a = S.settings.account;
+  $('accountWho').textContent = a ? a.identifier : t('guest');
+  $('accountMeta').textContent = a ? t('signedAs') + (a.demo ? ' · test' : '') : t('needLogin');
+  $('accountBtn').textContent = a ? t('logout') : t('login');
+}
+function calcCost(m){
+  const len = (m.reasoning || '').length + (m.content || '').length;
+  const base = m.model === 'deepseek-reasoner' ? 1.5 : 0.5;
+  const lenCost = Math.min(10, Math.round(len / 500 * 10) / 10);
+  return Math.max(0.5, Math.round((base + lenCost) * 10) / 10);
+}
+function intensityOf(c){ return c >= 4 ? 'intHeavy' : c >= 1.5 ? 'intMid' : 'intLight'; }
 
+/* ===================== Markdown ===================== */
 function md(src){
   if(!src) return '';
   const blocks = [];
@@ -534,7 +673,7 @@ function md(src){
   }
   flushAll(); src = out.join('\n');
   src = src.replace(/\u0000B(\d+)\u0000/g, (m, i) => { const b = blocks[+i];
-    return '<div class="codeblock"><div class="code-head"><span>' + esc(b.lang || 'code') + '</span><button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>' + t('copy') + '</button></div><pre><code>' + hl(b.code) + '</code></pre></div>'; });
+    return '<div class="codeblock"><div class="code-head"><span>' + esc(b.lang || 'code') + '</span><button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>' + t('copy') + '</button></div><pre><code>' + hl(b.code, b.lang) + '</code></pre></div>'; });
   return src;
 }
 function inline(s){
@@ -558,6 +697,7 @@ function hl(code){
   return out + esc(code.slice(last));
 }
 
+/* ===================== 侧边栏 ===================== */
 function renderSidebar(){
   const kw = searchKW.trim().toLowerCase();
   let chats = S.chats.slice().sort((a,b) => b.updatedAt - a.updatedAt);
@@ -584,6 +724,7 @@ $('chatList').addEventListener('click', e => {
   S.currentId = id; save(); renderSidebar(); renderChat(); $('sidebar').classList.remove('mobile-open');
 });
 
+/* ===================== 对话渲染 ===================== */
 function isNearBottom(){ return chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight < 90; }
 function scrollToBottom(force){ if (force || isNearBottom()) chatScroll.scrollTop = chatScroll.scrollHeight; }
 function renderChat(){
@@ -609,7 +750,7 @@ function renderMessage(m, idx){
   if (m.error) h += '<div class="err"><b>' + t('errTitle') + '</b>' + esc(m.error) + '</div>';
   const body = m.streaming && !m.content && !m.reasoning ? '<span class="typing"><i></i><i></i><i></i></span>' : md(m.content) + (m.streaming ? '<span class="cursor"></span>' : '');
   h += '<div class="content">' + body + '</div>';
-  if (!m.streaming && m.cost != null && !m.error) h += '<div class="cost-line"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + t('costLine') + ' <b>' + fmtBulie(m.cost) + '</b> ' + t('costUnit') + '</div>';
+  if (!m.streaming && m.cost != null && !m.error) h += '<div class="cost-line"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + t('costLine') + ' <b>' + fmtBulie(m.cost) + '</b> ' + t('costUnit') + ' · ' + t('intLabel') + ' <b>' + t(intensityOf(m.cost)) + '</b></div>';
   if (!m.streaming){
     h += '<div class="msg-ops"><button data-op="copy" title="' + t('copy') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>' + t('copy') + '</button>' +
       '<button data-op="regen" title="' + t('regen') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16m0 5v-5h5"/></svg>' + t('regen') + '</button>' +
@@ -639,26 +780,65 @@ chatInner.addEventListener('click', e => {
 });
 function copyText(txt){ navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); }
 
+/* ===================== 发送与流式 ===================== */
 function newChat(){ const c = { id: uid(), title: t('newChatTitle'), createdAt: Date.now(), updatedAt: Date.now(), messages: [] }; S.chats.push(c); S.currentId = c.id; save(); renderSidebar(); renderChat(); return c; }
 function buildMessages(c){ const msgs = []; if (S.settings.systemPrompt.trim()) msgs.push({ role:'system', content: S.settings.systemPrompt.trim() }); c.messages.forEach(m => { if (m.role === 'user' || (m.role === 'assistant' && m.content && !m.error)) msgs.push({ role: m.role, content: m.content }); }); return msgs; }
 function apiUrl(){ return (S.settings.baseUrl || 'https://api.deepseek.com').replace(/\/+$/,'') + '/chat/completions'; }
 
 async function send(){
   const text = input.value.trim(); if (!text || generating) return;
+  if (!S.settings.account){ openAuth(); toast(t('needLogin')); return; }
+  ensureQuota();
+  if (quotaLeft() < 0.5){ toast(t('quotaOut')); return; }
   if (!S.settings.apiKey.trim()){ openSettings(); toast(t('needKey')); return; }
   let c = currentChat() || newChat();
   c.messages.push({ role:'user', content:text, time:Date.now() });
+  const firstUser = c.messages.find(m => m.role === 'user');
   if (c.messages.filter(m => m.role === 'user').length === 1 && (!c.autoTitled)) c.title = text.slice(0, 30) || t('newChatTitle');
   c.updatedAt = Date.now(); input.value = ''; onInput(); save(); renderChat(); renderSidebar();
   await requestStream(c);
 }
-async function streamRequest({ url, headers, body, signal, onLine }){
-  const res = await fetch(url, { method:'POST', headers, body, signal });
-  if (!res.ok){ let em = 'HTTP ' + res.status; try{ const j = await res.json(); em = (j.error && j.error.message) || em; }catch(_){} throw new Error(em); }
-  const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
-  while (true){ const { done, value } = await reader.read(); if (done) break; buf += dec.decode(value, { stream:true }); const lines = buf.split('\n'); buf = lines.pop(); for (const l of lines) onLine(l); }
-  if (buf) onLine(buf);
+// 统一的流式读取：桌面版走本地代理，浏览器直接 fetch
+function streamRequest({ url, headers, body, signal, onLine }){
+  return new Promise((resolve, reject) => {
+    const proxy = window.bulieProxy;
+    if (proxy && proxy.start){
+      let reqId = null;
+      const onChunk = (_id, line) => { if (_id === reqId) onLine(line); };
+      const onDone = _id => { if (_id === reqId){ cleanup(); resolve(); } };
+      const onError = (_id, msg) => { if (_id === reqId){ cleanup(); reject(new Error(msg)); } };
+      function cleanup(){ proxy.onChunk(() => {}); signal.removeEventListener('abort', onAbort); }
+      function onAbort(){ if (reqId) proxy.abort(reqId); }
+      // 由于 contextBridge 无法移除监听，这里用一个永久的分发器
+      registerProxyHandler(proxy, (id, line) => { if (id === reqId) onLine(line); }, id => { if (id === reqId){ signal.removeEventListener('abort', onAbort); resolve(); } }, (id, msg) => { if (id === reqId){ signal.removeEventListener('abort', onAbort); reject(new Error(msg)); } });
+      signal.addEventListener('abort', onAbort);
+      proxy.start({ url, headers, body }).then(id => { if (signal.aborted) proxy.abort(id); reqId = id; }).catch(reject);
+      return;
+    }
+    (async () => {
+      try{
+        const res = await fetch(url, { method:'POST', headers, body, signal });
+        if (!res.ok){ let em = 'HTTP ' + res.status; try{ const j = await res.json(); em = (j.error && j.error.message) || em; }catch(_){} throw new Error(em); }
+        const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
+        while (true){ const { done, value } = await reader.read(); if (done) break; buf += dec.decode(value, { stream:true }); const lines = buf.split('\n'); buf = lines.pop(); for (const l of lines) onLine(l); }
+        if (buf) onLine(buf);
+        resolve();
+      }catch(e){ reject(e); }
+    })();
+  });
 }
+let proxyHandlerBound = false;
+function registerProxyHandler(proxy, onChunk, onDone, onError){
+  if (!proxyHandlerBound){
+    proxyHandlerBound = true;
+    proxy.onChunk((id, line) => proxyListeners.forEach(l => l.chunk(id, line)));
+    proxy.onDone(id => proxyListeners.forEach(l => l.done(id)));
+    proxy.onError((id, msg) => proxyListeners.forEach(l => l.error(id, msg)));
+  }
+  proxyListeners.push({ chunk: onChunk, done: onDone, error: onError });
+}
+const proxyListeners = [];
+
 async function requestStream(c){
   const model = S.settings.model;
   const msg = { role:'assistant', content:'', reasoning:'', model, time: Date.now(), thinkingMs:0, streaming:true, thinking: model === 'deepseek-reasoner' };
@@ -687,7 +867,11 @@ async function requestStream(c){
   }
   msg.thinkingMs = Math.max(0, Math.round((msg.content ? thinkEnd : performance.now()) - t0));
   msg.streaming = false; msg.thinking = false; c.updatedAt = Date.now();
-  if (!msg.error && (msg.content || msg.reasoning)){ msg.cost = calcCost(msg); S.settings.usedBulie = Math.round(((S.settings.usedBulie || 0) + msg.cost) * 10) / 10; }
+  if (!msg.error && (msg.content || msg.reasoning)){
+    ensureQuota();
+    msg.cost = calcCost(msg);
+    S.settings.dailyUsed = Math.round(((S.settings.dailyUsed || 0) + msg.cost) * 10) / 10;
+  }
   generating = false; aborter = null; setSendState(); save(); renderChat(); renderSidebar(); renderCredit();
   if (S.settings.autoTitle && !c.autoTitled && c.messages.length >= 2 && !msg.error) autoTitle(c);
 }
@@ -695,7 +879,12 @@ async function autoTitle(c){
   try{
     const body = JSON.stringify({ model:'deepseek-chat', temperature:0.3, max_tokens:24, messages:[{ role:'system', content: t('titleSystem') },{ role:'user', content: c.messages[0].content.slice(0,300) }] });
     const headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + S.settings.apiKey.trim() };
-    const r = await fetch(apiUrl(), { method:'POST', headers, body }); const j = await r.json();
+    let j;
+    if (window.bulieProxy && window.bulieProxy.request){
+      j = await new Promise(res => { window.bulieProxy.onResponse(r => res(r)); window.bulieProxy.request({ url: apiUrl(), headers, body }); });
+    } else {
+      const r = await fetch(apiUrl(), { method:'POST', headers, body }); j = await r.json();
+    }
     const title = ((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').trim().replace(/["“”'«»]/g,'');
     if (title){ c.title = title.slice(0, 40); c.autoTitled = true; save(); renderSidebar(); }
   }catch(_){}
@@ -703,7 +892,7 @@ async function autoTitle(c){
 function setSendState(){
   sendBtn.disabled = !generating && !input.value.trim();
   sendBtn.classList.toggle('stop', generating);
-  sendBtn.title = generating ? '■' : '↵';
+  sendBtn.title = generating ? t('stopFirst').split(' ')[0] : t('regen').split(' ')[0];
   sendBtn.innerHTML = generating ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>';
 }
@@ -715,7 +904,7 @@ $('newChatBtn').addEventListener('click', () => { if (generating) aborter && abo
 $('clearChatBtn').addEventListener('click', () => { const c = currentChat(); if (c && confirm(t('clearConfirm'))){ c.messages = []; save(); renderChat(); renderSidebar(); } });
 $('exportBtn').addEventListener('click', () => {
   const c = currentChat(); if (!c || !c.messages.length){ toast(t('noExport')); return; }
-  let out = '# ' + (c.title || t('brandName')) + '\n\n> ' + t('exportMeta') + ': ' + new Date().toLocaleString() + ' · ' + t('exportBy') + '\n\n---\n\n';
+  let out = '# ' + (c.title || '不列 AI') + '\n\n> ' + t('exportMeta') + ': ' + new Date().toLocaleString() + ' · ' + t('exportBy') + '\n\n---\n\n';
   c.messages.forEach(m => { if (m.role === 'user') out += '**' + t('exportMe') + '**\n\n' + m.content + '\n\n';
     else { if (m.reasoning) out += '<details><summary>' + t('thought') + '</summary>\n\n' + m.reasoning + '\n\n</details>\n\n'; out += '**' + t('exportAi') + ' (' + (MODELS[m.model] ? MODELS[m.model].tag : m.model) + '):**\n\n' + m.content + '\n\n'; } });
   const blob = new Blob([out], { type:'text/markdown;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -723,6 +912,7 @@ $('exportBtn').addEventListener('click', () => {
 });
 $('chatSearch').addEventListener('input', e => { searchKW = e.target.value; renderSidebar(); });
 
+/* ===================== 模型 ===================== */
 function renderModelMenu(){
   $('modelName').textContent = t(MODELS[S.settings.model].label);
   $('modelMenu').innerHTML = Object.keys(MODELS).map(k => '<button class="model-opt' + (k === S.settings.model ? ' selected' : '') + '" data-m="' + k + '"><span class="r"></span><span><b>' + t(MODELS[k].label) + '</b><span>' + t(MODELS[k].desc) + '</span></span></button>').join('');
@@ -732,6 +922,7 @@ $('modelBtn').addEventListener('click', e => { e.stopPropagation(); $('modelPick
 $('modelMenu').addEventListener('click', e => { const o = e.target.closest('.model-opt'); if (!o) return; S.settings.model = o.dataset.m; save(); renderModelMenu(); $('modelPicker').classList.remove('open'); toast(t('switched', { m: t(MODELS[S.settings.model].label) })); });
 $('thinkPill').addEventListener('click', () => { S.settings.model = S.settings.model === 'deepseek-reasoner' ? 'deepseek-chat' : 'deepseek-reasoner'; save(); renderModelMenu(); });
 
+/* ===================== 背景音乐（网易云音乐） ===================== */
 const bgm = $('bgm');
 bgm.volume = 0.35;
 function renderMusicLabel(){ $('musicLabel').textContent = S.settings.music ? t('musicOn') : t('musicOff'); $('musicBtn').style.opacity = S.settings.music ? '1' : '.55'; }
@@ -739,6 +930,7 @@ function tryPlayMusic(){
   if (!S.settings.music) { bgm.pause(); return; }
   const p = bgm.play();
   if (p && p.catch) p.catch(() => {
+    // 浏览器禁止自动播放时，在用户第一次点击后开始播放
     const once = () => { if (S.settings.music) bgm.play().catch(() => {}); document.removeEventListener('pointerdown', once); document.removeEventListener('keydown', once); };
     document.addEventListener('pointerdown', once); document.addEventListener('keydown', once);
   });
@@ -749,6 +941,7 @@ $('musicBtn').addEventListener('click', () => {
 });
 renderMusicLabel(); tryPlayMusic();
 
+/* ===================== 主题 / 通用 ===================== */
 function applyTheme(){ const dark = S.settings.theme === 'dark'; document.body.classList.toggle('dark', dark); $('themeLabel').textContent = dark ? t('lightMode') : t('darkMode'); }
 $('themeBtn').addEventListener('click', () => { S.settings.theme = document.body.classList.contains('dark') ? 'light' : 'dark'; save(); applyTheme(); });
 $('sideToggle').addEventListener('click', () => { if (innerWidth <= 700) $('sidebar').classList.toggle('mobile-open'); else $('sidebar').classList.toggle('collapsed'); });
@@ -761,6 +954,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && generating) aborter && aborter.abort();
 });
 
+/* ===================== 语音 ===================== */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recog = null, recogOn = false;
 if (!SR) $('voiceBtn').classList.add('hidden');
@@ -773,6 +967,7 @@ $('voiceBtn').addEventListener('click', () => {
   try{ recog.start(); recogOn = true; $('voiceBtn').classList.add('rec'); toast(t('listening')); }catch(_){ toast(t('voiceNo')); }
 });
 
+/* ===================== 设置 ===================== */
 function openSettings(){
   const s = S.settings;
   $('setKey').value = s.apiKey; $('setBaseUrl').value = s.baseUrl; $('setTemp').value = s.temperature; $('tempOut').textContent = Number(s.temperature).toFixed(1);
@@ -811,9 +1006,85 @@ $('wipeBtn').addEventListener('click', () => {
   if (!confirm(t('wipeConfirm'))) return;
   if (confirm(t('wipeConfirm2'))){ S = defaultState(); save(); applySettings(); renderSidebar(); renderChat(); closeSettings(); toast(t('wiped')); }
 });
+/* ==================== 登录（手机号 / 邮箱 + 验证码） ==================== */
+let authMethod = 'email', authIdentifier = '', demoCode = '';
+function renderAuthSentTo(){ $('authSentToBox').innerHTML = t('authSentTo') + ' <b>' + esc(authIdentifier || '—') + '</b>'; }
+function openAuth(){
+  $('authStep1').classList.remove('hidden'); $('authStep2').classList.add('hidden');
+  $('demoBox').classList.add('hidden'); $('authCode').value = ''; $('authInput').value = '';
+  authMethod = 'email'; authIdentifier = '';
+  document.querySelectorAll('#authSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === 'email'));
+  $('authInput').placeholder = 'you@example.com';
+  $('authModal').classList.remove('hidden');
+  setTimeout(() => $('authInput').focus(), 80);
+}
+function closeAuth(){ $('authModal').classList.add('hidden'); }
+async function authSendCode(){
+  const id = $('authInput').value.trim();
+  const m = (document.querySelector('#authSeg button.on') || { dataset:{ m:'email' } }).dataset.m;
+  if (m === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id)) return toast(t('authBadEmail'));
+  if (m === 'phone' && !/^\+?\d{8,15}$/.test(id.replace(/[\s\-()]/g, ''))) return toast(t('authBadPhone'));
+  authMethod = m; authIdentifier = id;
+  const btn = $('authSendBtn'); btn.disabled = true;
+  try{
+    if (AUTH.url && AUTH.anonKey){
+      const base = AUTH.url.replace(/\/+$/, '');
+      const r = await fetch(base + '/auth/v1/otp', { method:'POST',
+        headers:{ 'Content-Type':'application/json', apikey: AUTH.anonKey, Authorization: 'Bearer ' + AUTH.anonKey },
+        body: JSON.stringify(m === 'email' ? { email:id, create_user:true } : { phone:id, create_user:true }) });
+      if (!r.ok){ let msg = 'HTTP ' + r.status; try{ const j = await r.json(); msg = j.msg || j.error_description || j.message || msg; }catch(_){} throw new Error(msg); }
+      demoCode = '';
+    } else {
+      demoCode = String(Math.floor(100000 + Math.random() * 900000));
+    }
+    $('authStep1').classList.add('hidden'); $('authStep2').classList.remove('hidden');
+    $('demoBox').classList.toggle('hidden', !demoCode);
+    if (demoCode) $('demoCode').textContent = demoCode;
+    renderAuthSentTo(); $('authCode').value = ''; $('authCode').focus(); toast(t('authSent'));
+  }catch(e){ toast(t('authFail') + ': ' + (e.message || e)); }
+  btn.disabled = false;
+}
+async function authVerify(){
+  const code = $('authCode').value.trim();
+  if (!/^\d{6}$/.test(code)) return toast(t('authBadCode'));
+  const btn = $('authVerifyBtn'); btn.disabled = true;
+  try{
+    if (AUTH.url && AUTH.anonKey){
+      const base = AUTH.url.replace(/\/+$/, '');
+      const body = authMethod === 'email' ? { email: authIdentifier, token: code, type:'email' } : { phone: authIdentifier, token: code, type:'sms' };
+      const r = await fetch(base + '/auth/v1/verify', { method:'POST', headers:{ 'Content-Type':'application/json', apikey: AUTH.anonKey }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.access_token) throw new Error(j.msg || j.error_description || ('HTTP ' + r.status));
+      S.settings.account = { identifier: authIdentifier, method: authMethod, id: (j.user && j.user.id) || authIdentifier, token: j.access_token, verified:true, at: Date.now() };
+    } else {
+      if (code !== demoCode) throw new Error(t('authBadCode'));
+      S.settings.account = { identifier: authIdentifier, method: authMethod, id: authIdentifier, demo:true, verified:true, at: Date.now() };
+    }
+    save(); renderCredit(); closeAuth(); toast(t('signedAs') + ' ' + authIdentifier);
+    input.focus();
+  }catch(e){ toast(e.message || t('authBadCode')); }
+  btn.disabled = false;
+}
+$('authSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#authSeg button').forEach(x => x.classList.toggle('on', x === b));
+  $('authInput').placeholder = b.dataset.m === 'phone' ? '+79991234567' : 'you@example.com';
+});
+$('authSendBtn').addEventListener('click', authSendCode);
+$('authVerifyBtn').addEventListener('click', authVerify);
+$('authBackBtn').addEventListener('click', () => { $('authStep2').classList.add('hidden'); $('authStep1').classList.remove('hidden'); $('authInput').focus(); });
+$('authInput').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); authSendCode(); } });
+$('authCode').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); authVerify(); } });
+$('accountBtn').addEventListener('click', () => {
+  if (!S.settings.account){ closeSettings(); openAuth(); return; }
+  if (confirm(t('logout') + '?')){ S.settings.account = null; save(); renderCredit(); closeSettings(); openAuth(); }
+});
+$('topUpBtn').addEventListener('click', () => toast(t('topUpSoon')));
+
 function applySettings(){ document.documentElement.style.setProperty('--fs', S.settings.fontSize + 'px'); applyTheme(); applyI18n(); }
 
-applySettings(); renderSidebar(); renderChat(); setSendState(); input.focus();
+applySettings(); ensureQuota(); renderSidebar(); renderChat(); setSendState(); input.focus();
+if (!S.settings.account) openAuth();
 </script>
 </body>
 </html>
