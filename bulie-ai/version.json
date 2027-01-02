@@ -1,12 +1,24 @@
 {
-  "version": "1.2.0",
-  "notes": "v1.2.0：修复「生成不了东西」时的报错看不懂——余额不足、Key 无效、限流等都有清楚的中文提示，余额不足还带「去 DeepSeek 充值」按钮；设置里新增「报错提示」：报错文本自动记录并上传云端，可在「云端 → 报错记录」查看；支持控制端发放加赠点数（今日额度 = 20 + 加赠）；发布者改为小萨；修复「停止生成」后按钮卡住、流式监听泄漏等 bug。",
-  "size": 81732718,
-  "sha256": "a932e80dc9757341c1f405fc6d52588309247aa1996905358cb5d03183cd4e02",
+  "version": "1.3.0",
+  "notes": "v1.3.0：新增「AI 总会」——在控制端「版本工坊」新创建的不列 AI 会自动出现在这里，点「打开」就能用；登录后长期保持在线；对话更流畅。",
+  "size": 81733895,
+  "sha256": "01197e70b470df06bf6338f833c669548085c81f8fd29a71a0defc38fb9ed89b",
   "parts": [
-    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.2.0.part1", "size": 20433180},
-    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.2.0.part2", "size": 20433180},
-    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.2.0.part3", "size": 20433180},
-    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.2.0.part4", "size": 20433178}
+    {
+      "url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.3.0.part1",
+      "size": 20433474
+    },
+    {
+      "url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.3.0.part2",
+      "size": 20433474
+    },
+    {
+      "url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.3.0.part3",
+      "size": 20433474
+    },
+    {
+      "url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.3.0.part4",
+      "size": 20433473
+    }
   ]
 }
