@@ -1,0 +1,15 @@
+{
+  "name": "Буле AI",
+  "short_name": "Буле AI",
+  "description": "Буле AI — бесплатный ИИ-ассистент",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#4d6bfe",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
