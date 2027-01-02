@@ -247,6 +247,18 @@ body.dark .tok-n{color:#d19a66}
 .account-row .btn{padding:6px 12px;font-size:12.5px;flex:0 0 auto}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:9px 18px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:80vw}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.cloud-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg-side);cursor:pointer}
+.cloud-item:hover{background:var(--bg-hover)}
+.cloud-item .ci-t{min-width:0}
+.cloud-item b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cloud-item span{font-size:11.5px;color:var(--text-2)}
+.cloud-item .btn{padding:6px 12px;font-size:12.5px;flex:0 0 auto}
+#tour{position:fixed;inset:0;z-index:300;pointer-events:none}
+#tourSpot{position:absolute;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);border:2px solid #7c93ff;transition:all .25s;pointer-events:none}
+#tourTip{position:absolute;max-width:300px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto;font-size:13px;line-height:1.65;z-index:301}
+#tourTip .tour-row{display:flex;justify-content:flex-end;gap:10px;margin-top:10px;align-items:center}
+#tourTip .tour-row button{font-size:12.5px;padding:5px 12px;border-radius:8px}
+#tourTip #tourSkip{color:var(--text-2);background:none;border:0}
 @keyframes sheet{from{transform:translateY(30px);opacity:0}}
 /* ============ 手机版（≤820px）：抽屉侧栏 + 底部弹层 + 触屏优化 ============ */
 @media (max-width:820px){
@@ -326,6 +338,10 @@ body.dark .tok-n{color:#d19a66}
         <div class="quota-foot"><span id="quotaUsedLabel"></span><span class="quota-topup" id="topUpBtn"></span></div>
       </div>
       <audio id="bgm" src="https://music.163.com/song/media/outer/url?id=1853136708.mp3" loop preload="auto"></audio>
+      <button class="foot-btn" id="cloudBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a5 5 0 0 1-.8-9.9A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 10.5z"/></svg>
+        <span data-i18n="cloudEntry"></span>
+      </button>
       <button class="foot-btn" id="musicBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <span id="musicLabel"></span>
@@ -470,6 +486,26 @@ body.dark .tok-n{color:#d19a66}
     </div>
   </div>
 </div>
+<div class="modal-mask hidden" id="cloudAsk">
+  <div class="modal">
+    <div class="modal-head"><h2 data-i18n="cloudAskTitle"></h2></div>
+    <div class="modal-body">
+      <p class="auth-sub" data-i18n="cloudAskSub"></p>
+      <button class="btn primary auth-go" id="cloudYesBtn" data-i18n="cloudYes"></button>
+      <button class="btn ghost auth-go" id="cloudNoBtn" data-i18n="cloudNo"></button>
+    </div>
+  </div>
+</div>
+<div class="modal-mask hidden" id="cloudModal">
+  <div class="modal">
+    <div class="modal-head"><h2 data-i18n="cloudTitle"></h2><button class="icon-btn" id="cloudCloseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="modal-body">
+      <p class="auth-sub" id="cloudHint"></p>
+      <div id="cloudList"></div>
+    </div>
+  </div>
+</div>
+<div id="tour" class="hidden"><div id="tourSpot"></div><div id="tourTip"><div id="tourText"></div><div class="tour-row"><button id="tourSkip"></button><button id="tourNext" class="btn primary"></button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -518,6 +554,8 @@ const I18N = {
     authLogin:'Войти', authBack:'Изменить адрес', authSent:'Код отправлен', authFail:'Не удалось отправить код',
     authBadEmail:'Введите корректный адрес почты', authBadPhone:'Введите номер в формате +79991234567', authBadCode:'Неверный код',
     authCooldown:'Подождите немного перед повторной отправкой', authPhoneOff:'Вход по SMS пока не подключён — войдите по почте', needLogin:'Сначала войдите в аккаунт Буле AI',
+    cloudEntry:'Облако', cloudAskTitle:'Облачное хранилище', cloudAskSub:'Разрешить загружать ваши диалоги в облако? Их можно будет открыть с любого устройства. Если откажетесь — больше не спросим.', cloudYes:'Да, загружать в облако', cloudNo:'Нет, больше не спрашивать', cloudTitle:'Облачные диалоги', cloudHint:'Ваши диалоги в облаке — нажмите, чтобы открыть.', cloudEmpty:'В облаке пока пусто', cloudNeedLogin:'Войдите в аккаунт, чтобы увидеть облако', cloudOpen:'Открыть', cloudSyncFail:'Не удалось сохранить в облако',
+    tour1:'Это шестерёнка «Настройки» ⚙ — здесь выбирают язык и указывают API Key.', tour2:'Прокрутите вниз и найдите «Язык» — можно переключить на 中文 / English / Русский.', tour3:'Это аккаунт: на этом устройстве вход запоминается навсегда — код больше не понадобится.', tourNext:'Далее', tourDone:'Понятно', tourSkip:'Пропустить',
     signedAs:'Вы вошли как', logout:'Выйти', login:'Войти', account:'Аккаунт', guest:'Гость',
     publisher:'Издатель: Буле', publisherDesc:'Буле AI — бесплатный ИИ-ассистент на модели DeepSeek',
     defaultPrompt:'Ты — «Буле AI», бесплатный ИИ-ассистент на базе большой модели DeepSeek. Отвечай на языке пользователя (по умолчанию — на русском), точно, структурированно и дружелюбно; для кода давай полный работающий блок кода, для инструкций используй нумерованные списки.',
@@ -566,6 +604,8 @@ const I18N = {
     authLogin:'登录', authBack:'换个账号', authSent:'验证码已发送', authFail:'验证码发送失败',
     authBadEmail:'请输入正确的邮箱地址', authBadPhone:'请输入手机号，如 +8613800138000', authBadCode:'验证码不正确',
     authCooldown:'发送太频繁，请稍后再试', authPhoneOff:'短信登录暂未开通，请使用邮箱验证码登录', needLogin:'请先登录不列 AI 账号',
+    cloudEntry:'云端', cloudAskTitle:'云端存储', cloudAskSub:'要把你的对话上传到云端保存吗？同意后随时点「云端」就能看；拒绝后我们不会再问。', cloudYes:'同意，上传到云端', cloudNo:'不用了，别再问我', cloudTitle:'云端对话', cloudHint:'保存在云端的对话，点一条打开查看。', cloudEmpty:'云端还没有对话', cloudNeedLogin:'登录后才能查看云端', cloudOpen:'打开', cloudSyncFail:'保存到云端失败',
+    tour1:'这是「设置」齿轮 ⚙ —— 这里可以设置语言、填写 API Key。', tour2:'往下滑找到「语言」，可以设成 中文 / English / Русский。', tour3:'这是账号：这台设备登录一次就永久记住，下次打开不用再验证码。', tourNext:'下一步', tourDone:'知道了', tourSkip:'跳过',
     signedAs:'已登录', logout:'退出登录', login:'登录', account:'账号', guest:'未登录',
     publisher:'发布者：Буле', publisherDesc:'不列 AI — 由 DeepSeek 大模型驱动的免费智能助手',
     defaultPrompt:'你是“不列 AI”，一款由 DeepSeek 大模型驱动的免费智能助手。请用简体中文回答（除非用户使用其他语言），回答准确、条理清晰、友好自然；涉及代码时给出完整可运行的代码块，涉及步骤时使用有序列表。',
@@ -614,6 +654,8 @@ const I18N = {
     authLogin:'Sign in', authBack:'Change address', authSent:'Code sent', authFail:'Could not send the code',
     authBadEmail:'Enter a valid email address', authBadPhone:'Enter a phone number like +79991234567', authBadCode:'Wrong code',
     authCooldown:'Please wait before requesting another code', authPhoneOff:'SMS sign-in is not enabled yet — please sign in with your email', needLogin:'Sign in to your Bulie AI account first',
+    cloudEntry:'Cloud', cloudAskTitle:'Cloud storage', cloudAskSub:'Upload your chats to the cloud? You can open them from Cloud anytime. If you decline, we will not ask again.', cloudYes:'Yes, upload to cloud', cloudNo:'No, don\'t ask again', cloudTitle:'Cloud chats', cloudHint:'Your chats stored in the cloud — tap one to open.', cloudEmpty:'No cloud chats yet', cloudNeedLogin:'Sign in to see your cloud chats', cloudOpen:'Open', cloudSyncFail:'Could not save to cloud',
+    tour1:'This is the Settings gear ⚙ — choose your language and enter your API Key here.', tour2:'Scroll down and find “Language” — switch between 中文 / English / Русский.', tour3:'This is your account: once signed in, this device stays signed in forever — no more codes.', tourNext:'Next', tourDone:'Got it', tourSkip:'Skip',
     signedAs:'Signed in as', logout:'Sign out', login:'Sign in', account:'Account', guest:'Guest',
     publisher:'Publisher: Буле', publisherDesc:'Bulie AI — a free AI assistant powered by DeepSeek',
     defaultPrompt:'You are "不列 AI", a free AI assistant powered by the DeepSeek model. Answer in the user\'s language (Russian by default), accurately, clearly and in a friendly way; give complete runnable code blocks for code and numbered lists for instructions.',
@@ -642,7 +684,7 @@ function loadState(){
   try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if (d && d.settings){ return { settings: Object.assign(defaultState().settings, d.settings), chats: d.chats || [], currentId: d.currentId || null }; } }catch(e){}
   return defaultState();
 }
-function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); try{ cloudSchedule(); }catch(e){} }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function currentChat(){ return S.chats.find(c => c.id === S.currentId) || null; }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -776,7 +818,7 @@ $('chatList').addEventListener('click', e => {
   const item = e.target.closest('.chat-item'); if (!item) return;
   const id = item.dataset.id; const act = e.target.closest('button[data-act]');
   const c = S.chats.find(x => x.id === id);
-  if (act && act.dataset.act === 'del'){ e.stopPropagation(); if (confirm(t('delConfirm', { t: c.title || t('newChatTitle') }))){ S.chats = S.chats.filter(x => x.id !== id); if (S.currentId === id) S.currentId = null; save(); renderSidebar(); renderChat(); } return; }
+  if (act && act.dataset.act === 'del'){ e.stopPropagation(); if (confirm(t('delConfirm', { t: c.title || t('newChatTitle') }))){ S.chats = S.chats.filter(x => x.id !== id); if (S.currentId === id) S.currentId = null; save(); cloudDelete(id); renderSidebar(); renderChat(); } return; }
   if (act && act.dataset.act === 'rename'){ e.stopPropagation(); const n = prompt(t('renamePrompt'), c.title || ''); if (n !== null){ c.title = n.trim() || t('newChatTitle'); save(); renderSidebar(); } return; }
   if (generating){ toast(t('stopFirst')); return; }
   S.currentId = id; save(); renderSidebar(); renderChat(); $('sidebar').classList.remove('mobile-open');
@@ -1036,8 +1078,9 @@ function openSettings(){
   $('setEnter').classList.toggle('on', s.sendOnEnter); $('setTitle').classList.toggle('on', s.autoTitle);
   document.querySelectorAll('#setModelSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === s.model));
   $('settingsModal').classList.remove('hidden');
+  tourOnSettingsOpen();
 }
-function closeSettings(){ $('settingsModal').classList.add('hidden'); }
+function closeSettings(){ $('settingsModal').classList.add('hidden'); tourOnSettingsClose(); }
 $('settingsBtn').addEventListener('click', openSettings);
 $('topSettingsBtn').addEventListener('click', openSettings);
 $('closeSettings').addEventListener('click', closeSettings);
@@ -1067,6 +1110,110 @@ $('wipeBtn').addEventListener('click', () => {
   if (!confirm(t('wipeConfirm'))) return;
   if (confirm(t('wipeConfirm2'))){ S = defaultState(); save(); applySettings(); renderSidebar(); renderChat(); closeSettings(); toast(t('wiped')); }
 });
+/* ==================== 云端同步（用户同意后才上传） ==================== */
+let cloudTimer = null;
+function cloudEnabled(){ const a = S.settings.account; return !!(AUTH.url && AUTH.anonKey && a && a.token && !a.demo); }
+async function refreshSession(){
+  const a = S.settings.account; if (!a || !a.refresh) return false;
+  try{
+    const r = await fetch(AUTH.url.replace(/\/+$/,'') + '/auth/v1/token?grant_type=refresh_token', { method:'POST', headers:{ 'Content-Type':'application/json', apikey: AUTH.anonKey }, body: JSON.stringify({ refresh_token: a.refresh }) });
+    if (!r.ok) return false;
+    const j = await r.json(); if (!j.access_token) return false;
+    a.token = j.access_token; if (j.refresh_token) a.refresh = j.refresh_token; a.expiresAt = Date.now() + ((j.expires_in || 3600) * 1000); save(); return true;
+  }catch(e){ return false; }
+}
+async function ensureToken(){ const a = S.settings.account; if (!a) return false; if (a.token && (!a.expiresAt || a.expiresAt - Date.now() > 60000)) return true; return await refreshSession(); }
+async function sbFetch(path, opts){
+  opts = opts || {};
+  const base = AUTH.url.replace(/\/+$/,'');
+  const doIt = () => fetch(base + path, Object.assign({}, opts, { headers: Object.assign({ apikey: AUTH.anonKey, Authorization: 'Bearer ' + ((S.settings.account && S.settings.account.token) || '') }, opts.headers || {}) }));
+  let r = await doIt();
+  if (r.status === 401 && await refreshSession()) r = await doIt();
+  return r;
+}
+function cloudRow(c){
+  const a = S.settings.account;
+  return { id: c.id, user_id: a.id, title: c.title || '', messages: (c.messages || []).map(m => ({ role: m.role, content: m.content || '', reasoning: m.reasoning || '', model: m.model || '', cost: m.cost == null ? null : m.cost, time: m.time || Date.now() })), updated_at: new Date(c.updatedAt || Date.now()).toISOString() };
+}
+async function cloudPush(c){
+  if (S.settings.cloudConsent !== 'yes' || !cloudEnabled() || !c) return;
+  try{
+    if (!(await ensureToken())) return;
+    await sbFetch('/rest/v1/bulie_chats?on_conflict=id', { method:'POST', headers:{ 'Content-Type':'application/json', Prefer:'resolution=merge-duplicates' }, body: JSON.stringify(cloudRow(c)) });
+  }catch(e){}
+}
+function cloudSchedule(){ if (S.settings.cloudConsent !== 'yes') return; const c = currentChat(); if (!c) return; clearTimeout(cloudTimer); cloudTimer = setTimeout(() => cloudPush(c), 1200); }
+async function cloudDelete(id){ if (S.settings.cloudConsent !== 'yes' || !cloudEnabled()) return; try{ await sbFetch('/rest/v1/bulie_chats?id=eq.' + encodeURIComponent(id), { method:'DELETE' }); }catch(e){} }
+async function cloudPushAll(){ if (S.settings.cloudConsent !== 'yes' || !cloudEnabled()) return; for (const c of S.chats) await cloudPush(c); }
+
+function maybeAskCloud(){ if (!cloudEnabled()) return; if (S.settings.cloudConsent) return; $('cloudAsk').classList.remove('hidden'); }
+function afterLogin(){ setTimeout(afterLoginFlow, 500); }
+function afterLoginFlow(){
+  if (!S.settings.account) return;
+  if (!S.settings.tourDone){ maybeStartTour(); return; }
+  maybeAskCloud();
+}
+$('cloudYesBtn').addEventListener('click', () => { S.settings.cloudConsent = 'yes'; save(); $('cloudAsk').classList.add('hidden'); cloudPushAll(); });
+$('cloudNoBtn').addEventListener('click', () => { S.settings.cloudConsent = 'no'; save(); $('cloudAsk').classList.add('hidden'); });
+$('cloudCloseBtn').addEventListener('click', () => $('cloudModal').classList.add('hidden'));
+$('cloudModal').addEventListener('click', e => { if (e.target === $('cloudModal')) $('cloudModal').classList.add('hidden'); });
+$('cloudBtn').addEventListener('click', async () => {
+  $('sidebar').classList.remove('mobile-open');
+  if (!cloudEnabled()){ toast(t('cloudNeedLogin')); if (!S.settings.account) openAuth(); return; }
+  $('cloudHint').textContent = t('cloudHint');
+  $('cloudList').innerHTML = '<div class="desc">…</div>';
+  $('cloudModal').classList.remove('hidden');
+  try{
+    await ensureToken();
+    const r = await sbFetch('/rest/v1/bulie_chats?select=id,title,messages,updated_at&order=updated_at.desc&limit=200');
+    if (!r.ok){ $('cloudList').innerHTML = '<div class="desc">' + esc(t('cloudSyncFail')) + ' · HTTP ' + r.status + '</div>'; return; }
+    const list = await r.json();
+    if (!list.length){ $('cloudList').innerHTML = '<div class="desc">' + esc(t('cloudEmpty')) + '</div>'; return; }
+    $('cloudList').innerHTML = list.map(c => '<div class="cloud-item" data-id="' + esc(c.id) + '"><div class="ci-t"><b>' + esc(c.title || t('newChatTitle')) + '</b><span>' + new Date(c.updated_at).toLocaleString() + ' · ' + ((c.messages || []).length) + '</span></div><button class="btn primary">' + esc(t('cloudOpen')) + '</button></div>').join('');
+    $('cloudList').querySelectorAll('.cloud-item').forEach(el => el.addEventListener('click', () => {
+      const c = list.find(x => x.id === el.dataset.id); if (!c) return;
+      let lc = S.chats.find(x => x.id === c.id);
+      if (!lc){ lc = { id: c.id, title: c.title || t('newChatTitle'), createdAt: new Date(c.updated_at).getTime(), updatedAt: new Date(c.updated_at).getTime(), messages: c.messages || [] }; S.chats.push(lc); }
+      else { lc.messages = c.messages || lc.messages; if (c.title) lc.title = c.title; }
+      S.currentId = lc.id; save(); renderSidebar(); renderChat(); $('cloudModal').classList.add('hidden');
+    }));
+  }catch(e){ $('cloudList').innerHTML = '<div class="desc">' + esc(String((e && e.message) || e)) + '</div>'; }
+});
+
+/* ==================== 新手引导（首次登录后：设置 → 语言 → 账号） ==================== */
+const TOUR_STEPS = [ { sel: 'topSettingsBtn', text: 'tour1' }, { sel: 'setLang', text: 'tour2' }, { sel: 'accountRow', text: 'tour3' } ];
+let tourStep = 0, tourShown = false;
+function tourEl(sel){ if (sel === 'accountRow'){ const rows = document.querySelectorAll('.account-row'); return rows.length ? rows[0] : null; } return $(sel); }
+function maybeStartTour(){
+  if (S.settings.tourDone || tourShown) return; if (!S.settings.account) return;
+  if (!$('settingsModal').classList.contains('hidden')) return;
+  tourShown = true; tourStep = 0; $('tour').classList.remove('hidden'); setTimeout(showTour, 250);
+}
+function showTour(){
+  const st = TOUR_STEPS[tourStep]; if (!st){ endTour(); return; }
+  const el = tourEl(st.sel); if (!el){ endTour(); return; }
+  try{ el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){}
+  setTimeout(() => {
+    const r = el.getBoundingClientRect(); const pad = 6;
+    const sp = $('tourSpot');
+    sp.style.left = (r.left - pad) + 'px'; sp.style.top = (r.top - pad) + 'px'; sp.style.width = (r.width + pad * 2) + 'px'; sp.style.height = (r.height + pad * 2) + 'px';
+    $('tourText').textContent = t(st.text);
+    $('tourNext').textContent = tourStep === TOUR_STEPS.length - 1 ? t('tourDone') : t('tourNext');
+    $('tourSkip').textContent = t('tourSkip');
+    const tip = $('tourTip');
+    let left = Math.min(Math.max(10, r.left), Math.max(10, innerWidth - 314));
+    let top = r.bottom + 12;
+    if (top + 130 > innerHeight) top = Math.max(10, r.top - 136);
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }, 380);
+}
+function endTour(){ S.settings.tourDone = true; save(); $('tour').classList.add('hidden'); setTimeout(maybeAskCloud, 450); }
+function tourOnSettingsOpen(){ if ($('tour').classList.contains('hidden')) return; if (tourStep === 0){ tourStep = 1; setTimeout(showTour, 260); } }
+function tourOnSettingsClose(){ if (!$('tour').classList.contains('hidden')) endTour(); }
+$('tourNext').addEventListener('click', () => { tourStep++; if (tourStep >= TOUR_STEPS.length){ endTour(); return; } if (tourStep === 1 && $('settingsModal').classList.contains('hidden')) openSettings(); showTour(); });
+$('tourSkip').addEventListener('click', endTour);
+window.addEventListener('resize', () => { if (!$('tour').classList.contains('hidden')) showTour(); });
+
 /* ==================== 登录（手机号 / 邮箱 + 验证码） ==================== */
 let authMethod = 'email', authIdentifier = '', demoCode = '';
 function renderAuthSentTo(){ $('authSentToBox').innerHTML = t('authSentTo') + ' <b>' + esc(authIdentifier || '—') + '</b>'; }
@@ -1134,13 +1281,14 @@ async function authVerify(){
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.access_token) throw new Error(j.msg || j.error_description || ('HTTP ' + r.status));
       const who = (j.user && j.user.email) || authIdentifier || 'email';
-      S.settings.account = { identifier: who, method: authMethod, id: (j.user && j.user.id) || who, token: j.access_token, verified:true, at: Date.now() };
+      S.settings.account = { identifier: who, method: authMethod, id: (j.user && j.user.id) || who, token: j.access_token, refresh: j.refresh_token || '', expiresAt: Date.now() + ((j.expires_in || 3600) * 1000), verified:true, at: Date.now() };
     } else {
       if (code !== demoCode) throw new Error(t('authBadCode'));
       S.settings.account = { identifier: authIdentifier, method: authMethod, id: authIdentifier, demo:true, verified:true, at: Date.now() };
     }
     save(); renderCredit(); closeAuth(); toast(t('signedAs') + ' ' + authIdentifier);
     input.focus();
+    afterLogin();
   }catch(e){ toast(e.message || t('authBadCode')); }
   btn.disabled = false;
 }
@@ -1169,16 +1317,16 @@ function loginFromUrlHash(){
   const p = new URLSearchParams(raw);
   const at = p.get('access_token');
   if (!at) return false;
-  let who = 'email';
-  try{ const pl = JSON.parse(atob(at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); who = pl.email || who; }catch(e){}
-  S.settings.account = { identifier: who, method:'email', id: who, token: at, verified:true, at: Date.now() };
+  let who = 'email', sub = '';
+  try{ const pl = JSON.parse(atob(at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); who = pl.email || who; sub = pl.sub || ''; }catch(e){}
+  S.settings.account = { identifier: who, method:'email', id: sub || who, token: at, refresh: p.get('refresh_token') || '', expiresAt: Date.now() + ((Number(p.get('expires_in')) || 3600) * 1000), verified:true, at: Date.now() };
   save();
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
   return true;
 }
 
 applySettings(); ensureQuota(); loginFromUrlHash(); renderSidebar(); renderChat(); setSendState(); if (innerWidth > 820) input.focus();
-if (!S.settings.account) openAuth();
+if (!S.settings.account) openAuth(); else setTimeout(afterLoginFlow, 600);
 </script>
 </body>
 </html>
