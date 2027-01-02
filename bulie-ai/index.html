@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>不列 AI — бесплатный ИИ-ассистент на базе DeepSeek</title>
+<title>Буле AI — бесплатный ИИ-ассистент на базе DeepSeek</title>
 <style>
 :root{
   --bg:#ffffff; --bg-side:#f7f7f8; --bg-input:#f2f3f5; --bg-hover:#ececee;
@@ -232,7 +232,7 @@ body.dark .tok-n{color:#d19a66}
     <div class="side-head">
       <div class="brand">
         <svg width="30" height="30" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6bfe"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M8.5 11A3 3 0 0 1 11.5 8h9a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-6.2l-4.3 3.6a.6.6 0 0 1-1-.46V20.5h-.5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="13.3" cy="14.2" r="1.5" fill="#4d6bfe"/><circle cx="18.7" cy="14.2" r="1.5" fill="#4d6bfe"/></svg>
-        <span class="brand-name">不列 AI</span>
+        <span class="brand-name" data-i18n="brandName"></span>
         <span class="brand-badge" data-i18n="freeBadge"></span>
       </div>
       <button class="new-chat-btn" id="newChatBtn">
@@ -354,11 +354,11 @@ body.dark .tok-n{color:#d19a66}
 <script>
 const I18N = {
   ru: {
-    freeBadge:'Бесплатно', newChat:'Новый чат', searchPh:'Поиск чатов (Ctrl+K)', darkMode:'Тёмная тема', lightMode:'Светлая тема',
+    brandName:'Буле AI', freeBadge:'Бесплатно', newChat:'Новый чат', searchPh:'Поиск чатов (Ctrl+K)', darkMode:'Тёмная тема', lightMode:'Светлая тема',
     settings:'Настройки', freeAll:'Всё бесплатно', exportTitle:'Экспорт чата в Markdown', clearTitle:'Очистить текущий чат',
-    inputPh:'Напишите сообщение 不列 AI', think:'Глубокое мышление (R1)', voice:'Голосовой ввод',
-    hint:'Ответы создаёт ИИ — проверяйте их · 不列 AI работает на модели DeepSeek · Все функции бесплатны навсегда',
-    welcomeTitle:'Привет, я 不列 AI', welcomeSub:'Работает на большой модели <b>DeepSeek</b> · Все функции <b>бесплатны навсегда</b> · Данные хранятся только в вашем браузере',
+    inputPh:'Напишите сообщение Буле AI', think:'Глубокое мышление (R1)', voice:'Голосовой ввод',
+    hint:'Ответы создаёт ИИ — проверяйте их · Буле AI работает на модели DeepSeek · Все функции бесплатны навсегда',
+    welcomeTitle:'Привет, я Буле AI', welcomeSub:'Работает на большой модели <b>DeepSeek</b> · Все функции <b>бесплатны навсегда</b> · Данные хранятся только в вашем браузере',
     suggests:[['✍️ Написать текст','Напиши научно-популярный текст на 600 слов: почему небо голубое'],
               ['🧮 Решить задачу','Стороны прямоугольного параллелепипеда относятся как 3:2:1, а сумма всех рёбер равна 48. Найди его объём'],
               ['💻 Написать код','Напиши на Python скрипт, который переименовывает все картинки в папке по порядку'],
@@ -373,9 +373,9 @@ const I18N = {
     thinking:'Думает…', thought:'Глубокое мышление', thoughtSec:'Глубокое мышление ({s} с)',
     copy:'Копировать', regen:'Повторить', del:'Удалить', errTitle:'Ошибка запроса', noContent:'Модель не вернула ответ, попробуйте ещё раз', stopped:'(Генерация остановлена)',
     network:'Ошибка сети или запрос заблокирован. Проверьте подключение к интернету.',
-    exportMeta:'Экспортировано', exportBy:'создано в 不列 AI', exportMe:'Я:', exportAi:'不列 AI',
-    modelV3:'不列 AI (V3 — универсальная)', modelV3d:'Диалоги, тексты, перевод, код — быстрый ответ',
-    modelR1:'不列 AI (R1 — глубокое мышление)', modelR1d:'Сначала размышляет, потом отвечает — математика, логика, сложные задачи',
+    exportMeta:'Экспортировано', exportBy:'создано в Буле AI', exportMe:'Я:', exportAi:'Буле AI',
+    modelV3:'Буле AI (V3 — универсальная)', modelV3d:'Диалоги, тексты, перевод, код — быстрый ответ',
+    modelR1:'Буле AI (R1 — глубокое мышление)', modelR1d:'Сначала размышляет, потом отвечает — математика, логика, сложные задачи',
     keyDesc:'Укажите свой ключ DeepSeek — он хранится только в вашем браузере и никому не передаётся. Нет ключа? <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Зарегистрируйтесь бесплатно →</a>',
     baseUrl:'Адрес API', baseUrlDesc:'По умолчанию — официальный API DeepSeek; можно указать любой совместимый с OpenAI адрес.',
     defaultModel:'Модель по умолчанию', temperature:'Температура (случайность ответа)', tempDesc:'Ниже — стабильнее, выше — разнообразнее. Модель R1 игнорирует это значение.',
@@ -384,12 +384,12 @@ const I18N = {
     autoTitle:'Автоматические заголовки', autoTitleDesc:'После первого сообщения ИИ сам придумает название диалога (дополнительный запрос)',
     wipe:'Удалить все данные', cancel:'Отмена', save:'Сохранить',
     musicOn:'Музыка: вкл', musicOff:'Музыка: выкл',
-    costLine:'Эта генерация израсходовала', costUnit:'不列制作', creditLabel:'Истречено 不列:',
-    defaultPrompt:'Ты — «不列 AI», бесплатный ИИ-ассистент на базе большой модели DeepSeek. Отвечай на языке пользователя (по умолчанию — на русском), точно, структурированно и дружелюбно; для кода давай полный работающий блок кода, для инструкций используй нумерованные списки.',
+    costLine:'Эта генерация израсходовала', costUnit:'Булие制作', creditLabel:'Истречено Булие:',
+    defaultPrompt:'Ты — «Буле AI», бесплатный ИИ-ассистент на базе большой модели DeepSeek. Отвечай на языке пользователя (по умолчанию — на русском), точно, структурированно и дружелюбно; для кода давай полный работающий блок кода, для инструкций используй нумерованные списки.',
     titleSystem:'Сформулируй тему диалога не более чем в 12 словах. Выведи только заголовок, без кавычек и знаков препинания.'
   },
   zh: {
-    freeBadge:'免费', newChat:'开启新对话', searchPh:'搜索对话 (Ctrl+K)', darkMode:'深色模式', lightMode:'浅色模式',
+    brandName:'不列 AI', freeBadge:'免费', newChat:'开启新对话', searchPh:'搜索对话 (Ctrl+K)', darkMode:'深色模式', lightMode:'浅色模式',
     settings:'设置', freeAll:'全部功能免费', exportTitle:'导出当前对话为 Markdown', clearTitle:'清空当前对话',
     inputPh:'给 不列 AI 发送消息', think:'深度思考 (R1)', voice:'语音输入',
     hint:'内容由 AI 生成，请仔细甄别 · 不列 AI 由 DeepSeek 大模型驱动 · 全部功能永久免费',
@@ -424,7 +424,7 @@ const I18N = {
     titleSystem:'用不超过12个字概括这段对话的主题，只输出标题，不要引号和标点。'
   },
   en: {
-    freeBadge:'Free', newChat:'New chat', searchPh:'Search chats (Ctrl+K)', darkMode:'Dark mode', lightMode:'Light mode',
+    brandName:'不列 AI', freeBadge:'Free', newChat:'New chat', searchPh:'Search chats (Ctrl+K)', darkMode:'Dark mode', lightMode:'Light mode',
     settings:'Settings', freeAll:'All free', exportTitle:'Export chat as Markdown', clearTitle:'Clear current chat',
     inputPh:'Message 不列 AI', think:'Deep thinking (R1)', voice:'Voice input',
     hint:'AI-generated content, please verify · 不列 AI is powered by DeepSeek · All features are free forever',
@@ -715,7 +715,7 @@ $('newChatBtn').addEventListener('click', () => { if (generating) aborter && abo
 $('clearChatBtn').addEventListener('click', () => { const c = currentChat(); if (c && confirm(t('clearConfirm'))){ c.messages = []; save(); renderChat(); renderSidebar(); } });
 $('exportBtn').addEventListener('click', () => {
   const c = currentChat(); if (!c || !c.messages.length){ toast(t('noExport')); return; }
-  let out = '# ' + (c.title || '不列 AI') + '\n\n> ' + t('exportMeta') + ': ' + new Date().toLocaleString() + ' · ' + t('exportBy') + '\n\n---\n\n';
+  let out = '# ' + (c.title || t('brandName')) + '\n\n> ' + t('exportMeta') + ': ' + new Date().toLocaleString() + ' · ' + t('exportBy') + '\n\n---\n\n';
   c.messages.forEach(m => { if (m.role === 'user') out += '**' + t('exportMe') + '**\n\n' + m.content + '\n\n';
     else { if (m.reasoning) out += '<details><summary>' + t('thought') + '</summary>\n\n' + m.reasoning + '\n\n</details>\n\n'; out += '**' + t('exportAi') + ' (' + (MODELS[m.model] ? MODELS[m.model].tag : m.model) + '):**\n\n' + m.content + '\n\n'; } });
   const blob = new Blob([out], { type:'text/markdown;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
