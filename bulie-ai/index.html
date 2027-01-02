@@ -570,9 +570,9 @@ const MODELS = {
 
 /* ===================== 状态 ===================== */
 const LS_KEY = 'bulie_ai_state_v2';
-/* 验证码服务：填上 Supabase 项目的 URL 与 anon key 后即为「真实验证码」登录；
+/* 验证码服务：填上 Supabase 项目的 URL 与 publishable key 后即为「真实验证码」登录；
    留空时页面进入测试模式，验证码直接显示在弹窗里。 */
-const AUTH = { url:'', anonKey:'' };
+const AUTH = { url:'https://cmydbycewhyevsaiwjdp.supabase.co', anonKey:'sb_publishable_5v3xiZu90-Xoo-Epwk8UCw_MxRNyEwQ' };
 const LOGO = '<svg viewBox="0 0 32 32"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6bfe"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg2)"/><path d="M8.5 11A3 3 0 0 1 11.5 8h9a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-6.2l-4.3 3.6a.6.6 0 0 1-1-.46V20.5h-.5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="13.3" cy="14.2" r="1.5" fill="#4d6bfe"/><circle cx="18.7" cy="14.2" r="1.5" fill="#4d6bfe"/></svg>';
 function defaultState(){
   return { settings: { apiKey:'', baseUrl:'https://api.deepseek.com', model:'deepseek-chat', temperature:1.0,
@@ -804,12 +804,7 @@ function streamRequest({ url, headers, body, signal, onLine }){
     const proxy = window.bulieProxy;
     if (proxy && proxy.start){
       let reqId = null;
-      const onChunk = (_id, line) => { if (_id === reqId) onLine(line); };
-      const onDone = _id => { if (_id === reqId){ cleanup(); resolve(); } };
-      const onError = (_id, msg) => { if (_id === reqId){ cleanup(); reject(new Error(msg)); } };
-      function cleanup(){ proxy.onChunk(() => {}); signal.removeEventListener('abort', onAbort); }
-      function onAbort(){ if (reqId) proxy.abort(reqId); }
-      // 由于 contextBridge 无法移除监听，这里用一个永久的分发器
+      const onAbort = () => { if (reqId) proxy.abort(reqId); };
       registerProxyHandler(proxy, (id, line) => { if (id === reqId) onLine(line); }, id => { if (id === reqId){ signal.removeEventListener('abort', onAbort); resolve(); } }, (id, msg) => { if (id === reqId){ signal.removeEventListener('abort', onAbort); reject(new Error(msg)); } });
       signal.addEventListener('abort', onAbort);
       proxy.start({ url, headers, body }).then(id => { if (signal.aborted) proxy.abort(id); reqId = id; }).catch(reject);
