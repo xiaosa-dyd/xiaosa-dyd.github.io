@@ -406,8 +406,9 @@ body.dark .tok-n{color:#d19a66}
       <div id="authStep2" class="hidden">
         <div class="field">
           <label data-i18n="authCode"></label>
-          <input type="text" id="authCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+          <input type="text" id="authCode" inputmode="numeric" maxlength="400" placeholder="00000000" autocomplete="one-time-code">
           <div class="desc" id="authSentToBox"></div>
+          <div class="desc" id="authLinkHint"></div>
         </div>
         <div class="demo-box hidden" id="demoBox"><span data-i18n="authDemoHint"></span> <b id="demoCode"></b></div>
         <button class="btn primary auth-go" id="authVerifyBtn" data-i18n="authLogin"></button>
@@ -457,12 +458,13 @@ const I18N = {
     quotaLabel:'Осталось сегодня', quotaOf:'из 20', quotaUsed:'Израсходовано сегодня',
     quotaOut:'Дневная квота 20 Булие исчерпана — возвращайтесь завтра', quotaDay:'Квота: 20 Булие каждый день бесплатно',
     topUp:'Пополнить', topUpSoon:'Пополнение появится позже — пока каждый день дарим 20 Булие',
-    authTitle:'Вход в Буле AI', authSub:'Войдите по электронной почте или номеру телефона — мы отправим код подтверждения. Это настоящая проверка, а не имитация.',
+    authTitle:'Вход в Буле AI', authSub:'Введите адрес почты — мы отправим на него код подтверждения. Это настоящая проверка, а не имитация.',
     authEmail:'Почта', authPhone:'Телефон', authIdentifier:'Почта или телефон', authSendCode:'Получить код',
     authCode:'Код подтверждения', authSentTo:'Код отправлен на', authDemoHint:'Тестовый режим (сервер кодов не подключён): ваш код —',
+    authLinkHint:'Нет кода в письме? Скопируйте ссылку входа из письма целиком и вставьте в это поле.',
     authLogin:'Войти', authBack:'Изменить адрес', authSent:'Код отправлен', authFail:'Не удалось отправить код',
     authBadEmail:'Введите корректный адрес почты', authBadPhone:'Введите номер в формате +79991234567', authBadCode:'Неверный код',
-    authCooldown:'Подождите немного перед повторной отправкой', needLogin:'Сначала войдите в аккаунт Буле AI',
+    authCooldown:'Подождите немного перед повторной отправкой', authPhoneOff:'Вход по SMS пока не подключён — войдите по почте', needLogin:'Сначала войдите в аккаунт Буле AI',
     signedAs:'Вы вошли как', logout:'Выйти', login:'Войти', account:'Аккаунт', guest:'Гость',
     publisher:'Издатель: Буле', publisherDesc:'Буле AI — бесплатный ИИ-ассистент на модели DeepSeek',
     defaultPrompt:'Ты — «Буле AI», бесплатный ИИ-ассистент на базе большой модели DeepSeek. Отвечай на языке пользователя (по умолчанию — на русском), точно, структурированно и дружелюбно; для кода давай полный работающий блок кода, для инструкций используй нумерованные списки.',
@@ -504,12 +506,13 @@ const I18N = {
     quotaLabel:'今日剩余', quotaOf:'共 20', quotaUsed:'今日已用',
     quotaOut:'今日 20 个不列额度已用完，明天再来', quotaDay:'每天免费赠送 20 个不列',
     topUp:'充值', topUpSoon:'充值功能稍后开放，目前每天免费送 20 个不列',
-    authTitle:'登录不列 AI', authSub:'用邮箱或手机号登录，我们会发送真实验证码进行验证。',
+    authTitle:'登录不列 AI', authSub:'输入邮箱地址，我们会把真实验证码发送到你的邮箱。',
     authEmail:'邮箱', authPhone:'手机号', authIdentifier:'邮箱或手机号', authSendCode:'获取验证码',
     authCode:'验证码', authSentTo:'验证码已发送至', authDemoHint:'测试模式（未接入验证码服务器）：本次验证码为',
+    authLinkHint:'邮件里没有数字码？把邮件里的登录链接整段复制，粘贴到这个框里也能登录。',
     authLogin:'登录', authBack:'换个账号', authSent:'验证码已发送', authFail:'验证码发送失败',
     authBadEmail:'请输入正确的邮箱地址', authBadPhone:'请输入手机号，如 +8613800138000', authBadCode:'验证码不正确',
-    authCooldown:'发送太频繁，请稍后再试', needLogin:'请先登录不列 AI 账号',
+    authCooldown:'发送太频繁，请稍后再试', authPhoneOff:'短信登录暂未开通，请使用邮箱验证码登录', needLogin:'请先登录不列 AI 账号',
     signedAs:'已登录', logout:'退出登录', login:'登录', account:'账号', guest:'未登录',
     publisher:'发布者：Буле', publisherDesc:'不列 AI — 由 DeepSeek 大模型驱动的免费智能助手',
     defaultPrompt:'你是“不列 AI”，一款由 DeepSeek 大模型驱动的免费智能助手。请用简体中文回答（除非用户使用其他语言），回答准确、条理清晰、友好自然；涉及代码时给出完整可运行的代码块，涉及步骤时使用有序列表。',
@@ -551,12 +554,13 @@ const I18N = {
     quotaLabel:'Left today', quotaOf:'of 20', quotaUsed:'Used today',
     quotaOut:'Your daily 20 Bulie quota is used up — come back tomorrow', quotaDay:'20 Bulie free every day',
     topUp:'Top up', topUpSoon:'Top-ups open later — for now 20 Bulie are free every day',
-    authTitle:'Sign in to Bulie AI', authSub:'Sign in with your email or phone number — we will send a real verification code.',
+    authTitle:'Sign in to Bulie AI', authSub:'Enter your email address — we will send a real verification code to your inbox.',
     authEmail:'Email', authPhone:'Phone', authIdentifier:'Email or phone', authSendCode:'Send code',
     authCode:'Verification code', authSentTo:'Code sent to', authDemoHint:'Test mode (no code server connected): your code is',
+    authLinkHint:'No code in the email? Copy the whole sign-in link from the email and paste it into this field.',
     authLogin:'Sign in', authBack:'Change address', authSent:'Code sent', authFail:'Could not send the code',
     authBadEmail:'Enter a valid email address', authBadPhone:'Enter a phone number like +79991234567', authBadCode:'Wrong code',
-    authCooldown:'Please wait before requesting another code', needLogin:'Sign in to your Bulie AI account first',
+    authCooldown:'Please wait before requesting another code', authPhoneOff:'SMS sign-in is not enabled yet — please sign in with your email', needLogin:'Sign in to your Bulie AI account first',
     signedAs:'Signed in as', logout:'Sign out', login:'Sign in', account:'Account', guest:'Guest',
     publisher:'Publisher: Буле', publisherDesc:'Bulie AI — a free AI assistant powered by DeepSeek',
     defaultPrompt:'You are "不列 AI", a free AI assistant powered by the DeepSeek model. Answer in the user\'s language (Russian by default), accurately, clearly and in a friendly way; give complete runnable code blocks for code and numbered lists for instructions.',
@@ -570,7 +574,7 @@ const MODELS = {
 
 /* ===================== 状态 ===================== */
 const LS_KEY = 'bulie_ai_state_v2';
-/* 验证码服务：填上 Supabase 项目的 URL 与 publishable key 后即为「真实验证码」登录；
+/* 验证码服务：填上 Supabase 项目的 URL 与 anon key 后即为「真实验证码」登录；
    留空时页面进入测试模式，验证码直接显示在弹窗里。 */
 const AUTH = { url:'https://cmydbycewhyevsaiwjdp.supabase.co', anonKey:'sb_publishable_5v3xiZu90-Xoo-Epwk8UCw_MxRNyEwQ' };
 const LOGO = '<svg viewBox="0 0 32 32"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d6bfe"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg2)"/><path d="M8.5 11A3 3 0 0 1 11.5 8h9a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3h-6.2l-4.3 3.6a.6.6 0 0 1-1-.46V20.5h-.5a3 3 0 0 1-3-3z" fill="#fff"/><circle cx="13.3" cy="14.2" r="1.5" fill="#4d6bfe"/><circle cx="18.7" cy="14.2" r="1.5" fill="#4d6bfe"/></svg>';
@@ -608,6 +612,7 @@ function applyI18n(){
   renderModelMenu(); renderSidebar(); renderChat(); setSendState(); renderMusicLabel(); renderCredit();
   const am = (document.querySelector('#authSeg button.on') || { dataset:{ m:'email' } }).dataset.m;
   $('authInput').placeholder = am === 'phone' ? '+79991234567' : 'you@example.com';
+  $('authLinkHint').textContent = t('authLinkHint');
   renderAuthSentTo();
 }
 function fmtBulie(n){ return (Math.round(n * 10) / 10).toFixed(1); }
@@ -804,7 +809,12 @@ function streamRequest({ url, headers, body, signal, onLine }){
     const proxy = window.bulieProxy;
     if (proxy && proxy.start){
       let reqId = null;
-      const onAbort = () => { if (reqId) proxy.abort(reqId); };
+      const onChunk = (_id, line) => { if (_id === reqId) onLine(line); };
+      const onDone = _id => { if (_id === reqId){ cleanup(); resolve(); } };
+      const onError = (_id, msg) => { if (_id === reqId){ cleanup(); reject(new Error(msg)); } };
+      function cleanup(){ proxy.onChunk(() => {}); signal.removeEventListener('abort', onAbort); }
+      function onAbort(){ if (reqId) proxy.abort(reqId); }
+      // 由于 contextBridge 无法移除监听，这里用一个永久的分发器
       registerProxyHandler(proxy, (id, line) => { if (id === reqId) onLine(line); }, id => { if (id === reqId){ signal.removeEventListener('abort', onAbort); resolve(); } }, (id, msg) => { if (id === reqId){ signal.removeEventListener('abort', onAbort); reject(new Error(msg)); } });
       signal.addEventListener('abort', onAbort);
       proxy.start({ url, headers, body }).then(id => { if (signal.aborted) proxy.abort(id); reqId = id; }).catch(reject);
@@ -1020,6 +1030,7 @@ async function authSendCode(){
   if (m === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id)) return toast(t('authBadEmail'));
   if (m === 'phone' && !/^\+?\d{8,15}$/.test(id.replace(/[\s\-()]/g, ''))) return toast(t('authBadPhone'));
   authMethod = m; authIdentifier = id;
+  if (m === 'phone' && AUTH.url && AUTH.anonKey){ toast(t('authPhoneOff')); return; }
   const btn = $('authSendBtn'); btn.disabled = true;
   try{
     if (AUTH.url && AUTH.anonKey){
@@ -1039,18 +1050,35 @@ async function authSendCode(){
   }catch(e){ toast(t('authFail') + ': ' + (e.message || e)); }
   btn.disabled = false;
 }
+function parseAuthLink(link){
+  try{
+    const u = new URL(link);
+    const token = u.searchParams.get('token') || u.searchParams.get('token_hash') || '';
+    const type = u.searchParams.get('type') || 'magiclink';
+    return token ? { token, type } : null;
+  }catch(e){ return null; }
+}
 async function authVerify(){
   const code = $('authCode').value.trim();
-  if (!/^\d{6}$/.test(code)) return toast(t('authBadCode'));
+  const isLink = /^https?:\/\//.test(code);
+  if (!isLink && !/^\d{6,10}$/.test(code)) return toast(t('authBadCode'));
   const btn = $('authVerifyBtn'); btn.disabled = true;
   try{
     if (AUTH.url && AUTH.anonKey){
       const base = AUTH.url.replace(/\/+$/, '');
-      const body = authMethod === 'email' ? { email: authIdentifier, token: code, type:'email' } : { phone: authIdentifier, token: code, type:'sms' };
+      let body;
+      if (isLink){
+        const p = parseAuthLink(code);
+        if (!p) throw new Error(t('authBadCode'));
+        body = { type: p.type, token: p.token };
+      } else {
+        body = authMethod === 'email' ? { email: authIdentifier, token: code, type:'email' } : { phone: authIdentifier, token: code, type:'sms' };
+      }
       const r = await fetch(base + '/auth/v1/verify', { method:'POST', headers:{ 'Content-Type':'application/json', apikey: AUTH.anonKey }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.access_token) throw new Error(j.msg || j.error_description || ('HTTP ' + r.status));
-      S.settings.account = { identifier: authIdentifier, method: authMethod, id: (j.user && j.user.id) || authIdentifier, token: j.access_token, verified:true, at: Date.now() };
+      const who = (j.user && j.user.email) || authIdentifier || 'email';
+      S.settings.account = { identifier: who, method: authMethod, id: (j.user && j.user.id) || who, token: j.access_token, verified:true, at: Date.now() };
     } else {
       if (code !== demoCode) throw new Error(t('authBadCode'));
       S.settings.account = { identifier: authIdentifier, method: authMethod, id: authIdentifier, demo:true, verified:true, at: Date.now() };
@@ -1062,6 +1090,7 @@ async function authVerify(){
 }
 $('authSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.m === 'phone' && AUTH.url && AUTH.anonKey){ toast(t('authPhoneOff')); return; }
   document.querySelectorAll('#authSeg button').forEach(x => x.classList.toggle('on', x === b));
   $('authInput').placeholder = b.dataset.m === 'phone' ? '+79991234567' : 'you@example.com';
 });
@@ -1078,7 +1107,21 @@ $('topUpBtn').addEventListener('click', () => toast(t('topUpSoon')));
 
 function applySettings(){ document.documentElement.style.setProperty('--fs', S.settings.fontSize + 'px'); applyTheme(); applyI18n(); }
 
-applySettings(); ensureQuota(); renderSidebar(); renderChat(); setSendState(); input.focus();
+function loginFromUrlHash(){
+  const raw = (location.hash || '').replace(/^#/, '');
+  if (!raw || raw.indexOf('access_token') < 0) return false;
+  const p = new URLSearchParams(raw);
+  const at = p.get('access_token');
+  if (!at) return false;
+  let who = 'email';
+  try{ const pl = JSON.parse(atob(at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); who = pl.email || who; }catch(e){}
+  S.settings.account = { identifier: who, method:'email', id: who, token: at, verified:true, at: Date.now() };
+  save();
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  return true;
+}
+
+applySettings(); ensureQuota(); loginFromUrlHash(); renderSidebar(); renderChat(); setSendState(); input.focus();
 if (!S.settings.account) openAuth();
 </script>
 </body>
