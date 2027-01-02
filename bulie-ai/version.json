@@ -1,11 +1,11 @@
 {
   "version": "9.9.9",
-  "notes": "（测试用临时版本号，验证完马上还原为 1.0.5）",
-  "size": 81728590,
+  "notes": "（测试用临时版本号，验证完马上还原为 1.0.6）",
+  "size": 81729012,
   "parts": [
-    "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.5.part1",
-    "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.5.part2",
-    "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.5.part3",
-    "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.5.part4"
+    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.6.part1", "size": 20432253},
+    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.6.part2", "size": 20432253},
+    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.6.part3", "size": 20432253},
+    {"url": "https://cmydbycewhyevsaiwjdp.supabase.co/storage/v1/object/public/releases/BulieAI-Setup-1.0.6.part4", "size": 20432253}
   ]
 }
